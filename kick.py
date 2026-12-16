@@ -46,7 +46,7 @@ KICK_URL = "https://kick.com"
 KICK_WEB_URL = "https://web.kick.com"
 KICK_WS_TOKEN_URL = "https://websockets.kick.com/viewer/v1/token"
 KICK_WS_CONNECT_URL = "wss://websockets.kick.com/viewer/v1/connect"
-KICK_FILES_URL = "https://files.kick.com/"
+KICK_FILES_URL = "https://ext.cdn.kick.com/"
 # A static, public client token that Kick's own website sends when requesting a viewer token.
 KICK_CLIENT_TOKEN = "e1393935a959b4020a4491574f6490129f678acdaa92760471263db43487f823"
 # The browser that curl_cffi impersonates on the TLS and HTTP/2 level
@@ -62,6 +62,10 @@ IDLE_INTERVAL = 15 * 60  # seconds, how long to wait before checking again when 
 STALL_TIMEOUT = 20 * 60  # seconds without any progress before switching the channel
 BAD_CHANNEL_COOLDOWN = timedelta(hours=1)
 MAX_CHANNEL_CANDIDATES = 24
+# status codes Kick answers with for a missing or invalid session
+AUTH_ERRORS = (401, 403, 419)
+# category slugs that channels don't stream under, but which campaigns can use
+SPECIAL_CATEGORIES = {"special-events"}
 
 
 class KickException(MinerException):
@@ -183,6 +187,13 @@ class KickGame:
                 _get(data, "image_url", "imageUrl", "banner", "thumbnail", "thumbnail_url")
             ),
         )
+
+    def is_special(self) -> bool:
+        """
+        Special categories (like "Special Events") are never streamed under directly.
+        Campaigns using them are tied to specific channels, whatever they're streaming.
+        """
+        return (self.slug or _norm(self.name).replace(' ', '-')) in SPECIAL_CATEGORIES
 
     def matches(self, other: KickGame | None) -> bool:
         if other is None:
@@ -672,19 +683,21 @@ class KickMiner:
                     self._cookies = cookies
 
     async def _fetch_username(self) -> str:
+        username: str | None = None
         status, body = await self._request("GET", f"{KICK_URL}/api/v1/user")
-        if status in (401, 403, 419):
+        if status in AUTH_ERRORS:
             raise KickAuthError()
-        if status != 200 or not isinstance(body, dict):
-            # fall back to the drops progress endpoint, which also requires authorization
-            status, body = await self._request("GET", f"{KICK_WEB_URL}/api/v1/drops/progress")
-            if status in (401, 403, 419):
-                raise KickAuthError()
-            if status != 200:
-                raise KickException(f"Unable to verify the Kick session (status {status})")
-            return "?"
-        user = body.get("user") if isinstance(body.get("user"), dict) else body
-        return str(_get(user, "username", "slug", "name", default="?"))
+        if status == 200 and isinstance(body, dict):
+            user = body.get("user") if isinstance(body.get("user"), dict) else body
+            username = _get(user, "username", "slug", "name")
+        # NOTE: The user endpoint answers "200 {}" for an invalid session,
+        # so we always verify the session against the drops progress endpoint as well
+        status, body = await self._request("GET", f"{KICK_WEB_URL}/api/v1/drops/progress")
+        if status in AUTH_ERRORS:
+            raise KickAuthError()
+        if status != 200:
+            raise KickException(f"Unable to verify the Kick session (status {status})")
+        return str(username or "?")
 
     async def _browser_login(self) -> dict[str, str] | None:
         import zendriver
@@ -744,7 +757,7 @@ class KickMiner:
         Returns a mapping of campaign ID -> progress data.
         """
         status, body = await self._request("GET", f"{KICK_WEB_URL}/api/v1/drops/progress")
-        if status in (401, 419):
+        if status in AUTH_ERRORS:
             raise KickAuthError()
         if status != 200:
             raise KickException(f"Fetching Kick drops progress failed (status {status})")
@@ -787,6 +800,8 @@ class KickMiner:
             json_data={"reward_id": reward.id, "campaign_id": campaign.id},
             headers={"Content-Type": "application/json"},
         )
+        if status in (401, 419):
+            raise KickAuthError()
         if status in (200, 201, 204):
             reward.claimed = True
             text = f"{campaign.game.name}\n{reward.name} ({campaign.claimed_rewards}/{campaign.total_rewards})"
@@ -864,7 +879,7 @@ class KickMiner:
             KICK_WS_TOKEN_URL,
             headers={"X-Client-Token": KICK_CLIENT_TOKEN},
         )
-        if status in (401, 419):
+        if status in AUTH_ERRORS:
             raise KickAuthError()
         token = _get((body or {}).get("data") if isinstance(body, dict) else {}, "token")
         if status != 200 or not token:
@@ -1037,13 +1052,21 @@ class KickMiner:
                 channel is not None
                 and channel.live
                 and channel.id is not None
-                and (channel.category is None or campaign.game.matches(channel.category))
+                and self._category_ok(campaign, channel)
             )
         ]
         if not candidates:
             return None
         candidates.sort(key=lambda ch: ch.viewers, reverse=True)
         return candidates[0]
+
+    @staticmethod
+    def _category_ok(campaign: KickCampaign, channel: KickChannel) -> bool:
+        return (
+            channel.category is None
+            or campaign.game.matches(channel.category)
+            or (bool(campaign.channel_slugs) and campaign.game.is_special())
+        )
 
     async def _select(self) -> tuple[KickCampaign, KickChannel] | None:
         self._gui.set_status(_("gui", "kick", "gathering"))
@@ -1113,10 +1136,7 @@ class KickMiner:
                         current is None
                         or not current.live
                         or current.livestream_id != channel.livestream_id
-                        or (
-                            current.category is not None
-                            and not campaign.game.matches(current.category)
-                        )
+                        or not self._category_ok(campaign, current)
                     ):
                         self._print(_("kick", "goes_offline").format(channel=channel.name))
                         return
