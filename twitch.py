@@ -1523,7 +1523,21 @@ class Twitch:
         return self._merge_data(campaign_ids, fetched_data)
 
     async def fetch_inventory(self) -> None:
-        status_update = self.gui.status.update
+        inventory_gui = self.gui.inv
+
+        def status_update(text: str) -> None:
+            # show the progress both in the status line, and on the inventory's loading spinner
+            self.gui.status.update(text)
+            inventory_gui.set_loading_text(text)
+
+        inventory_gui.start_loading(_("gui", "status", "fetching_inventory"))
+        try:
+            await self._fetch_inventory(status_update)
+        finally:
+            inventory_gui.stop_loading()
+            inventory_gui.refresh()
+
+    async def _fetch_inventory(self, status_update: abc.Callable[[str], None]) -> None:
         status_update(_("gui", "status", "fetching_inventory"))
         # fetch in-progress campaigns (inventory)
         response = await self.gql_request(GQL_QUERIES["Inventory"])

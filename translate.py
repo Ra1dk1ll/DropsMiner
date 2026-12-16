@@ -85,6 +85,7 @@ class GUIStatus(TypedDict):
 
 class GUITabs(TypedDict):
     main: str
+    twitch: str
     inventory: str
     kick: str
     settings: str
@@ -170,8 +171,15 @@ class GUIInvStatus(TypedDict):
     ready_to_claim: str
 
 
+class GUIInvEmpty(TypedDict):
+    not_loaded: str
+    filtered: str
+    twitch_disabled: str
+
+
 class GUIInventory(TypedDict):
     filter: GUIInvFilter
+    empty: GUIInvEmpty
     status: GUIInvStatus
     starts: str
     ends: str
@@ -287,6 +295,8 @@ class GUIKick(TypedDict):
     error: str
     links: str
     drops_link: str
+    app_settings_note: str
+    app_settings_button: str
 
 
 class GUICard(TypedDict):
@@ -296,7 +306,6 @@ class GUICard(TypedDict):
     nothing: str
     nothing_hint: str
     campaign_line: str
-    kick_settings: str
 
 
 class GUIMessages(TypedDict):
@@ -412,7 +421,6 @@ default_translation: Translation = {
             "nothing": "Not mining yet",
             "nothing_hint": "A drop shows up here once a channel is being watched.",
             "campaign_line": "Campaign: {claimed} of {total} drops claimed, {time} to finish",
-            "kick_settings": "Kick settings",
         },
         "status": {
             "name": "Status",
@@ -429,6 +437,7 @@ default_translation: Translation = {
         },
         "tabs": {
             "main": "Main",
+            "twitch": "Twitch",
             "inventory": "Inventory",
             "kick": "Kick",
             "settings": "Settings",
@@ -486,6 +495,16 @@ default_translation: Translation = {
             },
         },
         "inventory": {
+            "empty": {
+                "not_loaded": "Your Twitch drop campaigns show up here once you're logged in.",
+                "filtered": (
+                    "No campaigns match the filters above, or the priority list in Settings."
+                ),
+                "twitch_disabled": (
+                    "Twitch mining is turned off. Turn it on in the Settings tab "
+                    "to see your Twitch drop campaigns."
+                ),
+            },
             "filter": {
                 "name": "Filter",
                 "show": "Show:",
@@ -591,6 +610,11 @@ default_translation: Translation = {
             "error": "Error - see the output",
             "links": "Links:",
             "drops_link": "Kick drops page (campaigns, account connections)",
+            "app_settings_note": (
+                "Settings for the whole app, like dark mode, language, autostart, "
+                "the proxy and the priority mode, are in Twitch's Settings tab."
+            ),
+            "app_settings_button": "Open app settings",
         },
         "help": {
             "links": {
