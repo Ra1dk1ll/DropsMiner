@@ -1,6 +1,6 @@
-###################################
-# Twitch Drops Miner (by DevilXD) #
-###################################
+##################
+# VibeDropsMiner #
+##################
 
 Available command line arguments:
 
