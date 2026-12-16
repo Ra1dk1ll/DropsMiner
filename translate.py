@@ -289,8 +289,19 @@ class GUIKick(TypedDict):
     drops_link: str
 
 
+class GUICard(TypedDict):
+    account: str
+    account_id: str
+    left: str
+    nothing: str
+    nothing_hint: str
+    campaign_line: str
+    kick_settings: str
+
+
 class GUIMessages(TypedDict):
     output: str
+    card: GUICard
     status: GUIStatus
     tabs: GUITabs
     tray: GUITray
@@ -393,7 +404,16 @@ default_translation: Translation = {
         "retrying": "Retrying in {seconds} seconds...",
     },
     "gui": {
-        "output": "Output",
+        "output": "Activity",
+        "card": {
+            "account": "Account: {status}",
+            "account_id": "Account: {status} (ID {user_id})",
+            "left": "left on this drop",
+            "nothing": "Not mining yet",
+            "nothing_hint": "A drop shows up here once a channel is being watched.",
+            "campaign_line": "Campaign: {claimed} of {total} drops claimed, {time} to finish",
+            "kick_settings": "Kick settings",
+        },
         "status": {
             "name": "Status",
             "idle": "Idle",
@@ -453,7 +473,7 @@ default_translation: Translation = {
             "campaign_progress": "Progress:",
         },
         "channels": {
-            "name": "Channels",
+            "name": "Twitch channels",
             "switch": "Switch",
             "online": "ONLINE  ✔",
             "pending": "OFFLINE ⏳",
