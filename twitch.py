@@ -18,6 +18,7 @@ from yarl import URL
 
 from translate import _
 from gui import GUIManager
+from kick import KickMiner
 from channel import Channel
 from websocket import WebsocketPool
 from inventory import DropsCampaign
@@ -527,6 +528,8 @@ class Twitch:
         self._auth_state: _AuthState = _AuthState(self)
         # GUI
         self.gui = GUIManager(self)
+        # Kick miner, runs alongside the Twitch one
+        self.kick = KickMiner(self)
         # Storing and watching channels
         self.channels: OrderedDict[int, Channel] = OrderedDict()
         self.watching_channel: AwaitableValue[Channel] = AwaitableValue()
@@ -597,6 +600,7 @@ class Twitch:
         self._drops.clear()
         self.channels.clear()
         self.inventory.clear()
+        self._campaigns.clear()
         self._auth_state.clear()
         self.wanted_games.clear()
         self._mnt_triggers.clear()
@@ -671,16 +675,42 @@ class Twitch:
             with open(DUMP_PATH, 'w', encoding="utf8"):
                 # replace the existing file with an empty one
                 pass
+        # the GUI has to be running for both miners
+        self.gui.start()
+        # Kick mining runs independently of the Twitch reload cycle
+        self.kick.start()
+        try:
+            while True:
+                try:
+                    await self._run()
+                    break
+                except ReloadRequest:
+                    await self.shutdown()
+                except ExitRequest:
+                    break
+                except aiohttp.ContentTypeError as exc:
+                    raise RequestException(_("login", "unexpected_content")) from exc
+        finally:
+            await self.kick.stop()
+
+    async def _twitch_disabled(self) -> None:
+        """
+        Idles the Twitch side of the application, until it's re-enabled or the app exits.
+        """
+        self.change_state(State.IDLE)
+        self.gui.tray.change_icon("idle")
+        self.gui.status.update(_("gui", "status", "twitch_disabled"))
+        self.gui.login.update(_("gui", "status", "twitch_disabled"), None)
+        self.print(_("status", "twitch_disabled"))
         while True:
-            try:
-                await self._run()
-                break
-            except ReloadRequest:
-                await self.shutdown()
-            except ExitRequest:
-                break
-            except aiohttp.ContentTypeError as exc:
-                raise RequestException(_("login", "unexpected_content")) from exc
+            if self._state is State.EXIT:
+                self.gui.tray.change_icon("pickaxe")
+                self.gui.status.update(_("gui", "status", "exiting"))
+                return
+            elif self._state is State.RESTART or self.settings.twitch_enabled:
+                raise ReloadRequest()
+            self._state_change.clear()
+            await self._state_change.wait()
 
     async def _run(self):
         """
@@ -692,6 +722,9 @@ class Twitch:
         • Changing the stream that's being watched if necessary
         """
         self.gui.start()
+        if not self.settings.twitch_enabled:
+            await self._twitch_disabled()
+            return
         auth_state = await self.get_auth()
         await self.websocket.start()
         # NOTE: watch task is explicitly restarted on each new run
@@ -1342,7 +1375,7 @@ class Twitch:
                 logger.debug(f"Response: {response.status}: {response}")
                 if response.status < 500:
                     # pre-read the response to avoid getting errors outside of the context manager
-                    raw_response = await response.read()  # noqa
+                    await response.read()
                     yield response
                     return
                 self.print(_("error", "site_down").format(seconds=round(delay)))
@@ -1567,6 +1600,7 @@ class Twitch:
         self._drops.clear()
         self.gui.inv.clear()
         self.inventory.clear()
+        self._campaigns.clear()
         self._mnt_triggers.clear()
         switch_triggers: set[datetime] = set()
         next_hour = datetime.now(timezone.utc) + timedelta(hours=1)

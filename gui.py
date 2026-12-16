@@ -59,6 +59,7 @@ if TYPE_CHECKING:
     from channel import Channel
     from settings import Settings
     from inventory import DropsCampaign, TimedDrop
+    from kick import KickCampaign, KickChannel, KickReward
 
 
 logger = logging.getLogger("TwitchDrops")
@@ -1559,6 +1560,7 @@ def proxy_validate(entry: PlaceholderEntry, settings: Settings) -> bool:
 
 class _SettingsVars(TypedDict):
     tray: IntVar
+    twitch_enabled: IntVar
     proxy: StringVar
     autostart: IntVar
     dark_mode: IntVar
@@ -1606,6 +1608,7 @@ class SettingsPanel:
             "available_drops_check": IntVar(
                 master, int(self._settings.available_drops_check)
             ),
+            "twitch_enabled": IntVar(master, int(self._settings.twitch_enabled)),
         }
         self._game_names: set[str] = set()
         master.rowconfigure(0, weight=1)
@@ -1682,6 +1685,14 @@ class SettingsPanel:
             command=self.priority_mode,
             textvariable=self._vars["priority_mode"],
             values=list(self.PRIORITY_MODES.values()),
+        ).grid(column=1, row=irow, sticky="w")
+        ttk.Label(
+            checkboxes_frame, text=_("gui", "settings", "general", "twitch_enabled")
+        ).grid(column=0, row=(irow := irow + 1), sticky="e")
+        ttk.Checkbutton(
+            checkboxes_frame,
+            variable=self._vars["twitch_enabled"],
+            command=self.update_twitch_enabled,
         ).grid(column=1, row=irow, sticky="w")
 
         # proxy frame
@@ -2036,6 +2047,11 @@ class SettingsPanel:
         self._settings.alter()
         self.update_priority_choices()
 
+    def update_twitch_enabled(self) -> None:
+        self._settings.twitch_enabled = bool(self._vars["twitch_enabled"].get())
+        # restart the Twitch side of the miner, so it can start or stop
+        self._manager._twitch.change_state(State.RESTART)
+
     def priority_mode(self, event: tk.Event[ttk.Combobox]) -> None:
         mode_name: str = self._vars["priority_mode"].get()
         for value, name in self.PRIORITY_MODES.items():
@@ -2085,6 +2101,386 @@ class SettingsPanel:
             self._settings.exclude.discard(item)
             self._settings.alter()
             self.update_excluded_choices()
+
+
+class _KickVars(TypedDict):
+    enabled: IntVar
+    login: StringVar
+    token: StringVar
+    status: StringVar
+    channel: StringVar
+    campaign: StringVar
+    reward: StringVar
+    progress: DoubleVar
+    progress_text: StringVar
+
+
+class KickTab:
+    """
+    GUI for the Kick miner: account, mining status, campaigns and Kick priority/exclude lists.
+    """
+    def __init__(self, manager: GUIManager, master: ttk.Widget):
+        self._manager = manager
+        self._settings: Settings = manager._twitch.settings
+        self._game_names: set[str] = set()
+        self._vars: _KickVars = {
+            "enabled": IntVar(master, int(self._settings.kick_enabled)),
+            "login": StringVar(master, _("gui", "kick", "logged_out")),
+            "token": StringVar(master),
+            "status": StringVar(master, _("gui", "kick", "disabled")),
+            "channel": StringVar(master, "-"),
+            "campaign": StringVar(master, "-"),
+            "reward": StringVar(master, "-"),
+            "progress": DoubleVar(master, 0.0),
+            "progress_text": StringVar(master, ''),
+        }
+        master.columnconfigure(0, weight=1)
+        master.rowconfigure(1, weight=1)
+
+        top_frame = ttk.Frame(master)
+        top_frame.grid(column=0, row=0, sticky="nsew")
+        top_frame.columnconfigure(1, weight=1)
+        # Account section
+        account_frame = ttk.LabelFrame(
+            top_frame, padding=(4, 0, 4, 4), text=_("gui", "kick", "account")
+        )
+        account_frame.grid(column=0, row=0, sticky="nsew", padx=(0, 4))
+        # NOTE: checkbuttons have their text element removed from the layout, use a label
+        enable_frame = ttk.Frame(account_frame)
+        enable_frame.grid(column=0, row=0, columnspan=2, sticky="w")
+        ttk.Checkbutton(
+            enable_frame, variable=self._vars["enabled"], command=self._toggle_enabled
+        ).grid(column=0, row=0, sticky="w")
+        ttk.Label(
+            enable_frame, text=_("gui", "kick", "enable")
+        ).grid(column=1, row=0, sticky="w", padx=(4, 0))
+        ttk.Label(
+            account_frame, textvariable=self._vars["login"]
+        ).grid(column=0, row=1, columnspan=2, sticky="w")
+        self._login_button = ttk.Button(
+            account_frame, text=_("gui", "kick", "login_browser"), command=self._browser_login
+        )
+        self._login_button.grid(column=0, row=2, sticky="ew")
+        self._logout_button = ttk.Button(
+            account_frame, text=_("gui", "kick", "logout"), command=self._logout, state="disabled"
+        )
+        self._logout_button.grid(column=1, row=2, sticky="ew")
+        ttk.Label(
+            account_frame, text=_("gui", "kick", "token_label")
+        ).grid(column=0, row=3, columnspan=2, sticky="w", pady=(4, 0))
+        self._token_entry = ttk.Entry(
+            account_frame, textvariable=self._vars["token"], show="•", width=30
+        )
+        self._token_entry.grid(column=0, row=4, sticky="ew")
+        self._token_entry.bind("<Return>", lambda e: self._use_token())
+        ttk.Button(
+            account_frame, text=_("gui", "kick", "token_use"), command=self._use_token
+        ).grid(column=1, row=4, sticky="ew")
+        links_frame = ttk.Frame(account_frame)
+        links_frame.grid(column=0, row=5, columnspan=2, sticky="w", pady=(4, 0))
+        ttk.Label(links_frame, text=_("gui", "kick", "links")).grid(column=0, row=0)
+        LinkLabel(
+            links_frame,
+            link="https://kick.com/drops",
+            text=_("gui", "kick", "drops_link"),
+        ).grid(column=1, row=0, padx=2)
+
+        # Mining status section
+        mining_frame = ttk.LabelFrame(
+            top_frame, padding=(4, 0, 4, 4), text=_("gui", "kick", "mining")
+        )
+        mining_frame.grid(column=1, row=0, sticky="nsew")
+        mining_frame.columnconfigure(1, weight=1)
+        for irow, (label, var) in enumerate((
+            ("status", "status"),
+            ("channel", "channel"),
+            ("campaign", "campaign"),
+            ("reward", "reward"),
+        )):
+            ttk.Label(
+                mining_frame, text=_("gui", "kick", label)
+            ).grid(column=0, row=irow, sticky="e")
+            ttk.Label(
+                mining_frame, textvariable=self._vars[var]  # type: ignore[literal-required]
+            ).grid(column=1, row=irow, sticky="w", padx=(4, 0))
+        ttk.Progressbar(
+            mining_frame, mode="determinate", length=320, maximum=1, variable=self._vars["progress"]
+        ).grid(column=0, row=4, columnspan=2, sticky="ew", pady=(4, 0))
+        ttk.Label(
+            mining_frame, textvariable=self._vars["progress_text"]
+        ).grid(column=0, row=5, columnspan=2)
+        ttk.Button(
+            mining_frame, text=_("gui", "kick", "reload"), command=self._reload
+        ).grid(column=0, row=6, columnspan=2, pady=(4, 0))
+
+        # Campaigns list
+        campaigns_frame = ttk.LabelFrame(
+            master, padding=(4, 0, 4, 4), text=_("gui", "kick", "campaigns")
+        )
+        campaigns_frame.grid(column=0, row=1, sticky="nsew", pady=(4, 0))
+        campaigns_frame.columnconfigure(0, weight=1)
+        campaigns_frame.rowconfigure(0, weight=1)
+        columns = ("game", "campaign", "rewards", "progress", "ends", "status")
+        self._table = ttk.Treeview(
+            campaigns_frame, columns=columns, show="headings", height=7, selectmode="none"
+        )
+        self._table.grid(column=0, row=0, sticky="nsew")
+        scroll = ttk.Scrollbar(campaigns_frame, orient="vertical", command=self._table.yview)
+        scroll.grid(column=1, row=0, sticky="ns")
+        self._table.configure(yscrollcommand=scroll.set)
+        widths = {
+            "game": 160, "campaign": 220, "rewards": 70, "progress": 240, "ends": 130, "status": 110
+        }
+        for column in columns:
+            self._table.heading(column, text=_("gui", "kick", "headings", column))
+            self._table.column(
+                column, width=widths[column], minwidth=50, stretch=column in ("campaign", "progress")
+            )
+
+        # Priority and exclude lists
+        lists_frame = ttk.Frame(master)
+        lists_frame.grid(column=0, row=2, sticky="nsew", pady=(4, 0))
+        lists_frame.columnconfigure(0, weight=1)
+        lists_frame.columnconfigure(1, weight=1)
+        priority_frame = ttk.LabelFrame(
+            lists_frame, padding=(4, 0, 4, 4), text=_("gui", "kick", "priority")
+        )
+        priority_frame.grid(column=0, row=0, sticky="nsew", padx=(0, 4))
+        priority_frame.columnconfigure(0, weight=1)
+        self._priority_entry = PlaceholderCombobox(
+            priority_frame, placeholder=_("gui", "kick", "game_name"), width=30
+        )
+        self._priority_entry.grid(column=0, row=0, sticky="ew")
+        ttk.Button(
+            priority_frame, text="➕", command=self.priority_add, width=3, style="Large.TButton"
+        ).grid(column=1, row=0, sticky="nsew")
+        self._priority_list = PaddedListbox(
+            priority_frame,
+            height=5,
+            padding=(1, 0),
+            activestyle="none",
+            selectmode="single",
+            highlightthickness=0,
+            exportselection=False,
+        )
+        self._priority_list.grid(column=0, row=1, rowspan=3, sticky="nsew")
+        self._priority_list.insert("end", *self._settings.kick_priority)
+        ttk.Button(
+            priority_frame,
+            width=2,
+            text="↑",
+            style="Arrow.TButton",
+            command=partial(self.priority_move, 1),
+        ).grid(column=1, row=1, sticky="nsew")
+        ttk.Button(
+            priority_frame,
+            width=2,
+            text="↓",
+            style="Arrow.TButton",
+            command=partial(self.priority_move, -1),
+        ).grid(column=1, row=2, sticky="nsew")
+        ttk.Button(
+            priority_frame, text="❌", command=self.priority_delete, width=3, style="Large.TButton"
+        ).grid(column=1, row=3, sticky="nsew")
+        exclude_frame = ttk.LabelFrame(
+            lists_frame, padding=(4, 0, 4, 4), text=_("gui", "kick", "exclude")
+        )
+        exclude_frame.grid(column=1, row=0, sticky="nsew")
+        exclude_frame.columnconfigure(0, weight=1)
+        self._exclude_entry = PlaceholderCombobox(
+            exclude_frame, placeholder=_("gui", "kick", "game_name"), width=30
+        )
+        self._exclude_entry.grid(column=0, row=0, sticky="ew")
+        ttk.Button(
+            exclude_frame, text="➕", command=self.exclude_add, width=3, style="Large.TButton"
+        ).grid(column=1, row=0, sticky="nsew")
+        self._exclude_list = PaddedListbox(
+            exclude_frame,
+            height=5,
+            padding=(1, 0),
+            activestyle="none",
+            selectmode="single",
+            highlightthickness=0,
+            exportselection=False,
+        )
+        self._exclude_list.grid(column=0, row=1, sticky="nsew")
+        self._exclude_list.insert("end", *sorted(self._settings.kick_exclude))
+        ttk.Button(
+            exclude_frame, text="❌", command=self.exclude_delete, width=3, style="Large.TButton"
+        ).grid(column=1, row=1, sticky="nsew")
+
+    # GUI callbacks
+    def _toggle_enabled(self) -> None:
+        self._manager._twitch.kick.set_enabled(bool(self._vars["enabled"].get()))
+
+    def _browser_login(self) -> None:
+        self._manager._twitch.kick.request_browser_login()
+
+    def _use_token(self) -> None:
+        token = self._vars["token"].get()
+        self._vars["token"].set('')
+        if token.strip():
+            self._manager._twitch.kick.submit_token(token)
+
+    def _logout(self) -> None:
+        self._manager._twitch.kick.logout()
+
+    def _reload(self) -> None:
+        self._manager._twitch.kick.wake()
+
+    # Display methods, called by the Kick miner
+    def set_login(self, username: str | None, status: str | None = None) -> None:
+        if username is not None:
+            self._vars["login"].set(_("gui", "kick", "logged_in").format(user=username))
+            self._logout_button.config(state="normal")
+        else:
+            self._vars["login"].set(status or _("gui", "kick", "logged_out"))
+            self._logout_button.config(state="disabled")
+
+    def set_status(self, text: str) -> None:
+        self._vars["status"].set(text)
+
+    def set_watching(self, channel: KickChannel | None, campaign: KickCampaign | None) -> None:
+        if channel is None:
+            self._vars["channel"].set("-")
+        else:
+            viewers = _("gui", "kick", "viewers").format(viewers=channel.viewers)
+            self._vars["channel"].set(f"{channel.name} ({viewers})")
+        if campaign is None:
+            self._vars["campaign"].set("-")
+        else:
+            self._vars["campaign"].set(f"{campaign.game.name} - {campaign.name}")
+
+    def _progress_text(self, reward: KickReward) -> str:
+        return _("gui", "kick", "minutes_progress").format(
+            current=reward.current_minutes,
+            required=reward.required_minutes,
+            percent=f"{reward.progress:.0%}",
+        )
+
+    def display_reward(self, reward: KickReward | None) -> None:
+        if reward is None:
+            self._vars["reward"].set("-")
+            self._vars["progress"].set(0.0)
+            self._vars["progress_text"].set('')
+            return
+        self._vars["reward"].set(reward.name)
+        self._vars["progress"].set(reward.progress)
+        self._vars["progress_text"].set(self._progress_text(reward))
+
+    def set_campaigns(self, campaigns: abc.Iterable[KickCampaign]) -> None:
+        self._table.delete(*self._table.get_children())
+        for campaign in campaigns:
+            if campaign.needs_link:
+                status = _("gui", "kick", "campaign_status", "needs_link")
+            elif campaign.finished:
+                status = _("gui", "kick", "campaign_status", "finished")
+            elif campaign.upcoming:
+                status = _("gui", "kick", "campaign_status", "upcoming")
+            else:
+                status = _("gui", "kick", "campaign_status", "active")
+            reward = campaign.next_reward
+            progress = f"{reward.name}: {self._progress_text(reward)}" if reward else "-"
+            self._table.insert(
+                '',
+                "end",
+                values=(
+                    campaign.game.name,
+                    campaign.name,
+                    f"{campaign.claimed_rewards}/{campaign.total_rewards}",
+                    progress,
+                    campaign.ends_at.astimezone().strftime("%Y-%m-%d %H:%M"),
+                    status,
+                ),
+            )
+        self._game_names.update(campaign.game.name for campaign in campaigns)
+        self.update_choices()
+
+    def configure_theme(self, *, bg: str, fg: str, sel_bg: str, sel_fg: str) -> None:
+        self._priority_list.configure_theme(bg=bg, fg=fg, sel_bg=sel_bg, sel_fg=sel_fg)
+        self._exclude_list.configure_theme(bg=bg, fg=fg, sel_bg=sel_bg, sel_fg=sel_fg)
+
+    def clear_selection(self) -> None:
+        self._priority_list.selection_clear(0, "end")
+        self._exclude_list.selection_clear(0, "end")
+
+    # Priority and exclude list handling
+    def update_choices(self) -> None:
+        self._priority_entry.config(
+            values=sorted(self._game_names.difference(self._settings.kick_priority))
+        )
+        self._exclude_entry.config(
+            values=sorted(self._game_names.difference(self._settings.kick_exclude))
+        )
+
+    def priority_add(self) -> None:
+        game_name: str = self._priority_entry.get().strip()
+        if not game_name:
+            return
+        self._priority_entry.clear()
+        priority: list[str] = self._settings.kick_priority
+        if game_name in priority:
+            idx = priority.index(game_name)
+            self._priority_list.selection_set(idx)
+            self._priority_list.see(idx)
+            return
+        priority.append(game_name)
+        self._settings.alter()
+        self._priority_list.insert("end", game_name)
+        self._priority_list.see("end")
+        self.update_choices()
+
+    def priority_move(self, amount: int) -> None:
+        # amount > 0 = up, amount < 0 = down
+        selection: tuple[int, ...] = self._priority_list.curselection()
+        if not selection:
+            return
+        idx: int = selection[0]
+        new_idx: int = max(0, min(idx - amount, self._priority_list.size() - 1))
+        if new_idx == idx:
+            return
+        priority: list[str] = self._settings.kick_priority
+        item: str = self._priority_list.get(idx)
+        self._priority_list.delete(idx)
+        self._priority_list.insert(new_idx, item)
+        self._priority_list.selection_set(new_idx)
+        self._priority_list.see(new_idx)
+        priority.insert(new_idx, priority.pop(idx))
+        self._settings.alter()
+
+    def priority_delete(self) -> None:
+        selection: tuple[int, ...] = self._priority_list.curselection()
+        if not selection:
+            return
+        idx: int = selection[0]
+        self._priority_list.delete(idx)
+        del self._settings.kick_priority[idx]
+        self._settings.alter()
+        self.update_choices()
+
+    def exclude_add(self) -> None:
+        game_name: str = self._exclude_entry.get().strip()
+        if not game_name:
+            return
+        self._exclude_entry.clear()
+        exclude: set[str] = self._settings.kick_exclude
+        if game_name in exclude:
+            return
+        exclude.add(game_name)
+        self._settings.alter()
+        self._exclude_list.delete(0, "end")
+        self._exclude_list.insert("end", *sorted(exclude))
+        self.update_choices()
+
+    def exclude_delete(self) -> None:
+        selection: tuple[int, ...] = self._exclude_list.curselection()
+        if not selection:
+            return
+        item: str = self._exclude_list.get(selection[0])
+        self._exclude_list.delete(selection[0])
+        self._settings.kick_exclude.discard(item)
+        self._settings.alter()
+        self.update_choices()
 
 
 class HelpTab:
@@ -2278,6 +2674,10 @@ class GUIManager:
         inv_frame = ttk.Frame(root_frame, padding=8)
         self.inv = InventoryOverview(self, inv_frame)
         self.tabs.add_tab(inv_frame, name=_("gui", "tabs", "inventory"))
+        # Kick tab
+        kick_frame = ttk.Frame(root_frame, padding=8)
+        self.kick = KickTab(self, kick_frame)
+        self.tabs.add_tab(kick_frame, name=_("gui", "tabs", "kick"))
         # Settings tab
         settings_frame = ttk.Frame(root_frame, padding=8)
         self.settings = SettingsPanel(self, settings_frame)
@@ -2451,6 +2851,7 @@ class GUIManager:
         self._root.focus_set()
         self.channels.clear_selection()
         self.settings.clear_selection()
+        self.kick.clear_selection()
 
     # these are here to interface with underlaying GUI components
     def save(self, *, force: bool = False) -> None:
@@ -2668,6 +3069,7 @@ class GUIManager:
         self.settings._exclude_list.configure_theme(
             bg=surface, fg=fg, sel_bg=sel_bg, sel_fg=sel_fg
         )
+        self.kick.configure_theme(bg=surface, fg=fg, sel_bg=sel_bg, sel_fg=sel_fg)
         # Inventory canvas
         self.inv.configure_theme(bg=bg)
 
@@ -2841,6 +3243,10 @@ if __name__ == "__main__":
                 tray_notifications=True,
                 enable_badges_emotes=False,
                 available_drops_check=False,
+                twitch_enabled=True,
+                kick_enabled=False,
+                kick_priority=[],
+                kick_exclude=set(),
                 logging_level=LOGGING_LEVELS[0],
                 priority_mode=PriorityMode.PRIORITY_ONLY,
             )
