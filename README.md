@@ -1,9 +1,9 @@
-# Drops Miner (Twitch + Kick)
+# VibeDropsMiner
 
-This application allows you to AFK mine timed **Twitch** and **Kick** drops, without having to worry about switching channels when the one you were watching goes offline, claiming the drops, or even receiving the stream data itself. This helps you save on bandwidth and hassle.
+VibeDropsMiner allows you to AFK mine timed **Twitch** and **Kick** drops, without having to worry about switching channels when the one you were watching goes offline, claiming the drops, or even receiving the stream data itself. This helps you save on bandwidth and hassle.
 
 > [!NOTE]
-> This is a fork of [Twitch Drops Miner by DevilXD](https://github.com/DevilXD/TwitchDropsMiner), extended with Kick.com support. All credit for the original application goes to DevilXD - please report Kick-related issues to this fork rather than upstream.
+> VibeDropsMiner is a fork of [Twitch Drops Miner by DevilXD](https://github.com/DevilXD/TwitchDropsMiner), extended with Kick.com support. All credit for the original application goes to DevilXD - please report issues with VibeDropsMiner [here](https://github.com/Ra1dk1ll/VibeDropsMiner/issues) rather than upstream.
 
 ### How It Works:
 
@@ -91,7 +91,7 @@ On Windows, use `env\Scripts\pip` and `env\Scripts\python` instead (or just run 
 - The Linux app is built and distributed using two distinct portable-executable formats: [AppImage](https://appimage.org/) and [PyInstaller](https://pyinstaller.org/).
 - There are no major differences between the two formats, but if you're looking for a recommendation, use the AppImage.
 - The Linux app should work out of the box on any modern distribution, as long as it has `glibc>=2.35`, plus a working display server.
-- Every feature of the app is expected to work on Linux just as well as it does on Windows. If you find something that's broken, please [open a new issue](https://github.com/DevilXD/TwitchDropsMiner/issues/new).
+- Every feature of the app is expected to work on Linux just as well as it does on Windows. If you find something that's broken, please [open a new issue](https://github.com/Ra1dk1ll/VibeDropsMiner/issues/new).
 - The size of the Linux app is significantly larger than the Windows app due to the inclusion of the `gtk3` library (and its dependencies), which is required for proper system tray/notifications support.
 - As an alternative to the native Linux app, you can run the Windows app via [Wine](https://www.winehq.org/) instead. It works really well!
 
@@ -99,22 +99,22 @@ On Windows, use `env\Scripts\pip` and `env\Scripts\python` instead (or just run 
 
 - The macOS version is packaged using PyInstaller into a standalone `.app` bundle, distributed as a ZIP archive.
 - Since this application is not signed with a paid Apple Developer Certificate, **macOS Gatekeeper will block it** on the first run (saying it "The application is damaged and can't be opened").
-  - **To fix this**: Either open the Terminal in the folder the app is in (or navigating with `cd path/to/folder`) and enter `xattr -cr Twitch Drops Miner (by DevilXD).app` or just type `xattr -cr ` (make sure to put a space at the end), drag and drop the `Twitch Drops Miner (by DevilXD).app` file into the terminal window (this will auto-fill the path) and enter
-- Persistent files (like `cookies.jar`, `settings.json`, `lock.file` and the `cache` folder) are stored inside the application bundle in `Twitch Drops Miner (by DevilXD).app/Contents/MacOS` (to access them Right-click the application and select `Show Package Contents`)
+  - **To fix this**: Either open the Terminal in the folder the app is in (or navigating with `cd path/to/folder`) and enter `xattr -cr VibeDropsMiner.app` or just type `xattr -cr ` (make sure to put a space at the end), drag and drop the `VibeDropsMiner.app` file into the terminal window (this will auto-fill the path) and enter
+- Persistent files (like `cookies.jar`, `settings.json`, `lock.file` and the `cache` folder) are stored inside the application bundle in `VibeDropsMiner.app/Contents/MacOS` (to access them Right-click the application and select `Show Package Contents`)
 
 ### Advanced Usage:
 
-If you'd be interested in running the latest master from source or building your own executable, see the wiki page explaining how to do so: https://github.com/DevilXD/TwitchDropsMiner/wiki/Setting-up-the-environment,-building-and-running
+If you'd be interested in running the latest master from source or building your own executable, see the original project's wiki page explaining how to do so (the steps are the same): https://github.com/DevilXD/TwitchDropsMiner/wiki/Setting-up-the-environment,-building-and-running
 
 ### Support
 
 If you'd encounter any issues with the miner:
 
-- Please see the [troubleshooting page](https://github.com/DevilXD/TwitchDropsMiner/wiki/Troubleshooting) for some common issues and their explanation.  
-- Please [search the issues page](https://github.com/DevilXD/TwitchDropsMiner/issues?q=sort%3Aupdated-desc%20is%3Aissue) to see if your issue hasn't been reported yet.  
+- Please see the original project's [troubleshooting page](https://github.com/DevilXD/TwitchDropsMiner/wiki/Troubleshooting) for some common issues and their explanation.  
+- Please [search the issues page](https://github.com/Ra1dk1ll/VibeDropsMiner/issues?q=sort%3Aupdated-desc%20is%3Aissue) to see if your issue hasn't been reported yet.  
 - If it's not been reported yet, feel free to open a new issue, describing your problem.
 
-If you like the application and found it useful, please consider donating a small amount of money to support me. Thank you!
+If you found this application useful, please consider supporting DevilXD, the author of the original Twitch Drops Miner. Thank you!
 
 <div align="center">
 
@@ -127,7 +127,10 @@ If you like the application and found it useful, please consider donating a smal
 
 </div>
 
-### Project goals:
+### Original project goals (upstream):
+
+> [!NOTE]
+> This section is DevilXD's, describing the original Twitch Drops Miner. VibeDropsMiner deliberately departs from it by adding Kick support.
 
 Twitch Drops Miner (TDM for short) has been designed with a couple of simple goals in mind. These are, specifically:
 

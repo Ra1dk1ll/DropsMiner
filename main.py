@@ -105,7 +105,7 @@ if __name__ == "__main__":
     root.update()
     parser = Parser(
         SELF_PATH.name,
-        description="A program that allows you to mine timed drops on Twitch and Kick.",
+        description="VibeDropsMiner - mine timed drops on Twitch and Kick.",
     )
     parser.add_argument("--version", action="version", version=f"v{__version__}")
     parser.add_argument("-v", dest="_verbose", action="count", default=0)

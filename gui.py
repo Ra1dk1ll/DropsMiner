@@ -1080,7 +1080,7 @@ class ChannelList:
 
 
 class TrayIcon:
-    TITLE = "Twitch Drops Miner"
+    TITLE = "VibeDropsMiner"
 
     def __init__(self, manager: GUIManager, master: ttk.Widget):
         self._manager = manager
@@ -1572,7 +1572,7 @@ class _SettingsVars(TypedDict):
 
 
 class SettingsPanel:
-    AUTOSTART_NAME: str = "TwitchDropsMiner"
+    AUTOSTART_NAME: str = "VibeDropsMiner"
     AUTOSTART_KEY: str = "HKCU/Software/Microsoft/Windows/CurrentVersion/Run"
 
     @cached_property
@@ -1943,8 +1943,8 @@ class SettingsPanel:
                     f"""
                     [Desktop Entry]
                     Type=Application
-                    Name=Twitch Drops Miner
-                    Description=Mine timed drops on Twitch
+                    Name=VibeDropsMiner
+                    Description=Mine timed drops on Twitch and Kick
                     Exec=sh -c '{self._get_autostart_path()}'
                     """
                 )
@@ -2501,21 +2501,19 @@ class HelpTab:
         about = ttk.LabelFrame(center_frame, padding=(4, 0, 4, 4), text="About")
         about.grid(column=0, row=(irow := irow + 1), sticky="nsew", padx=2)
         about.columnconfigure(2, weight=1)
-        # About - created by
-        ttk.Label(
-            about, text="Application created by: ", anchor="e"
-        ).grid(column=0, row=0, sticky="nsew")
-        LinkLabel(
-            about, link="https://github.com/DevilXD", text="DevilXD"
-        ).grid(column=1, row=0, sticky="nsew")
         # About - repo link
-        ttk.Label(about, text="Repository: ", anchor="e").grid(column=0, row=1, sticky="nsew")
+        ttk.Label(about, text="Repository: ", anchor="e").grid(column=0, row=0, sticky="nsew")
+        LinkLabel(
+            about, link="https://github.com/Ra1dk1ll/VibeDropsMiner", text="https://github.com/Ra1dk1ll/VibeDropsMiner"
+        ).grid(column=1, row=0, sticky="nsew")
+        # About - original application credits
+        ttk.Label(about, text="Based on: ", anchor="e").grid(column=0, row=1, sticky="nsew")
         LinkLabel(
             about,
             link="https://github.com/DevilXD/TwitchDropsMiner",
-            text="https://github.com/DevilXD/TwitchDropsMiner",
+            text="Twitch Drops Miner by DevilXD (https://github.com/DevilXD/TwitchDropsMiner)",
         ).grid(column=1, row=1, sticky="nsew")
-        # About - donate
+        # About - donate to the original author
         ttk.Separator(
             about, orient="horizontal"
         ).grid(column=0, row=2, columnspan=3, sticky="nsew")
@@ -2524,8 +2522,8 @@ class HelpTab:
             about,
             link="https://www.buymeacoffee.com/DevilXD",
             text=(
-                "If you like the application and found it useful, "
-                "please consider donating a small amount of money to support me. Thank you!"
+                "If you found this application useful, please consider supporting DevilXD, "
+                "the author of the original Twitch Drops Miner. Thank you!"
             ),
             wraplength=self.WIDTH,
         ).grid(column=1, row=3, sticky="nsew")
