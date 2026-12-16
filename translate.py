@@ -295,6 +295,8 @@ class GUIKick(TypedDict):
     error: str
     links: str
     drops_link: str
+    app_settings_note: str
+    app_settings_button: str
 
 
 class GUICard(TypedDict):
@@ -436,7 +438,7 @@ default_translation: Translation = {
         "tabs": {
             "main": "Main",
             "twitch": "Twitch",
-            "inventory": "Twitch inventory",
+            "inventory": "Inventory",
             "kick": "Kick",
             "settings": "Settings",
             "help": "Help",
@@ -608,6 +610,11 @@ default_translation: Translation = {
             "error": "Error - see the output",
             "links": "Links:",
             "drops_link": "Kick drops page (campaigns, account connections)",
+            "app_settings_note": (
+                "Settings for the whole app, like dark mode, language, autostart, "
+                "the proxy and the priority mode, are in Twitch's Settings tab."
+            ),
+            "app_settings_button": "Open app settings",
         },
         "help": {
             "links": {

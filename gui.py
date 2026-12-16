@@ -24,7 +24,7 @@ from typing import Any, Union, Tuple, TypedDict, NoReturn, Generic, TYPE_CHECKIN
 import pystray
 from yarl import URL
 from PIL.ImageTk import PhotoImage
-from PIL import Image as Image_module
+from PIL import Image as Image_module, ImageDraw
 
 if sys.platform == "win32":
     import win32api
@@ -224,6 +224,7 @@ def create_fonts(root: tk.Misc) -> dict[str, Font]:
         "monospaced": Font(root=root, family="Courier New", size=body_size),
         "brand": font(figures, 18),
         "tab": font(heading, 12),
+        "platform_tab": font(figures, 17),
         "section": font(heading, 12),
         "card_title": font(figures, 16),
         "card_heading": font(heading, 16),
@@ -1346,7 +1347,7 @@ class TrayIcon:
 
         # Hides Tray button for macOS
         if sys.platform != "darwin":
-            self._button.grid(column=2, row=0, sticky="e")
+            self._button.grid(column=3, row=0, sticky="e")
 
     def __del__(self) -> None:
         self.stop()
@@ -1456,10 +1457,12 @@ class TrayIcon:
 
 
 class Notebook:
-    def __init__(self, manager: GUIManager, master: ttk.Widget):
-        self._nb = ttk.Notebook(master)
-        self._nb.grid(column=0, row=1, sticky="nsew")
-        master.rowconfigure(1, weight=1)
+    def __init__(
+        self, manager: GUIManager, master: ttk.Widget, *, row: int = 1, style: str = "TNotebook"
+    ):
+        self._nb = ttk.Notebook(master, style=style)
+        self._nb.grid(column=0, row=row, sticky="nsew")
+        master.rowconfigure(row, weight=1)
         master.columnconfigure(0, weight=1)
         # prevent entries from being selected after switching tabs
         self._nb.bind("<<NotebookTabChanged>>", lambda event: manager._root.focus_set())
@@ -1469,6 +1472,9 @@ class Notebook:
         if "sticky" not in kwargs:
             kwargs["sticky"] = "nsew"
         self._nb.add(widget, text=name, **kwargs)
+
+    def set_tab_image(self, index: int, image: PhotoImage) -> None:
+        self._nb.tab(index, image=image, compound="left")  # type: ignore[arg-type]
 
     def select(self, index: int) -> None:
         self._nb.select(index)
@@ -1500,6 +1506,7 @@ class InventoryOverview:
             "finished": IntVar(master, 0),
         }
         manager.tabs.add_view_event(self._on_tab_switched)
+        manager.twitch_tabs.add_view_event(self._on_tab_switched)
         # Filtering options
         filter_frame = ttk.LabelFrame(
             master, text=_("gui", "inventory", "filter", "name"), padding=(4, 0, 4, 4)
@@ -1688,8 +1695,15 @@ class InventoryOverview:
         frame.grid_remove()
         return False
 
+    def _is_shown(self) -> bool:
+        manager = self._manager
+        return (
+            manager.tabs.current_tab() == manager.TWITCH_TAB
+            and manager.twitch_tabs.current_tab() == manager.INVENTORY_TAB
+        )
+
     def _on_tab_switched(self, event: tk.Event[ttk.Notebook]) -> None:
-        if self._manager.tabs.current_tab() == 1:
+        if self._is_shown():
             # refresh only if we're switching to the tab
             self.refresh()
 
@@ -1842,7 +1856,7 @@ class InventoryOverview:
             )
             self.update_progress(drop, label)
             label.grid(column=0, row=1)
-        if self._manager.tabs.current_tab() == 1:
+        if self._is_shown():
             self._update_visibility(campaign)
             self._canvas_update()
 
@@ -2465,26 +2479,33 @@ class _KickVars(TypedDict):
 
 class KickTab:
     """
-    The Kick tab: what's being mined and the Kick activity log on the left,
-    the account, the Kick priority/exclude lists and the campaigns on the right.
+    Everything Kick, spread over the Kick platform tab's own tabs:
+    • Main: what's being mined, and the Kick activity log
+    • Inventory: the Kick drop campaigns
+    • Settings: the account, and the Kick priority/exclude lists
     """
-    def __init__(self, manager: GUIManager, master: ttk.Widget):
+    def __init__(
+        self,
+        manager: GUIManager,
+        main: ttk.Widget,
+        inventory: ttk.Widget,
+        settings: ttk.Widget,
+    ):
         self._manager = manager
         self._settings: Settings = manager._twitch.settings
-        master.columnconfigure(0, weight=1)
-        master.columnconfigure(1, weight=1)
-        master.rowconfigure(1, weight=1)
-        # Left: the "now mining" card and the Kick activity log
-        self.card = self._card = PlatformCard(manager, master, platform="kick", title="Kick")
-        self._card.frame.grid(column=0, row=0, sticky="nsew", padx=(0, 6))
-        self.output = ConsoleOutput(manager, master)
-        self.output.frame.grid(column=0, row=1, sticky="nsew", padx=(0, 6), pady=(12, 0))
-        # Right: account, lists and campaigns
-        right = ttk.Frame(master)
-        right.grid(column=1, row=0, rowspan=2, sticky="nsew", padx=(6, 0))
-        right.columnconfigure(0, weight=1, uniform="lists")
-        right.columnconfigure(1, weight=1, uniform="lists")
-        right.rowconfigure(2, weight=1)
+        master = main
+        # Main: the "now mining" card and the Kick activity log, side by side
+        main.columnconfigure(0, weight=1)
+        main.columnconfigure(1, weight=1)
+        main.rowconfigure(0, weight=1)
+        self.card = self._card = PlatformCard(manager, main, platform="kick", title="Kick")
+        self._card.frame.grid(column=0, row=0, sticky="new", padx=(0, 6))
+        self.output = ConsoleOutput(manager, main)
+        self.output.frame.grid(column=1, row=0, sticky="nsew", padx=(6, 0))
+        # Settings: account and lists, top-aligned like the Twitch settings
+        settings.columnconfigure(0, weight=1)
+        right = ttk.Frame(settings)
+        right.grid(column=0, row=0, sticky="n", pady=(8, 0))
         self._game_names: set[str] = set()
         self._campaign: KickCampaign | None = None
         self._vars: _KickVars = {
@@ -2497,7 +2518,7 @@ class KickTab:
         account_frame = ttk.LabelFrame(
             right, padding=(10, 6, 10, 10), text=_("gui", "kick", "account")
         )
-        account_frame.grid(column=0, row=0, columnspan=2, sticky="nsew")
+        account_frame.grid(column=0, row=0, sticky="nsew", padx=(0, 8))
         account_frame.columnconfigure(0, weight=1)
         # NOTE: checkbuttons have their text element removed from the layout, use a label
         enable_frame = ttk.Frame(account_frame)
@@ -2540,11 +2561,11 @@ class KickTab:
         priority_frame = ttk.LabelFrame(
             right, padding=(10, 6, 10, 10), text=_("gui", "kick", "priority")
         )
-        priority_frame.grid(column=0, row=1, sticky="nsew", padx=(0, 6), pady=(8, 0))
+        priority_frame.grid(column=1, row=0, rowspan=2, sticky="nsew", padx=(0, 8))
         priority_frame.columnconfigure(0, weight=1)
         priority_frame.rowconfigure(1, weight=1)
         self._priority_entry = PlaceholderCombobox(
-            priority_frame, placeholder=_("gui", "kick", "game_name"), width=18
+            priority_frame, placeholder=_("gui", "kick", "game_name"), width=26
         )
         self._priority_entry.grid(column=0, row=0, sticky="ew", pady=(0, 4))
         ttk.Button(
@@ -2552,7 +2573,7 @@ class KickTab:
         ).grid(column=1, row=0, sticky="nsew", padx=(4, 0), pady=(0, 4))
         self._priority_list = PaddedListbox(
             priority_frame,
-            height=4,
+            height=10,
             padding=(4, 2),
             activestyle="none",
             selectmode="single",
@@ -2581,11 +2602,11 @@ class KickTab:
         exclude_frame = ttk.LabelFrame(
             right, padding=(10, 6, 10, 10), text=_("gui", "kick", "exclude")
         )
-        exclude_frame.grid(column=1, row=1, sticky="nsew", padx=(6, 0), pady=(8, 0))
+        exclude_frame.grid(column=2, row=0, rowspan=2, sticky="nsew")
         exclude_frame.columnconfigure(0, weight=1)
         exclude_frame.rowconfigure(1, weight=1)
         self._exclude_entry = PlaceholderCombobox(
-            exclude_frame, placeholder=_("gui", "kick", "game_name"), width=18
+            exclude_frame, placeholder=_("gui", "kick", "game_name"), width=26
         )
         self._exclude_entry.grid(column=0, row=0, sticky="ew", pady=(0, 4))
         ttk.Button(
@@ -2593,7 +2614,7 @@ class KickTab:
         ).grid(column=1, row=0, sticky="nsew", padx=(4, 0), pady=(0, 4))
         self._exclude_list = PaddedListbox(
             exclude_frame,
-            height=4,
+            height=10,
             padding=(4, 2),
             activestyle="none",
             selectmode="single",
@@ -2607,10 +2628,29 @@ class KickTab:
         ).grid(column=1, row=1, sticky="nsew", padx=(4, 0))
 
         # Campaigns list
+        # App-wide settings live in Twitch > Settings - point there
+        app_settings = ttk.Frame(right)
+        app_settings.grid(column=0, row=1, sticky="nsew", pady=(12, 0))
+        app_settings.columnconfigure(0, weight=1)
+        ttk.Label(
+            app_settings,
+            text=_("gui", "kick", "app_settings_note"),
+            style="Muted.TLabel",
+            wraplength=380,
+        ).grid(column=0, row=0, sticky="w")
+        ttk.Button(
+            app_settings,
+            text=_("gui", "kick", "app_settings_button"),
+            command=manager.show_app_settings,
+        ).grid(column=0, row=1, sticky="w", pady=(6, 0))
+
+        # Inventory: the campaigns list
+        inventory.columnconfigure(0, weight=1)
+        inventory.rowconfigure(0, weight=1)
         campaigns_frame = ttk.LabelFrame(
-            right, padding=(10, 6, 10, 10), text=_("gui", "kick", "campaigns")
+            inventory, padding=(10, 6, 10, 10), text=_("gui", "kick", "campaigns")
         )
-        campaigns_frame.grid(column=0, row=2, columnspan=2, sticky="nsew", pady=(8, 0))
+        campaigns_frame.grid(column=0, row=0, sticky="nsew")
         campaigns_frame.columnconfigure(0, weight=1)
         campaigns_frame.rowconfigure(1, weight=1)
         ttk.Button(
@@ -2625,7 +2665,7 @@ class KickTab:
         scroll.grid(column=1, row=1, sticky="ns")
         self._table.configure(yscrollcommand=scroll.set)
         widths = {
-            "game": 100, "campaign": 130, "rewards": 70, "progress": 170, "ends": 90, "status": 100
+            "game": 160, "campaign": 240, "rewards": 80, "progress": 280, "ends": 140, "status": 130
         }
         for column in columns:
             self._table.heading(column, text=_("gui", "kick", "headings", column), anchor="w")
@@ -2735,7 +2775,7 @@ class KickTab:
                     campaign.name,
                     f"{campaign.claimed_rewards}/{campaign.total_rewards}",
                     progress,
-                    campaign.ends_at.astimezone().strftime("%m-%d %H:%M"),
+                    campaign.ends_at.astimezone().strftime("%Y-%m-%d %H:%M"),
                     status,
                 ),
             )
@@ -2960,6 +3000,12 @@ class HelpTab:
 
 
 class GUIManager:
+    # indexes of the platform tabs, and of the tabs inside each of them
+    TWITCH_TAB = 0
+    KICK_TAB = 1
+    INVENTORY_TAB = 1
+    SETTINGS_TAB = 2
+
     def __init__(self, twitch: Twitch):
         self._twitch: Twitch = twitch
         self._poll_task: asyncio.Task[NoReturn] | None = None
@@ -3027,42 +3073,61 @@ class GUIManager:
             compound="left",
             style="Brand.TLabel",
         ).grid(column=0, row=0, sticky="w")
-        # Notebook
-        self.tabs = Notebook(self, root_frame)
+        # Help window, opened from the header
+        self._help_window = tk.Toplevel(root)
+        self._help_window.withdraw()
+        self._help_window.title(f"{WINDOW_TITLE} - {_('gui', 'tabs', 'help')}")
+        self._help_window.protocol("WM_DELETE_WINDOW", self._help_window.withdraw)
+        help_frame = ttk.Frame(self._help_window, padding=14)
+        help_frame.grid(column=0, row=0, sticky="nsew")
+        self._help_window.rowconfigure(0, weight=1)
+        self._help_window.columnconfigure(0, weight=1)
+        self.help = HelpTab(self, help_frame)
+        self.websockets = self.help.websockets
+        ttk.Button(
+            header, text=_("gui", "tabs", "help"), command=self.show_help
+        ).grid(column=2, row=0, sticky="e", padx=(0, 8))
         # Tray icon
         self.tray = TrayIcon(self, header)
-        # Twitch tab: what's being mined, the activity log and the tracked channels
-        twitch_frame = ttk.Frame(root_frame, padding=(0, 12, 0, 0))
+        # Platform tabs, each with its own Main, Inventory and Settings tabs
+        self.tabs = Notebook(self, root_frame, style="Platform.TNotebook")
+        twitch_frame = ttk.Frame(root_frame, padding=(0, 10, 0, 0))
         self.tabs.add_tab(twitch_frame, name=_("gui", "tabs", "twitch"))
-        twitch_frame.columnconfigure(0, weight=1)
-        twitch_frame.columnconfigure(1, weight=1)
-        twitch_frame.rowconfigure(1, weight=1)
-        self.twitch_card = PlatformCard(self, twitch_frame, platform="twitch", title="Twitch")
+        self.twitch_tabs = Notebook(self, twitch_frame, row=0)
+        kick_frame = ttk.Frame(root_frame, padding=(0, 10, 0, 0))
+        self.tabs.add_tab(kick_frame, name=_("gui", "tabs", "kick"))
+        self.kick_tabs = Notebook(self, kick_frame, row=0)
+        # Twitch > Main: what's being mined, the activity log and the tracked channels
+        twitch_main = ttk.Frame(twitch_frame, padding=(0, 12, 0, 0))
+        self.twitch_tabs.add_tab(twitch_main, name=_("gui", "tabs", "main"))
+        twitch_main.columnconfigure(0, weight=1)
+        twitch_main.columnconfigure(1, weight=1)
+        twitch_main.rowconfigure(1, weight=1)
+        self.twitch_card = PlatformCard(self, twitch_main, platform="twitch", title="Twitch")
         self.twitch_card.frame.grid(column=0, row=0, sticky="nsew", padx=(0, 6))
         self.status = StatusBar(self, self.twitch_card)
         self.login = LoginForm(self, self.twitch_card)
         self.progress = CampaignProgress(self, self.twitch_card)
-        self.output = ConsoleOutput(self, twitch_frame)
+        self.output = ConsoleOutput(self, twitch_main)
         self.output.frame.grid(column=0, row=1, sticky="nsew", padx=(0, 6), pady=(12, 0))
-        self.channels = ChannelList(self, twitch_frame)
+        self.channels = ChannelList(self, twitch_main)
         self.channels.frame.grid(column=1, row=0, rowspan=2, sticky="nsew", padx=(6, 0))
-        # Inventory tab
-        inv_frame = ttk.Frame(root_frame, padding=(0, 12, 0, 0))
+        # Twitch > Inventory
+        inv_frame = ttk.Frame(twitch_frame, padding=(0, 12, 0, 0))
         self.inv = InventoryOverview(self, inv_frame)
-        self.tabs.add_tab(inv_frame, name=_("gui", "tabs", "inventory"))
-        # Kick tab
-        kick_frame = ttk.Frame(root_frame, padding=(0, 12, 0, 0))
-        self.kick = KickTab(self, kick_frame)
-        self.tabs.add_tab(kick_frame, name=_("gui", "tabs", "kick"))
-        # Settings tab
-        settings_frame = ttk.Frame(root_frame, padding=(0, 12, 0, 0))
+        self.twitch_tabs.add_tab(inv_frame, name=_("gui", "tabs", "inventory"))
+        # Twitch > Settings (also holds the app-wide settings)
+        settings_frame = ttk.Frame(twitch_frame, padding=(0, 12, 0, 0))
         self.settings = SettingsPanel(self, settings_frame)
-        self.tabs.add_tab(settings_frame, name=_("gui", "tabs", "settings"))
-        # Help tab
-        help_frame = ttk.Frame(root_frame, padding=(0, 12, 0, 0))
-        self.help = HelpTab(self, help_frame)
-        self.websockets = self.help.websockets
-        self.tabs.add_tab(help_frame, name=_("gui", "tabs", "help"))
+        self.twitch_tabs.add_tab(settings_frame, name=_("gui", "tabs", "settings"))
+        # Kick > Main, Inventory and Settings
+        kick_main = ttk.Frame(kick_frame, padding=(0, 12, 0, 0))
+        self.kick_tabs.add_tab(kick_main, name=_("gui", "tabs", "main"))
+        kick_inventory = ttk.Frame(kick_frame, padding=(0, 12, 0, 0))
+        self.kick_tabs.add_tab(kick_inventory, name=_("gui", "tabs", "inventory"))
+        kick_settings = ttk.Frame(kick_frame, padding=(0, 12, 0, 0))
+        self.kick_tabs.add_tab(kick_settings, name=_("gui", "tabs", "settings"))
+        self.kick = KickTab(self, kick_main, kick_inventory, kick_settings)
         # clamp minimum window size (update geometry first)
         root.update_idletasks()
         root.minsize(width=root.winfo_reqwidth(), height=root.winfo_reqheight())
@@ -3253,6 +3318,33 @@ class GUIManager:
     def clear_drop(self):
         self.progress.display(None)
         self.tray.update_title(None)
+
+    def _make_dot(self, color: str) -> PhotoImage:
+        """
+        A small round marker in the given color, drawn at 4x and scaled down for smooth edges.
+        """
+        size, width, height = 12, 18, 20
+        scale = 4
+        image = Image_module.new("RGBA", (width * scale, height * scale), (0, 0, 0, 0))
+        # sit the dot slightly low, so it lines up with the middle of the capital letters
+        top = (height - size) // 2 + 2
+        ImageDraw.Draw(image).ellipse(
+            (0, top * scale, size * scale - 1, (top + size) * scale - 1), fill=color
+        )
+        image = image.resize((width, height), Image_module.Resampling.LANCZOS)
+        return PhotoImage(master=self._root, image=image)
+
+    def show_help(self) -> None:
+        self._help_window.deiconify()
+        self._help_window.lift()
+        self._help_window.focus_set()
+
+    def show_app_settings(self) -> None:
+        """
+        App-wide settings live in the Twitch > Settings tab.
+        """
+        self.tabs.select(self.TWITCH_TAB)
+        self.twitch_tabs.select(self.SETTINGS_TAB)
 
     def print(self, message: str):
         # Kick messages go to the Kick tab's activity log, everything else to the Twitch one
@@ -3453,8 +3545,35 @@ class GUIManager:
             darkcolor=[("selected", p.card), ("active", p.raised)],
             bordercolor=[("selected", p.seam)],
             foreground=[("selected", p.text), ("active", p.text)],
+            # clam pads and expands the selected tab differently, which makes the labels jump
+            padding=[("selected", (16, 6))],
             expand=[("selected", (0, 0, 0, 0))],
         )
+        # The big platform tabs at the top, each marked with its platform's color
+        s.configure("Platform.TNotebook", background=p.bg, bordercolor=p.bg)
+        s.configure(
+            "Platform.TNotebook.Tab",
+            font=fonts["platform_tab"],
+            padding=(26, 9),
+            background=p.bg,
+            foreground=p.muted,
+        )
+        s.map(
+            "Platform.TNotebook.Tab",
+            background=[("selected", p.raised), ("active", p.card)],
+            lightcolor=[("selected", p.raised), ("active", p.card)],
+            darkcolor=[("selected", p.raised), ("active", p.card)],
+            bordercolor=[("selected", p.seam)],
+            foreground=[("selected", p.text), ("active", p.text)],
+            padding=[("selected", (26, 9))],
+            expand=[("selected", (0, 0, 0, 0))],
+        )
+        self._platform_dots = {
+            index: self._make_dot(color)
+            for index, color in ((self.TWITCH_TAB, p.twitch_bar), (self.KICK_TAB, p.kick_bar))
+        }
+        for index, dot in self._platform_dots.items():
+            self.tabs.set_tab_image(index, dot)
         # Entries and comboboxes
         s.configure(
             "TEntry",
@@ -3554,6 +3673,7 @@ class GUIManager:
 
         # Pure Tk widgets
         self._root.configure(background=p.bg)
+        self._help_window.configure(background=p.bg)
         self.output.configure_theme(p, fonts)
         self.kick.output.configure_theme(p, fonts)
         self.channels.configure_theme(p)
