@@ -1,16 +1,22 @@
-# Twitch Drops Miner
+# Drops Miner (Twitch + Kick)
 
-This application allows you to AFK mine timed Twitch drops, without having to worry about switching channels when the one you were watching goes offline, claiming the drops, or even receiving the stream data itself. This helps you save on bandwidth and hassle.
+This application allows you to AFK mine timed **Twitch** and **Kick** drops, without having to worry about switching channels when the one you were watching goes offline, claiming the drops, or even receiving the stream data itself. This helps you save on bandwidth and hassle.
+
+> [!NOTE]
+> This is a fork of [Twitch Drops Miner by DevilXD](https://github.com/DevilXD/TwitchDropsMiner), extended with Kick.com support. All credit for the original application goes to DevilXD - please report Kick-related issues to this fork rather than upstream.
 
 ### How It Works:
 
-Every several seconds, the application pretends to watch a particular stream by fetching stream metadata - this is enough to advance the drops. Note that this completely bypasses the need to download any actual stream video and sound. To keep the status (ONLINE or OFFLINE) of the channels up-to-date, there's a websocket connection established that receives events about streams going up or down, or updates regarding the current amount of viewers.
+**Twitch:** Every several seconds, the application pretends to watch a particular stream by fetching stream metadata - this is enough to advance the drops. Note that this completely bypasses the need to download any actual stream video and sound. To keep the status (ONLINE or OFFLINE) of the channels up-to-date, there's a websocket connection established that receives events about streams going up or down, or updates regarding the current amount of viewers.
+
+**Kick:** The application reads the drop campaigns and your progress from Kick's drops API, picks a live channel that's streaming a game you want (or one of the campaign's participating channels), and keeps a lightweight "viewer" websocket connection open to it - which is how Kick counts watch time. No video is downloaded. Finished rewards are claimed automatically. Kick mining runs alongside Twitch mining, independently of it.
 
 ### Features:
 
 - Stream-less drop mining - save on bandwidth.
-- Game priority and exclusion lists, allowing you to focus on mining what you want, in the order you want, and ignore what you don't want.
-- Sharded websocket connection, allowing for tracking up to `199` channels at the same time.
+- Twitch and Kick drops, mined at the same time. Either platform can be turned off.
+- Game priority and exclusion lists, allowing you to focus on mining what you want, in the order you want, and ignore what you don't want (separate lists for Twitch and Kick).
+- Sharded websocket connection, allowing for tracking up to `199` Twitch channels at the same time.
 - Automatic drop campaigns discovery based on linked accounts (requires you to do [account linking](https://www.twitch.tv/drops/campaigns) yourself though).
 - Stream tags and drop campaign validation, to ensure you won't end up mining a stream that can't earn you the drop.
 - Automatic channel stream switching, when the one you were currently watching goes offline, as well as when a channel streaming a higher priority game goes online.
@@ -19,11 +25,25 @@ Every several seconds, the application pretends to watch a particular stream by 
 
 ### Usage:
 
-- Download and unzip [the latest release](https://github.com/DevilXD/TwitchDropsMiner/releases) - it's recommended to keep it in the folder it comes in.
+- Download and unzip a build of this application (or run it from source, see below) - it's recommended to keep it in the folder it comes in.
 - Run it and login/connect the miner to your Twitch account by using the in-app login form.
 - After a successful login, the app should fetch a list of all available campaigns and games you can mine drops for - you can then select and add games of choice to the Priority List available on the Settings tab, and then press on the `Reload` button to start processing. It will fetch a list of all applicable streams it can watch, and start mining right away. You can also manually switch to a different channel as needed.
 - If you wish to keep the miner occupied with mining anything it can, beyond what you've selected via the Priority List, you can use the Priority Mode setting to specify the mining order for the rest of the games.
 - Make sure to link your Twitch account to game accounts on the [campaigns page](https://www.twitch.tv/drops/campaigns), to enable more games to be mined.
+- If you only want to mine Kick drops, untick `Twitch mining` on the Settings tab.
+
+### Kick Usage:
+
+- Open the `Kick` tab and tick `Enable Kick mining`.
+- Log in, either:
+  - with `Login with browser` - a browser window opens on kick.com, log in there as usual; the window closes on its own once the login is detected, or
+  - by pasting your `session_token` cookie: log into [kick.com](https://kick.com) in your browser, open the developer tools (F12) → Application (Chrome) / Storage (Firefox) → Cookies → `https://kick.com`, copy the value of `session_token` and paste it into the Kick tab, then press `Use token`.
+- Add the Kick games you want to the `Kick Priority` list (the campaigns list fills the suggestions). The `Priority mode` from the Settings tab applies to Kick as well - with `Priority list only`, only the games on the Kick priority list are mined.
+- Some Kick campaigns require connecting your game account on Kick first (for example via the [Kick drops page](https://kick.com/drops)). If a reward can't be claimed because of that, the miner prints the link you need to visit and skips that campaign until the next reload.
+- Kick's site is protected by Cloudflare. The miner uses [`curl_cffi`](https://github.com/lexiforest/curl_cffi) to look like a regular Chrome browser; if Cloudflare still blocks it (for example on some VPNs or proxies), the miner keeps retrying with a growing delay.
+
+> [!CAUTION]
+> The Kick login session is stored in the `kick_cookies.json` file. Just like `cookies.jar`, keep it safe - it gives full access to your Kick account.
 
 ### Pictures:
 
@@ -49,6 +69,16 @@ Every several seconds, the application pretends to watch a particular stream by 
 
 > [!NOTE]  
 > The source code requires Python 3.10 or higher to run.
+
+### Running from source:
+
+```bash
+python3 -m venv env
+./env/bin/pip install -r requirements.txt
+./env/bin/python main.py
+```
+
+On Windows, use `env\Scripts\pip` and `env\Scripts\python` instead (or just run `setup_env.bat` followed by `run_dev.bat`). On Linux, `tkinter` has to be installed through the system package manager (e.g. `python3-tk`).
 
 ### Notes about the Windows build:
 

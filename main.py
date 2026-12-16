@@ -105,7 +105,7 @@ if __name__ == "__main__":
     root.update()
     parser = Parser(
         SELF_PATH.name,
-        description="A program that allows you to mine timed drops on Twitch.",
+        description="A program that allows you to mine timed drops on Twitch and Kick.",
     )
     parser.add_argument("--version", action="version", version=f"v{__version__}")
     parser.add_argument("-v", dest="_verbose", action="count", default=0)
@@ -156,6 +156,7 @@ if __name__ == "__main__":
             logger.addHandler(handler)
         logging.getLogger("TwitchDrops.gql").setLevel(settings.debug_gql)
         logging.getLogger("TwitchDrops.websocket").setLevel(settings.debug_ws)
+        logging.getLogger("TwitchDrops.kick").setLevel(settings.debug_ws)
 
         exit_status = 0
         client = Twitch(settings)
@@ -196,9 +197,9 @@ if __name__ == "__main__":
         client.gui.close_window()
         sys.exit(exit_status)
 
+    # use lock_file to check if we're not already running
+    success, file = lock_file(LOCK_PATH)
     try:
-        # use lock_file to check if we're not already running
-        success, file = lock_file(LOCK_PATH)
         if not success:
             # already running - exit
             sys.exit(3)

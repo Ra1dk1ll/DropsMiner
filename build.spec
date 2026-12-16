@@ -13,7 +13,7 @@ SELF_PATH = str(Path(".").resolve())
 if SELF_PATH not in sys.path:
     sys.path.insert(0, SELF_PATH)
 
-from constants import WORKING_DIR, SITE_PACKAGES_PATH, DEFAULT_LANG
+from constants import WORKING_DIR, DEFAULT_LANG
 
 if TYPE_CHECKING:
     from PyInstaller.building.splash import Splash
@@ -42,9 +42,6 @@ to_add: list[tuple[Path, str, bool]] = [
     (Path("icons/idle.ico"), "./icons", True),
     (Path("icons/error.ico"), "./icons", True),
     (Path("icons/maint.ico"), "./icons", True),
-    # SeleniumWire HTTPS/SSL cert file and key
-    (Path(SITE_PACKAGES_PATH, "seleniumwire/ca.crt"), "./seleniumwire", False),
-    (Path(SITE_PACKAGES_PATH, "seleniumwire/ca.key"), "./seleniumwire", False),
 ]
 for lang_filepath in WORKING_DIR.joinpath("lang").glob("*.json"):
     if lang_filepath.stem != DEFAULT_LANG:
@@ -66,7 +63,17 @@ hiddenimports: list[str] = [
     "setuptools._distutils.dir_util",
     "setuptools._distutils.file_util",
     "setuptools._distutils.archive_util",
+    # curl_cffi (used for Kick) is a CFFI extension module
+    "_cffi_backend",
 ]
+# curl_cffi ships its own CA certificates bundle and native libraries
+try:
+    from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
+
+    datas.extend(collect_data_files("curl_cffi"))  # type: ignore[arg-type]
+    binaries.extend(collect_dynamic_libs("curl_cffi"))  # type: ignore[arg-type]
+except Exception:
+    pass
 
 if sys.platform == "linux":
     # Needed files for better system tray support on Linux via pystray (AppIndicator backend).

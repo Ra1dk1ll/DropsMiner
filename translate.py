@@ -19,6 +19,29 @@ class StatusMessages(TypedDict):
     claimed_drop: str
     no_channel: str
     no_campaign: str
+    twitch_disabled: str
+
+
+class KickMessages(TypedDict):
+    enable_first: str
+    missing_dependency: str
+    login_required: str
+    browser_login: str
+    logged_in: str
+    logged_out: str
+    session_invalid: str
+    cloudflare: str
+    no_campaign: str
+    watching: str
+    goes_offline: str
+    campaign_done: str
+    stalled: str
+    ws_lost: str
+    ws_failed: str
+    claimed: str
+    needs_link: str
+    error: str
+    retrying: str
 
 
 class BrowserMessages(TypedDict):
@@ -57,11 +80,13 @@ class GUIStatus(TypedDict):
     fetching_inventory: str
     fetching_campaigns: str
     adding_campaigns: str
+    twitch_disabled: str
 
 
 class GUITabs(TypedDict):
     main: str
     inventory: str
+    kick: str
     settings: str
     help: str
 
@@ -165,6 +190,7 @@ class GUISettingsGeneral(TypedDict):
     dark_mode: str
     priority_mode: str
     proxy: str
+    twitch_enabled: str
 
 
 class GUISettingsAdvanced(TypedDict):
@@ -212,6 +238,57 @@ class GUIHelp(TypedDict):
     invalidate: GUIHelpInvalidate
 
 
+class GUIKickHeadings(TypedDict):
+    game: str
+    campaign: str
+    rewards: str
+    progress: str
+    ends: str
+    status: str
+
+
+class GUIKickStatus(TypedDict):
+    active: str
+    upcoming: str
+    finished: str
+    needs_link: str
+
+
+class GUIKick(TypedDict):
+    account: str
+    enable: str
+    logged_in: str
+    logged_out: str
+    logging_in: str
+    login_browser: str
+    logout: str
+    token_label: str
+    token_use: str
+    mining: str
+    status: str
+    channel: str
+    campaign: str
+    reward: str
+    reload: str
+    campaigns: str
+    priority: str
+    exclude: str
+    game_name: str
+    headings: GUIKickHeadings
+    campaign_status: GUIKickStatus
+    minutes_progress: str
+    viewers: str
+    notification_title: str
+    disabled: str
+    idle: str
+    fetching: str
+    gathering: str
+    login_required: str
+    error: str
+    links: str
+    drops_link: str
+
+
 class GUIMessages(TypedDict):
     output: str
     status: GUIStatus
@@ -223,6 +300,7 @@ class GUIMessages(TypedDict):
     channels: GUIChannels
     inventory: GUIInventory
     settings: GUISettings
+    kick: GUIKick
     help: GUIHelp
 
 
@@ -232,6 +310,7 @@ class Translation(TypedDict):
     status: StatusMessages
     login: LoginMessages
     error: ErrorMessages
+    kick: KickMessages
     gui: GUIMessages
 
 
@@ -245,6 +324,7 @@ default_translation: Translation = {
         "claimed_drop": "Claimed drop: {drop}",
         "no_channel": "No available channels to watch. Waiting for an ONLINE channel...",
         "no_campaign": "No active campaigns to mine drops for. Waiting for an active campaign...",
+        "twitch_disabled": "Twitch mining is disabled. It can be enabled in the Settings tab.",
     },
     "login": {
         "unexpected_content": (
@@ -277,6 +357,41 @@ default_translation: Translation = {
         "site_down": "Twitch is down, retrying in {seconds} seconds...",
         "no_connection": "Cannot connect to Twitch, retrying in {seconds} seconds... ({url})",
     },
+    "kick": {
+        "enable_first": "Kick mining is disabled - enable it in the Kick tab first.",
+        "missing_dependency": (
+            "The 'curl_cffi' package is required for Kick support. "
+            "Install it with: pip install curl_cffi"
+        ),
+        "login_required": (
+            "Kick login required. Use the login button in the Kick tab, "
+            "or paste your Kick 'session_token' cookie there."
+        ),
+        "browser_login": (
+            "Log into your Kick account in the browser window that just opened. "
+            "It will close automatically once the login is detected."
+        ),
+        "logged_in": "Logged in as: {user}",
+        "logged_out": "Logged out of Kick.",
+        "session_invalid": "The saved Kick session is invalid or has expired.",
+        "cloudflare": "Kick's Cloudflare protection blocked the request.",
+        "no_campaign": (
+            "No Kick campaigns can be mined right now. "
+            "Check the priority list and the priority mode, or wait for a live channel."
+        ),
+        "watching": "Watching: {channel} ({game})",
+        "goes_offline": "{channel} went offline or changed the game, switching...",
+        "campaign_done": "Nothing more to mine for {game} right now, switching...",
+        "stalled": "Drop progress is not advancing on {channel}, switching...",
+        "ws_lost": "Lost the viewer connection to {channel}, switching...",
+        "ws_failed": "The viewer websocket keeps failing",
+        "claimed": "Claimed drop: {drop}",
+        "needs_link": (
+            "A {game} reward can't be claimed until you connect your game account: {url}"
+        ),
+        "error": "Error: {error}",
+        "retrying": "Retrying in {seconds} seconds...",
+    },
     "gui": {
         "output": "Output",
         "status": {
@@ -290,10 +405,12 @@ default_translation: Translation = {
             "fetching_inventory": "Fetching inventory...",
             "fetching_campaigns": "Fetching campaigns...",
             "adding_campaigns": "Adding campaigns to inventory... {counter}",
+            "twitch_disabled": "Twitch mining disabled",
         },
         "tabs": {
             "main": "Main",
             "inventory": "Inventory",
+            "kick": "Kick",
             "settings": "Settings",
             "help": "Help",
         },
@@ -385,6 +502,7 @@ default_translation: Translation = {
                 "dark_mode": "Dark mode: ",
                 "priority_mode": "Priority mode: ",
                 "proxy": "Proxy (requires restart):",
+                "twitch_enabled": "Twitch mining: ",
             },
             "advanced": {
                 "name": "Advanced",
@@ -407,6 +525,52 @@ default_translation: Translation = {
             "exclude": "Exclude",
             "reload": "Reload",
             "reload_text": "Most changes require a reload to take an immediate effect: ",
+        },
+        "kick": {
+            "account": "Kick Account",
+            "enable": "Enable Kick mining",
+            "logged_in": "Logged in as: {user}",
+            "logged_out": "Not logged in",
+            "logging_in": "Logging in...",
+            "login_browser": "Login with browser",
+            "logout": "Log out",
+            "token_label": "Or paste your kick.com 'session_token' cookie:",
+            "token_use": "Use token",
+            "mining": "Kick Mining",
+            "status": "Status:",
+            "channel": "Channel:",
+            "campaign": "Campaign:",
+            "reward": "Reward:",
+            "reload": "Reload",
+            "campaigns": "Kick Campaigns",
+            "priority": "Kick Priority",
+            "exclude": "Kick Exclude",
+            "game_name": "Game name",
+            "headings": {
+                "game": "Game",
+                "campaign": "Campaign",
+                "rewards": "Claimed",
+                "progress": "Next reward",
+                "ends": "Ends",
+                "status": "Status",
+            },
+            "campaign_status": {
+                "active": "Active ✔",
+                "upcoming": "Upcoming ⏳",
+                "finished": "Finished ✔",
+                "needs_link": "Link account ❌",
+            },
+            "minutes_progress": "{current}/{required} minutes ({percent})",
+            "viewers": "{viewers} viewers",
+            "notification_title": "Mined Kick Drop",
+            "disabled": "Disabled",
+            "idle": "Idle - nothing to mine",
+            "fetching": "Fetching campaigns...",
+            "gathering": "Looking for a channel...",
+            "login_required": "Login required",
+            "error": "Error - see the output",
+            "links": "Links:",
+            "drops_link": "Kick drops page (campaigns, account connections)",
         },
         "help": {
             "links": {

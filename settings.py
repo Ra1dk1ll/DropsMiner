@@ -23,6 +23,10 @@ class SettingsFile(TypedDict):
     enable_badges_emotes: bool
     available_drops_check: bool
     priority_mode: PriorityMode
+    twitch_enabled: bool
+    kick_enabled: bool
+    kick_priority: list[str]
+    kick_exclude: set[str]
 
 
 default_settings: SettingsFile = {
@@ -37,6 +41,10 @@ default_settings: SettingsFile = {
     "enable_badges_emotes": False,
     "available_drops_check": False,
     "priority_mode": PriorityMode.PRIORITY_ONLY,
+    "twitch_enabled": True,
+    "kick_enabled": False,
+    "kick_priority": [],
+    "kick_exclude": set(),
 }
 
 
@@ -61,6 +69,10 @@ class Settings:
     enable_badges_emotes: bool
     available_drops_check: bool
     priority_mode: PriorityMode
+    twitch_enabled: bool
+    kick_enabled: bool
+    kick_priority: list[str]
+    kick_exclude: set[str]
 
     PASSTHROUGH = ("_settings", "_args", "_altered")
 

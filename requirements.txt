@@ -3,6 +3,7 @@ Pillow
 pystray
 truststore
 zendriver
+curl_cffi>=0.17  # Chrome-impersonating HTTP client, required to get past Kick's Cloudflare
 
 # environment-dependent dependencies
 PyGObject<3.51; sys_platform == "linux"  # required for better system tray support on Linux
