@@ -17,6 +17,7 @@ from contextlib import suppress
 from dataclasses import dataclass
 from tkinter.font import Font, nametofont, families as font_families
 from functools import partial, cached_property
+from time import monotonic
 from datetime import datetime, timedelta, timezone
 from tkinter import Tk, ttk, StringVar, DoubleVar, IntVar
 from typing import Any, Union, Tuple, TypedDict, NoReturn, Generic, TYPE_CHECKING
@@ -3619,6 +3620,10 @@ class KickTab:
         self._card_action.grid_remove()
         self._watching: KickChannel | None = None
         self._choices: list[KickChannel] = []
+        # the Kick clock's countdown between Kick's progress reports
+        self._reported: tuple[str, int, int] | None = None
+        self._reported_at: float = 0.0
+        self._tick_id: str | None = None
         self.set_status(_("gui", "kick", "disabled"))
         self.set_login(None)
 
@@ -3711,6 +3716,7 @@ class KickTab:
         self._campaign = campaign
         self._watching = channel
         if campaign is None:
+            self._stop_ticking()
             self._card.clear()
         self._update_picker()
 
@@ -3781,6 +3787,7 @@ class KickTab:
     def display_reward(self, reward: KickReward | None) -> None:
         campaign = self._campaign
         if reward is None or campaign is None:
+            self._stop_ticking()
             if campaign is None:
                 self._card.clear()
             return
@@ -3798,10 +3805,41 @@ class KickTab:
             campaign_progress=campaign_progress,
         )
         self._card.set_drops(self.reward_rows(campaign, reward))
-        self._card.set_times(
-            format_duration(reward.remaining_minutes),
-            format_duration(campaign.remaining_minutes),
-        )
+        reported = (reward.id, reward.remaining_minutes, campaign.remaining_minutes)
+        if reported != self._reported:
+            # Kick reported new progress: count down from here
+            self._reported = reported
+            self._reported_at = monotonic()
+        self._tick()
+
+    # Kick reports watch time in whole minutes, every couple of minutes. Between reports,
+    # the clock counts down by itself, like the Twitch one - an approximation, resynced
+    # whenever Kick reports again. It holds after this long without a new report,
+    # so a stalled stream doesn't count all the way down.
+    MAX_AHEAD = 150
+
+    def _tick(self) -> None:
+        if self._tick_id is not None:
+            self._card.frame.after_cancel(self._tick_id)
+            self._tick_id = None
+        if self._reported is None:
+            return
+        _, drop_minutes, campaign_minutes = self._reported
+        elapsed = min(int(monotonic() - self._reported_at), self.MAX_AHEAD)
+
+        def left(minutes: int) -> str:
+            seconds = max(minutes * 60 - elapsed, 0)
+            return format_duration(seconds // 60, seconds % 60)
+
+        self._card.set_times(left(drop_minutes), left(campaign_minutes))
+        if drop_minutes > 0 and elapsed < self.MAX_AHEAD:
+            self._tick_id = self._card.frame.after(1000, self._tick)
+
+    def _stop_ticking(self) -> None:
+        self._reported = None
+        if self._tick_id is not None:
+            self._card.frame.after_cancel(self._tick_id)
+            self._tick_id = None
 
     ART_SIZE = (108, 144)
     THUMB_SIZE = (40, 40)
