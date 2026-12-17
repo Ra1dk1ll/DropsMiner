@@ -27,6 +27,7 @@ class SettingsFile(TypedDict):
     kick_enabled: bool
     kick_priority: list[str]
     kick_exclude: set[str]
+    cross_priority: bool
 
 
 default_settings: SettingsFile = {
@@ -45,6 +46,7 @@ default_settings: SettingsFile = {
     "kick_enabled": False,
     "kick_priority": [],
     "kick_exclude": set(),
+    "cross_priority": True,
 }
 
 
@@ -73,6 +75,7 @@ class Settings:
     kick_enabled: bool
     kick_priority: list[str]
     kick_exclude: set[str]
+    cross_priority: bool
 
     PASSTHROUGH = ("_settings", "_args", "_altered")
 
