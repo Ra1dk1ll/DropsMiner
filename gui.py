@@ -2430,6 +2430,14 @@ class InventoryOverview:
         self._main_frame.columnconfigure(0, weight=1)
         self._campaigns: dict[DropsCampaign, CampaignDisplay] = {}
         self._drops: dict[str, ttk.Label] = {}
+        self._tiles: dict[ttk.Frame, list[ttk.Frame]] = {}
+        self._layouts: dict[ttk.Frame, list[tuple[int, int]]] = {}
+        self._min_width: int = 0
+        # cards change height as their drops re-wrap: keep the scrollable area in step
+        self._main_frame.bind(
+            "<Configure>",
+            lambda e: self._canvas.configure(scrollregion=self._canvas.bbox("all")),
+        )
         # Loading spinner and empty state message, placed over the campaigns view
         self._overlay = ttk.Frame(master)
         self._spinner = tk.Canvas(
@@ -2585,10 +2593,39 @@ class InventoryOverview:
         self._canvas_update()
         self._update_empty_state(visible)
 
+    TRAY_PADDING = (14, 12)
+    TILE_GAP = 22
+
+    def _flow(self, tray: ttk.Frame, width: int) -> None:
+        """
+        Lay the drops out in rows that fit the tray's width.
+        """
+        tiles = self._tiles.get(tray)
+        if not tiles or width <= 1:
+            return
+        available = width - 2 * self.TRAY_PADDING[0]
+        layout: list[tuple[int, int]] = []
+        row = column = used = 0
+        for tile in tiles:
+            tile_width = tile.winfo_reqwidth()
+            if column and used + tile_width > available:
+                row, column, used = row + 1, 0, 0
+            layout.append((row, column))
+            used += tile_width + self.TILE_GAP
+            column += 1
+        if self._layouts.get(tray) == layout:
+            return
+        self._layouts[tray] = layout
+        for tile, (row, column) in zip(tiles, layout):
+            tile.grid_configure(row=row, column=column, pady=(0 if row == 0 else 14, 0))
+
     def _canvas_update(self, event: tk.Event[tk.Canvas] | None = None):
         if event is not None:
-            # the campaign cards span the whole width
-            self._canvas.itemconfigure(self._main_window, width=event.width)
+            # the campaign cards span the whole width, but never get narrower than they
+            # can be laid out in: below that, they scroll left and right
+            self._canvas.itemconfigure(
+                self._main_window, width=max(event.width, self._min_width)
+            )
         self._canvas.update_idletasks()
         self._canvas.configure(scrollregion=self._canvas.bbox("all"))
 
@@ -2695,12 +2732,13 @@ class InventoryOverview:
             campaign_frame, image=campaign_image, style="Panel.TLabel"
         ).grid(column=0, row=1, rowspan=4, sticky="nw")
         # Drops display
-        drops_row = ttk.Frame(campaign_frame, style="Well.TFrame", padding=(14, 12))
+        drops_row = ttk.Frame(campaign_frame, style="Well.TFrame", padding=self.TRAY_PADDING)
         drops_row.grid(column=3, row=0, rowspan=5, sticky="nsew", padx=(14, 0))
-        drops_row.rowconfigure(0, weight=1)
+        tiles: list[ttk.Frame] = []
         for i, drop in enumerate(campaign.drops):
             drop_frame = ttk.Frame(drops_row, style="Well.TFrame")
-            drop_frame.grid(column=i, row=0, padx=(0, 22), sticky="n")
+            drop_frame.grid(column=i, row=0, padx=(0, self.TILE_GAP), sticky="n")
+            tiles.append(drop_frame)
             benefits_frame = ttk.Frame(drop_frame, style="Well.TFrame")
             benefits_frame.grid(column=0, row=0)
             benefit_images: list[PhotoImage] = await asyncio.gather(
@@ -2719,12 +2757,26 @@ class InventoryOverview:
             )
             self.update_progress(drop, label)
             label.grid(column=0, row=1)
+        # the drops wrap onto more rows when they don't fit across the card
+        self._tiles[drops_row] = tiles
+        drops_row.bind("<Configure>", lambda e, tray=drops_row: self._flow(tray, e.width))
+        # the narrowest the cards can get: the campaign's info and its widest drop
+        drops_row.update_idletasks()
+        widest = max((tile.winfo_reqwidth() for tile in tiles), default=0)
+        card_min = (
+            campaign_frame.winfo_reqwidth() - drops_row.winfo_reqwidth()
+            + widest + 2 * self.TRAY_PADDING[0]
+        )
+        self._min_width = max(self._min_width, card_min)
         if self._is_shown():
             self._update_visibility(campaign)
             self._canvas_update()
 
     def clear(self) -> None:
         self._manager.alerts.hide("twitch_link")
+        self._tiles.clear()
+        self._layouts.clear()
+        self._min_width = 0
         for child in self._main_frame.winfo_children():
             child.destroy()
         self._drops.clear()
