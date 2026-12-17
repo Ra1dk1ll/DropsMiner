@@ -84,6 +84,8 @@ class GUIStatus(TypedDict):
 
 
 class GUITabs(TypedDict):
+    overview: str
+    campaigns: str
     main: str
     twitch: str
     inventory: str
@@ -138,7 +140,9 @@ class GUIChannelHeadings(TypedDict):
     channel: str
     status: str
     game: str
+    drops: str
     viewers: str
+    acl_base: str
 
 
 class GUIChannels(TypedDict):
@@ -147,6 +151,8 @@ class GUIChannels(TypedDict):
     online: str
     pending: str
     offline: str
+    yes: str
+    no: str
     headings: GUIChannelHeadings
 
 
@@ -216,6 +222,8 @@ class GUIPriorityModes(TypedDict):
 
 
 class GUISettings(TypedDict):
+    app: str
+    language: str
     general: GUISettingsGeneral
     advanced: GUISettingsAdvanced
     priority_modes: GUIPriorityModes
@@ -297,6 +305,7 @@ class GUIKick(TypedDict):
     drops_link: str
     app_settings_note: str
     app_settings_button: str
+    empty: str
 
 
 class GUICard(TypedDict):
@@ -306,11 +315,47 @@ class GUICard(TypedDict):
     nothing: str
     nothing_hint: str
     campaign_line: str
+    score: str
+    drops: str
+    more: str
+    claimed: str
+    minutes_of: str
+    minutes: str
+    turn_on: str
+    twitch_off: str
+    kick_off: str
+
+
+class GUIChip(TypedDict):
+    mining: str
+    idle: str
+    off: str
+    login: str
+    error: str
+    busy: str
+
+
+class GUIAlerts(TypedDict):
+    twitch_login: str
+    twitch_connection: str
+    twitch_link: str
+    twitch_idle: str
+    kick_login: str
+    kick_error: str
+    kick_cloudflare: str
+    kick_link: str
+    kick_idle: str
+    login: str
+    connect: str
+    show_activity: str
+    open_settings: str
 
 
 class GUIMessages(TypedDict):
     output: str
     card: GUICard
+    chip: GUIChip
+    alerts: GUIAlerts
     status: GUIStatus
     tabs: GUITabs
     tray: GUITray
@@ -344,7 +389,7 @@ default_translation: Translation = {
         "claimed_drop": "Claimed drop: {drop}",
         "no_channel": "No available channels to watch. Waiting for an ONLINE channel...",
         "no_campaign": "No active campaigns to mine drops for. Waiting for an active campaign...",
-        "twitch_disabled": "Twitch mining is disabled. It can be enabled in the Settings tab.",
+        "twitch_disabled": "Twitch mining is disabled. It can be enabled on the Settings page.",
     },
     "login": {
         "unexpected_content": (
@@ -378,14 +423,14 @@ default_translation: Translation = {
         "no_connection": "Cannot connect to Twitch, retrying in {seconds} seconds... ({url})",
     },
     "kick": {
-        "enable_first": "Kick mining is disabled - enable it in the Kick tab first.",
+        "enable_first": "Kick mining is disabled - enable it in the Kick column of the Settings page first.",
         "missing_dependency": (
             "The 'curl_cffi' package is required for Kick support. "
             "Install it with: pip install curl_cffi"
         ),
         "login_required": (
-            "Kick login required. Use the login button in the Kick tab, "
-            "or paste your Kick 'session_token' cookie there."
+            "Kick login required. Use the login button on the Overview, "
+            "or paste your Kick 'session_token' cookie on the Settings page."
         ),
         "browser_login": (
             "Log into your Kick account in the browser window that just opened. "
@@ -421,6 +466,50 @@ default_translation: Translation = {
             "nothing": "Not mining yet",
             "nothing_hint": "A drop shows up here once a channel is being watched.",
             "campaign_line": "Campaign: {claimed} of {total} drops claimed, {time} to finish",
+            "score": "claimed",
+            "drops": "Drops in this campaign",
+            "more": "+{amount} more",
+            "claimed": "Claimed",
+            "minutes_of": "{current} of {required} min",
+            "minutes": "{minutes} min",
+            "turn_on": "Turn on",
+            "twitch_off": "Twitch mining is off.",
+            "kick_off": "Kick mining is off.",
+        },
+        "chip": {
+            "mining": "Mining",
+            "idle": "Idle",
+            "off": "Off",
+            "login": "Log in",
+            "error": "Error",
+            "busy": "Working",
+        },
+        "alerts": {
+            "twitch_login": "Twitch needs you to log in before it can mine.",
+            "twitch_connection": (
+                "Twitch can't be reached right now. The miner keeps retrying, "
+                "the details are in Activity."
+            ),
+            "twitch_link": "Link your {game} account on Twitch to earn its drops.",
+            "twitch_idle": (
+                "Twitch has nothing to mine right now. Add games to the priority list, "
+                "or change the priority mode."
+            ),
+            "kick_login": "Kick needs you to log in before it can mine.",
+            "kick_error": "Kick mining hit an error. The details are in Activity.",
+            "kick_cloudflare": (
+                "Kick's Cloudflare protection is blocking the miner. It keeps retrying; "
+                "a VPN or a proxy can cause this."
+            ),
+            "kick_link": "Connect your {game} account on Kick to claim its rewards.",
+            "kick_idle": (
+                "Kick has nothing to mine right now. Add games to the Kick priority list, "
+                "or change the priority mode."
+            ),
+            "login": "Log in",
+            "connect": "Connect account",
+            "show_activity": "Show activity",
+            "open_settings": "Open settings",
         },
         "status": {
             "name": "Status",
@@ -436,6 +525,8 @@ default_translation: Translation = {
             "twitch_disabled": "Twitch mining disabled",
         },
         "tabs": {
+            "overview": "Overview",
+            "campaigns": "Campaigns",
             "main": "Main",
             "twitch": "Twitch",
             "inventory": "Inventory",
@@ -484,14 +575,18 @@ default_translation: Translation = {
         "channels": {
             "name": "Twitch channels",
             "switch": "Switch",
-            "online": "ONLINE  ✔",
-            "pending": "OFFLINE ⏳",
-            "offline": "OFFLINE ❌",
+            "online": "Online",
+            "pending": "Going online",
+            "offline": "Offline",
+            "yes": "Yes",
+            "no": "No",
             "headings": {
                 "channel": "Channel",
                 "status": "Status",
                 "game": "Game",
+                "drops": "Drops",
                 "viewers": "Viewers",
+                "acl_base": "Allowed",
             },
         },
         "inventory": {
@@ -501,7 +596,7 @@ default_translation: Translation = {
                     "No campaigns match the filters above, or the priority list in Settings."
                 ),
                 "twitch_disabled": (
-                    "Twitch mining is turned off. Turn it on in the Settings tab "
+                    "Twitch mining is turned off. Turn it on in Settings "
                     "to see your Twitch drop campaigns."
                 ),
             },
@@ -516,13 +611,13 @@ default_translation: Translation = {
                 "refresh": "Refresh",
             },
             "status": {
-                "linked": "Linked ✔",
-                "not_linked": "Not Linked ❌",
-                "active": "Active ✔",
-                "upcoming": "Upcoming ⏳",
-                "expired": "Expired ❌",
-                "claimed": "Claimed ✔",
-                "ready_to_claim": "Ready to claim ⏳",
+                "linked": "Linked",
+                "not_linked": "Not linked",
+                "active": "Active",
+                "upcoming": "Upcoming",
+                "expired": "Expired",
+                "claimed": "Claimed",
+                "ready_to_claim": "Ready to claim",
             },
             "starts": "Starts: {time}",
             "ends": "Ends: {time}",
@@ -533,6 +628,8 @@ default_translation: Translation = {
             "minutes_progress": "{minutes} minutes",
         },
         "settings": {
+            "app": "App",
+            "language": "Language (requires restart)",
             "general": {
                 "name": "General",
                 "autostart": "Autostart: ",
@@ -594,10 +691,10 @@ default_translation: Translation = {
                 "status": "Status",
             },
             "campaign_status": {
-                "active": "Active ✔",
-                "upcoming": "Upcoming ⏳",
-                "finished": "Finished ✔",
-                "needs_link": "Link account ❌",
+                "active": "Active",
+                "upcoming": "Upcoming",
+                "finished": "Finished",
+                "needs_link": "Link account",
             },
             "minutes_progress": "{current}/{required} minutes ({percent})",
             "viewers": "{viewers} viewers",
@@ -615,6 +712,7 @@ default_translation: Translation = {
                 "the proxy and the priority mode, are in Twitch's Settings tab."
             ),
             "app_settings_button": "Open app settings",
+            "empty": "Your Kick drop campaigns show up here once Kick mining is on and you're logged in.",
         },
         "help": {
             "links": {

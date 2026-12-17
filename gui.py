@@ -71,81 +71,140 @@ DIGITS = ceil(log10(WS_TOPICS_LIMIT))
 @dataclass(frozen=True)
 class Palette:
     """
-    "Ore & graphite": rock-grey surfaces, gold for loot (rewards and claimed drops),
-    and the platform colors only ever marking which platform something belongs to.
+    "Scorebug": the window reads like a match broadcast's score graphic.
+    Twitch and Kick are the two teams, each with its own colour plate; the clocks sit
+    on near-black broadcast plates; amber is only ever loot (claimed drops, the score),
+    and red only ever a problem that needs the user.
     """
-    bg: str  # the window, bedrock
-    card: str  # raised surfaces
-    raised: str  # buttons and headings, one step above cards
+    ground: str  # the window, the studio
+    panel: str  # raised surfaces
+    raised: str  # buttons, table headings, one step above panels
     well: str  # sunken areas: lists, logs, inputs
-    seam: str  # borders and dividers
-    text: str
-    muted: str
-    select: str
-    loot: str  # rewards and claimed drops
-    loot_bar: str
-    twitch: str  # Twitch, as text on this background
-    twitch_bar: str
+    rule: str  # borders and dividers
+    ink: str  # text
+    muted: str  # secondary text
+    faint: str  # tertiary text and inactive markers
+    select: str  # selected rows and hovered controls
+    plate: str  # the broadcast black behind clocks and scores
+    plate_ink: str  # text on the plate
+    plate_muted: str  # secondary text on the plate
+    plate_rule: str  # tracks and dividers on the plate
+    twitch_on_plate: str  # Twitch, on the plate
+    kick_on_plate: str  # Kick, on the plate
+    twitch: str  # the Twitch plate
+    twitch_ink: str  # text on the Twitch plate
+    twitch_text: str  # Twitch, as text on the ground or a panel
     twitch_tint: str  # the watched channel's row
-    kick_text: str  # Kick, as text on this background
-    kick_bar: str
+    kick: str  # the Kick plate
+    kick_ink: str  # text on the Kick plate
+    kick_text: str  # Kick, as text on the ground or a panel
+    loot: str  # claimed drops and the score, as fills and on the plate
+    loot_text: str  # loot, as text on a panel
     ok: str
     warn: str
     danger: str
+    danger_tint: str  # the problem strip
     link: str
 
 
 PALETTES: dict[bool, Palette] = {
-    # dark
+    # dark: the default use scene is a dim room lit by monitors
     True: Palette(
-        bg="#1D2026",
-        card="#262A32",
-        raised="#313641",
-        well="#191C21",
-        seam="#3A404B",
-        text="#E6E2D8",
-        muted="#959DAA",
-        select="#3D4555",
-        loot="#E6A93A",
-        loot_bar="#E6A93A",
-        twitch="#B28BFF",
-        twitch_bar="#9146FF",
-        twitch_tint="#342C47",
-        kick_text="#6EF23A",
-        kick_bar="#53FC18",
-        ok="#72C277",
-        warn="#E8913A",
-        danger="#EF6461",
-        link="#8CB8FF",
+        ground="#0E1220",
+        panel="#161B2B",
+        raised="#222A3E",
+        well="#0B0E19",
+        rule="#2A3350",
+        ink="#EEF1F7",
+        muted="#A0A9BE",
+        faint="#828BA3",
+        select="#2C3655",
+        plate="#05070D",
+        plate_ink="#FFFFFF",
+        plate_muted="#8E97AD",
+        plate_rule="#232A3D",
+        twitch_on_plate="#B794FF",
+        kick_on_plate="#6DFF3E",
+        twitch="#772CE8",
+        twitch_ink="#FFFFFF",
+        twitch_text="#B794FF",
+        twitch_tint="#2C2452",
+        kick="#53FC18",
+        kick_ink="#06120A",
+        kick_text="#6DFF3E",
+        loot="#FFB020",
+        loot_text="#FFB838",
+        ok="#5ED6A0",
+        warn="#FF9A4D",
+        danger="#FF5F5F",
+        danger_tint="#3B1622",
+        link="#8DB6FF",
     ),
     # light
     False: Palette(
-        bg="#E5E7EA",
-        card="#F7F8F9",
-        raised="#D8DCE2",
-        well="#FFFFFF",
-        seam="#BFC5CE",
-        text="#1E2329",
-        muted="#5B6370",
-        select="#D5DAE2",
-        loot="#9A6508",
-        loot_bar="#D9971F",
-        twitch="#6A2BD8",
-        twitch_bar="#8A43F5",
-        twitch_tint="#EDE4FC",
-        kick_text="#1D7F08",
-        kick_bar="#3CC70E",
-        ok="#2E7D32",
-        warn="#B05A00",
-        danger="#C62828",
-        link="#1F5FBF",
+        ground="#ECEEF3",
+        panel="#FFFFFF",
+        raised="#E2E6EE",
+        well="#F6F7FA",
+        rule="#D2D7E2",
+        ink="#121726",
+        muted="#525B72",
+        faint="#646D82",
+        select="#DAE0EE",
+        plate="#121726",
+        plate_ink="#FFFFFF",
+        plate_muted="#9AA3B8",
+        plate_rule="#2E3650",
+        twitch_on_plate="#B794FF",
+        kick_on_plate="#6DFF3E",
+        twitch="#772CE8",
+        twitch_ink="#FFFFFF",
+        twitch_text="#6420CF",
+        twitch_tint="#EDE5FD",
+        kick="#53FC18",
+        kick_ink="#06120A",
+        kick_text="#1D7406",
+        loot="#FFB020",
+        loot_text="#9A5B00",
+        ok="#12804F",
+        warn="#B85000",
+        danger="#C9282D",
+        danger_tint="#FCE6E7",
+        link="#1D5CCB",
     ),
 }
-# messages starting with this are shown in the Kick tab's activity log
+# messages starting with this are marked as Kick messages in the activity log
 KICK_PREFIX = "[Kick]"
-DISPLAY_FAMILY = "Barlow Semi Condensed"
-DISPLAY_FAMILY_SEMIBOLD = "Barlow Semi Condensed SemiBold"
+DISPLAY_FAMILY = "Saira Condensed"
+DISPLAY_FAMILY_SEMIBOLD = "Saira Condensed SemiBold"
+DISPLAY_FAMILY_EXTRABOLD = "Saira Condensed ExtraBold"
+# status glyphs that older translations still carry at the end of their strings
+_TRAILING_GLYPHS = re.compile(r"[\s:✔✓❌✗×⏳⌛]+$")
 _fonts_loaded: bool = False
+
+
+def blend(color_a: str, color_b: str, amount: float) -> str:
+    """
+    Mix two #RRGGBB colours: amount 0.0 gives color_a, 1.0 gives color_b.
+    """
+    a = [int(color_a[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(color_b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + ''.join(f"{round(x + (y - x) * amount):02X}" for x, y in zip(a, b))
+
+
+def unprefixed(text: str, prefix: str = "Kick ") -> str:
+    """
+    Labels already under a platform's plate don't need to repeat its name.
+    """
+    return plain(text[len(prefix):] if text.startswith(prefix) else text)
+
+
+def plain(text: str) -> str:
+    """
+    Strip the trailing status glyphs and colons some translated strings carry,
+    so that they can be used as labels, pills and checkbox text.
+    """
+    return _TRAILING_GLYPHS.sub('', text)
 
 
 def load_bundled_fonts() -> None:
@@ -195,44 +254,167 @@ def load_bundled_fonts() -> None:
 
 def create_fonts(root: tk.Misc) -> dict[str, Font]:
     """
-    The type scale. The display face is used for headings and figures only,
-    body text stays in the platform's UI font for legibility.
+    The type scale. The condensed display face is the broadcast voice: plates, scores,
+    clocks and headings. Everything people read or operate stays in the platform's UI font.
     """
     families = set(font_families(root))
     body = nametofont("TkDefaultFont", root)
     body_family: str = body.actual("family")
     body_size: int = max(abs(int(body.actual("size"))), 9)
-    if DISPLAY_FAMILY_SEMIBOLD in families:
-        # Windows exposes the semi-bold weight as its own family
-        heading = (DISPLAY_FAMILY_SEMIBOLD, "normal")
-    elif DISPLAY_FAMILY in families:
-        # fontconfig matches the closest available weight, the semi-bold
-        heading = (DISPLAY_FAMILY, "normal")
-    else:
-        heading = (body_family, "bold")
-    figures = (DISPLAY_FAMILY, "bold") if DISPLAY_FAMILY in families else (body_family, "bold")
+    has_display = DISPLAY_FAMILY in families
 
-    def font(family_weight: tuple[str, str], size: int, **kwargs: Any) -> Font:
-        family, weight = family_weight
-        return Font(root=root, family=family, size=size, weight=weight, **kwargs)  # type: ignore
+    def display(weight: str, size: int) -> Font:
+        if not has_display:
+            return Font(root=root, family=body_family, size=size, weight="bold")
+        # Windows (and fontconfig) expose the extra weights as families of their own
+        if weight == "semibold" and DISPLAY_FAMILY_SEMIBOLD in families:
+            return Font(root=root, family=DISPLAY_FAMILY_SEMIBOLD, size=size)
+        if weight == "extrabold" and DISPLAY_FAMILY_EXTRABOLD in families:
+            return Font(root=root, family=DISPLAY_FAMILY_EXTRABOLD, size=size)
+        return Font(root=root, family=DISPLAY_FAMILY, size=size, weight="bold")
 
     return {
         "body": Font(root=root, family=body_family, size=body_size),
         "body_bold": Font(root=root, family=body_family, size=body_size, weight="bold"),
         "small": Font(root=root, family=body_family, size=body_size - 1),
+        "small_bold": Font(root=root, family=body_family, size=body_size - 1, weight="bold"),
         "underlined": Font(root=root, family=body_family, size=body_size, underline=True),
         "monospaced": Font(root=root, family="Courier New", size=body_size),
-        "brand": font(figures, 18),
-        "tab": font(heading, 12),
-        "platform_tab": font(figures, 17),
-        "section": font(heading, 12),
-        "card_title": font(figures, 16),
-        "card_heading": font(heading, 16),
-        "readout": font(figures, 40),
-        "percent": font(figures, 20),
-        "large": Font(root=root, family=body_family, size=body_size + 1),
-        "arrow": Font(root=root, family=body_family, size=16),
+        "nav": Font(root=root, family=body_family, size=body_size + 1, weight="bold"),
+        "brand": display("extrabold", 19),
+        "heading": display("semibold", 17),
+        "section": display("semibold", 14),
+        "plate": display("extrabold", 22),
+        "plate_small": display("bold", 11),
+        "score": display("bold", 28),
+        "clock": display("bold", 38),
+        "chip": display("bold", 11),
     }
+
+
+class IconSet:
+    """
+    A small set of line icons, drawn here at 4x and scaled down for smooth edges,
+    in one stroke weight. Every icon is cached per colour; the images are updated in place
+    when the theme changes, so widgets using them never need to be touched.
+    """
+    SIZE = 16
+    SCALE = 4
+
+    def __init__(self, root: tk.Misc):
+        self._root = root
+        self._images: dict[tuple[str, str], PhotoImage] = {}
+        self._colors: dict[str, str] = {}
+
+    @staticmethod
+    def _draw(name: str, color: str, size: int, scale: int) -> Image_module.Image:
+        s = size * scale
+        image = Image_module.new("RGBA", (s, s), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        w = round(1.75 * scale)
+
+        def p(x: float, y: float) -> tuple[float, float]:
+            return (x * scale, y * scale)
+
+        def line(*points: tuple[float, float]) -> None:
+            pts = [p(*pt) for pt in points]
+            draw.line(pts, fill=color, width=w, joint="curve")
+            r = w / 2
+            for x, y in (pts[0], pts[-1]):
+                draw.ellipse((x - r, y - r, x + r, y + r), fill=color)
+
+        if name == "plus":
+            line((8, 3), (8, 13))
+            line((3, 8), (13, 8))
+        elif name == "close":
+            line((4, 4), (12, 12))
+            line((12, 4), (4, 12))
+        elif name == "up":
+            line((8, 13), (8, 3.5))
+            line((4, 7.5), (8, 3.5), (12, 7.5))
+        elif name == "down":
+            line((8, 3), (8, 12.5))
+            line((4, 8.5), (8, 12.5), (12, 8.5))
+        elif name == "top":
+            line((3.5, 3), (12.5, 3))
+            line((8, 13.5), (8, 6.5))
+            line((4.5, 10), (8, 6.5), (11.5, 10))
+        elif name == "bottom":
+            line((3.5, 13), (12.5, 13))
+            line((8, 2.5), (8, 9.5))
+            line((4.5, 6), (8, 9.5), (11.5, 6))
+        elif name == "check":
+            line((3.5, 8.5), (6.5, 11.5), (12.5, 4.5))
+        elif name == "play":
+            draw.polygon([p(5, 3.5), p(12.5, 8), p(5, 12.5)], fill=color)
+        elif name == "disc":
+            draw.ellipse((*p(4, 4), *p(12, 12)), fill=color)
+        elif name == "dot":
+            draw.ellipse((*p(5.5, 5.5), *p(10.5, 10.5)), outline=color, width=w)
+        elif name == "alert":
+            draw.ellipse((*p(1.5, 1.5), *p(14.5, 14.5)), fill=color)
+            hole = (0, 0, 0, 0)
+            draw.line([p(8, 4.5), p(8, 9)], fill=hole, width=round(2 * scale))
+            r = 1.2 * scale
+            cx, cy = p(8, 11.5)
+            draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=hole)
+        elif name == "link":
+            line((6.5, 3.5), (3.5, 3.5), (3.5, 12.5), (12.5, 12.5), (12.5, 9.5))
+            line((9, 3), (13, 3), (13, 7))
+            line((13, 3), (7.5, 8.5))
+        elif name == "refresh":
+            draw.arc((*p(3, 3), *p(13, 13)), start=200, end=470, fill=color, width=w)
+            draw.polygon([p(3.2, 2.2), p(3.2, 7.2), p(8, 6.2)], fill=color)
+        else:
+            raise ValueError(f"Unknown icon: {name}")
+        return image.resize((size, size), Image_module.Resampling.LANCZOS)
+
+    def get(self, name: str, color_key: str = "ink") -> PhotoImage:
+        """
+        color_key names a Palette attribute; the image follows it across theme changes.
+        """
+        key = (name, color_key)
+        if key not in self._images:
+            color = self._colors.get(color_key, "#808080")
+            self._images[key] = PhotoImage(
+                master=self._root, image=self._draw(name, color, self.SIZE, self.SCALE)
+            )
+        return self._images[key]
+
+    def apply(self, palette: Palette) -> None:
+        self._colors = {
+            field: getattr(palette, field) for field in palette.__dataclass_fields__
+        }
+        for (name, color_key), image in self._images.items():
+            image.paste(self._draw(name, self._colors[color_key], self.SIZE, self.SCALE))
+
+
+def checkbox_image(palette: Palette, *, checked: bool, hover: bool = False) -> Image_module.Image:
+    """
+    The checkbox indicator, drawn at 4x: a rounded square, filled with ink when checked.
+    """
+    size, gap, scale = 18, 8, 4
+    s = size * scale
+    image = Image_module.new("RGBA", ((size + gap) * scale, s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    box = (1 * scale, 1 * scale, (size - 1) * scale - 1, (size - 1) * scale - 1)
+    if checked:
+        draw.rounded_rectangle(box, radius=4 * scale, fill=palette.ink)
+        w = round(2 * scale)
+        points = [(5 * scale, 9.5 * scale), (8 * scale, 12.5 * scale), (13 * scale, 6 * scale)]
+        draw.line(points, fill=palette.panel, width=w, joint="curve")
+        r = w / 2
+        for x, y in (points[0], points[-1]):
+            draw.ellipse((x - r, y - r, x + r, y + r), fill=palette.panel)
+    else:
+        draw.rounded_rectangle(
+            box,
+            radius=4 * scale,
+            fill=palette.well,
+            outline=palette.muted if hover else palette.faint,
+            width=round(1.5 * scale),
+        )
+    return image.resize((size + gap, size), Image_module.Resampling.LANCZOS)
 
 
 ######################
@@ -615,18 +797,113 @@ class SelectCombobox(ttk.Combobox):
 ###########################################
 
 
+class NavBar:
+    """
+    A flat row of tabs, each switching the page shown in a shared content area.
+    Ctrl+Tab / Ctrl+Shift+Tab and Ctrl+1..9 switch pages from the keyboard.
+    """
+    def __init__(
+        self,
+        manager: GUIManager,
+        master: ttk.Widget,
+        content: ttk.Widget,
+        *,
+        style: str = "Nav",
+        marker: bool = True,
+    ):
+        self._manager = manager
+        self._content = content
+        self._style = style
+        self._marker = marker
+        self.frame = ttk.Frame(master, style=f"{style}Bar.TFrame")
+        self._var = IntVar(self.frame, 0)
+        self._pages: list[ttk.Widget] = []
+        self._marks: list[ttk.Frame] = []
+        self._callbacks: list[abc.Callable[[], Any]] = []
+        content.rowconfigure(0, weight=1)
+        content.columnconfigure(0, weight=1)
+
+    def add(self, page: ttk.Widget, *, name: str, image: PhotoImage | None = None) -> int:
+        index = len(self._pages)
+        self._pages.append(page)
+        page.grid(in_=self._content, column=0, row=0, sticky="nsew")
+        item = ttk.Frame(self.frame, style=f"{self._style}Bar.TFrame")
+        item.grid(column=index, row=0, sticky="nsew", padx=(0, 4))
+        button = ttk.Radiobutton(
+            item,
+            text=name,
+            value=index,
+            variable=self._var,
+            command=self._changed,
+            style=f"{self._style}.TRadiobutton",
+            takefocus=True,
+        )
+        if image is not None:
+            button.configure(image=image, compound="left")  # type: ignore[arg-type]
+        button.grid(column=0, row=0, sticky="nsew")
+        if self._marker:
+            mark = ttk.Frame(item, height=3, style="NavMark.TFrame")
+            mark.grid(column=0, row=1, sticky="ew")
+            self._marks.append(mark)
+        self._show(self._var.get())
+        return index
+
+    def _show(self, index: int) -> None:
+        if 0 <= index < len(self._pages):
+            self._pages[index].tkraise()
+        for i, mark in enumerate(self._marks):
+            mark.configure(style="NavMarkOn.TFrame" if i == index else "NavMark.TFrame")
+
+    def _changed(self) -> None:
+        self._show(self._var.get())
+        # don't leave the focus on a widget of a page that's now hidden
+        self._manager._root.focus_set()
+        for callback in self._callbacks:
+            callback()
+
+    def select(self, index: int) -> None:
+        if self._var.get() != index:
+            self._var.set(index)
+            self._changed()
+
+    def step(self, amount: int) -> None:
+        if self._pages:
+            self.select((self.current_tab() + amount) % len(self._pages))
+
+    def current_tab(self) -> int:
+        return self._var.get()
+
+    def add_view_event(self, callback: abc.Callable[[], Any]) -> None:
+        self._callbacks.append(callback)
+
+
 class StatusBar:
     """
-    The Twitch status line, shown in the header of the Twitch "now mining" card.
+    The Twitch status line, shown on the Twitch team panel and the scorebug.
     """
     def __init__(self, manager: GUIManager, card: PlatformCard):
-        self._var = card.status_var
+        self._manager = manager
+        self._card = card
 
     def update(self, text: str):
-        self._var.set(text)
+        alerts = self._manager.alerts
+        alerts.hide("twitch_connection")
+        if self._card._chip_override == "error":
+            self._card.set_chip(None)
+        if text != _("gui", "status", "idle"):
+            alerts.hide("twitch_idle")
+        enabled = text != _("gui", "status", "twitch_disabled")
+        self._card.set_enabled(enabled)
+        self._card.set_status(text)
+        button = getattr(self._manager, "_twitch_turn_on", None)
+        if button is not None:
+            if enabled:
+                button.grid_remove()
+            else:
+                button.grid()
 
     def clear(self):
-        self._var.set('')
+        self._card.set_status('')
 
 
 class _WSEntry(TypedDict):
@@ -636,12 +913,13 @@ class _WSEntry(TypedDict):
 
 class WebsocketStatus:
     """
-    Technical details about the Twitch websocket connections. Lives on the Help tab.
+    Technical details about the Twitch websocket connections. Lives on the Help page.
     """
     def __init__(self, manager: GUIManager, master: ttk.Widget):
-        self.frame = frame = ttk.LabelFrame(
-            master, text=_("gui", "websocket", "name"), padding=(8, 4, 8, 8)
-        )
+        self.frame = frame = ttk.Frame(master, style="Panel.TFrame", padding=(18, 14, 18, 16))
+        ttk.Label(
+            frame, text=_("gui", "websocket", "name"), style="PanelSection.TLabel"
+        ).grid(column=0, row=0, columnspan=3, sticky="w", pady=(0, 8))
         self._status_var = StringVar(frame)
         self._topics_var = StringVar(frame)
         ttk.Label(
@@ -651,21 +929,21 @@ class WebsocketStatus:
                 for i in range(1, MAX_WEBSOCKETS + 1)
             ),
             style="MS.TLabel",
-        ).grid(column=0, row=0)
+        ).grid(column=0, row=1, sticky="nw")
         ttk.Label(
             frame,
             textvariable=self._status_var,
             width=16,
             justify="left",
             style="MS.TLabel",
-        ).grid(column=1, row=0)
+        ).grid(column=1, row=1, sticky="nw", padx=(8, 0))
         ttk.Label(
             frame,
             textvariable=self._topics_var,
             width=(DIGITS * 2 + 1),
             justify="right",
             style="MS.TLabel",
-        ).grid(column=2, row=0)
+        ).grid(column=2, row=1, sticky="ne")
         self._items: dict[int, _WSEntry | None] = {i: None for i in range(MAX_WEBSOCKETS)}
         self._update()
 
@@ -711,14 +989,17 @@ class LoginData:
 
 class LoginForm:
     """
-    The Twitch account line, at the bottom of the Twitch "now mining" card.
+    The Twitch account line, at the bottom of the Twitch team panel.
+    The login button only shows up when Twitch is actually waiting for it,
+    together with a note on the problem strip.
     """
     def __init__(self, manager: GUIManager, card: PlatformCard):
         self._manager = manager
+        self._card = card
         frame = card.footer
         self._var = StringVar(frame)
         ttk.Label(
-            frame, textvariable=self._var, style="CardMuted.TLabel"
+            frame, textvariable=self._var, style="PanelMuted.TLabel"
         ).grid(column=0, row=0, sticky="w")
         # NOTE: These are kept for the legacy login flows, but aren't displayed
         self._login_entry = PlaceholderEntry(frame, placeholder=_("gui", "login", "username"))
@@ -729,9 +1010,14 @@ class LoginForm:
 
         self._confirm = asyncio.Event()
         self._button = ttk.Button(
-            frame, text=_("gui", "login", "button"), command=self._confirm.set, state="disabled"
+            frame,
+            text=_("gui", "login", "button"),
+            command=self._confirm.set,
+            state="disabled",
+            style="Accent.TButton",
         )
-        self._button.grid(column=1, row=0, sticky="e")
+        self._button.grid(column=1, row=0, sticky="e", padx=(12, 0))
+        self._button.grid_remove()
         self.update(_("gui", "login", "logged_out"), None)
 
     def clear(self, login: bool = False, password: bool = False, token: bool = False):
@@ -745,11 +1031,24 @@ class LoginForm:
 
     async def wait_for_login_press(self) -> None:
         self._confirm.clear()
+        alerts = self._manager.alerts
         try:
             self._button.config(state="normal")
+            self._button.grid()
+            self._card.set_chip("login")
+            alerts.show(
+                "twitch_login",
+                _("gui", "alerts", "twitch_login"),
+                action=_("gui", "alerts", "login"),
+                command=self._confirm.set,
+                platform="twitch",
+            )
             await self._manager.coro_unless_closed(self._confirm.wait())
         finally:
+            alerts.hide("twitch_login")
             self._button.config(state="disabled")
+            self._button.grid_remove()
+            self._card.set_chip(None)
 
     async def ask_login(self) -> LoginData:
         self.update(_("gui", "login", "required"), None)
@@ -794,6 +1093,7 @@ class LoginForm:
         else:
             text = _("gui", "card", "account").format(status=status)
         self._var.set(text)
+        self._manager.scorebug.update("twitch", sub=status)
 
 
 def format_duration(minutes: int, seconds: int = 0) -> str:
@@ -801,25 +1101,341 @@ def format_duration(minutes: int, seconds: int = 0) -> str:
     return f"{hours}:{minutes:02}:{seconds:02}"
 
 
+class _Side(TypedDict):
+    name: str
+    sub: str
+    score: str
+    clock: str
+    progress: float
+    percent: str
+    chip: str
+    enabled: bool
+
+
+class Scorebug:
+    """
+    The signature of the window: a broadcast score graphic with Twitch and Kick as the
+    two teams. Each side is its platform's plate, the score (drops claimed in the campaign
+    being mined) and the clock (time left on the current drop), facing the other side.
+
+    Drawn on a canvas, so the plates can have their slanted broadcast edges.
+    """
+    HEIGHT = 96
+    GAP = 14  # between the two sides
+    SLANT = 16  # horizontal run of each slanted edge
+    SEAM = 4  # between the segments of one side
+
+    def __init__(self, manager: GUIManager, master: ttk.Widget):
+        self._manager = manager
+        self.canvas = tk.Canvas(
+            master, height=self.HEIGHT, highlightthickness=0, borderwidth=0, takefocus=False
+        )
+        dash = "0:00:00"
+        self._sides: dict[str, _Side] = {
+            platform: _Side(
+                name=name,
+                sub='',
+                score="–",
+                clock=dash,
+                progress=0.0,
+                percent='',
+                chip="idle",
+                enabled=True,
+            )
+            for platform, name in (("twitch", "Twitch"), ("kick", "Kick"))
+        }
+        self._pending: str | None = None
+        self._flash: dict[str, int] = {}
+        self.canvas.bind("<Configure>", lambda event: self.redraw())
+
+    FLASH_STEPS = 12
+
+    @staticmethod
+    def _claimed(score: str) -> int | None:
+        claimed, _, total = score.partition("/")
+        return int(claimed) if claimed.isdigit() and total.isdigit() else None
+
+    def _animate(self, platform: str) -> None:
+        # the one authored motion: a claim lights the score plate, then it fades back
+        steps = self._flash.get(platform, 0) - 1
+        if steps <= 0:
+            self._flash.pop(platform, None)
+        else:
+            self._flash[platform] = steps
+            self.canvas.after(50, self._animate, platform)
+        self.redraw()
+
+    def update(self, platform: str, **fields: Any) -> None:
+        side = self._sides[platform]
+        changed = False
+        if "score" in fields:
+            before, after = self._claimed(side["score"]), self._claimed(fields["score"])
+            if before is not None and after is not None and after > before:
+                if platform not in self._flash:
+                    self.canvas.after(50, self._animate, platform)
+                self._flash[platform] = self.FLASH_STEPS
+        for key, value in fields.items():
+            if side.get(key) != value:
+                side[key] = value  # type: ignore[literal-required]
+                changed = True
+        if changed and self._pending is None:
+            # coalesce several updates into a single redraw
+            self._pending = self.canvas.after_idle(self.redraw)
+
+    def _clock_width(self, text: str, font: Font) -> int:
+        digit = max(font.measure(d) for d in "0123456789")
+        return sum(digit if c.isdigit() else font.measure(c) for c in text)
+
+    def _draw_clock(
+        self, text: str, x: float, y: float, *, font: Font, fill: str, anchor: str
+    ) -> None:
+        """
+        The display face has proportional digits, so a ticking clock would jitter.
+        Every digit gets a cell of the same width instead.
+        """
+        digit = max(font.measure(d) for d in "0123456789")
+        width = self._clock_width(text, font)
+        left = x - width if anchor == "e" else x
+        for char in text:
+            w = digit if char.isdigit() else font.measure(char)
+            self.canvas.create_text(
+                left + w / 2, y, text=char, font=font, fill=fill, anchor="center"
+            )
+            left += w
+
+    def redraw(self) -> None:
+        self._pending = None
+        canvas = self.canvas
+        canvas.delete("all")
+        width = canvas.winfo_width()
+        if width <= 1:
+            return
+        p = self._manager.palette
+        canvas.configure(background=p.ground)
+        half = (width - self.GAP) / 2
+        for platform, mirrored in (("twitch", False), ("kick", True)):
+            self._draw_side(platform, half, width, mirrored, p)
+
+    def _draw_side(
+        self, platform: str, half: float, width: float, mirrored: bool, p: Palette
+    ) -> None:
+        canvas = self.canvas
+        fonts = self._manager._fonts
+        side = self._sides[platform]
+        H = self.HEIGHT
+        K = self.SLANT
+        S = self.SEAM
+        plate_fill = p.twitch if platform == "twitch" else p.kick
+        plate_ink = p.twitch_ink if platform == "twitch" else p.kick_ink
+        bar = p.twitch_on_plate if platform == "twitch" else p.kick_on_plate
+
+        def X(x: float) -> float:
+            # mirror the Kick side, so the two clocks face each other
+            return width - x if mirrored else x
+
+        def poly(points: list[tuple[float, float]], fill: str) -> None:
+            canvas.create_polygon(
+                *(coord for x, y in points for coord in (X(x), y)), fill=fill, outline=''
+            )
+
+        compact = half < 470
+        plate_w = 150 if compact else 196
+        score_w = 0 if half < 360 else (84 if compact else 104)
+        # the platform's plate
+        poly([(0, 0), (plate_w, 0), (plate_w - K, H), (0, H)], plate_fill)
+        text_x = 18
+        canvas.create_text(
+            X(text_x), 14, text=side["name"].upper(), font=fonts["plate"],
+            fill=plate_ink, anchor="ne" if mirrored else "nw",
+        )
+        sub = side["sub"]
+        if sub:
+            max_sub = plate_w - K - text_x - 8
+            font = fonts["small"]
+            while sub and font.measure(sub) > max_sub:
+                sub = sub[:-2] + "…" if len(sub) > 2 else ''
+            canvas.create_text(
+                X(text_x), H - 16, text=sub, font=font, fill=plate_ink,
+                anchor="se" if mirrored else "sw",
+            )
+        # the score: drops claimed in the campaign being mined
+        x0 = plate_w + S
+        if score_w:
+            # a claim flashes the score plate in amber, fading back to the plate
+            flash = self._flash.get(platform, 0) / self.FLASH_STEPS
+            score_fill = blend(p.plate, p.loot, flash) if flash else p.plate
+            poly([(x0, 0), (x0 + score_w, 0), (x0 + score_w - K, H), (x0 - K, H)], score_fill)
+            centre = x0 + (score_w - K) / 2
+            has_score = side["enabled"] and "/" in side["score"]
+            canvas.create_text(
+                X(centre), H / 2 - 8, text=side["score"], font=fonts["score"],
+                fill=(
+                    blend(p.loot, p.plate, flash) if flash
+                    else p.loot if has_score else p.plate_muted
+                ),
+                anchor="center",
+            )
+            canvas.create_text(
+                X(centre), H - 15, text=_("gui", "card", "score").upper(),
+                font=fonts["plate_small"],
+                fill=blend(p.plate_muted, p.plate, flash) if flash else p.plate_muted,
+                anchor="center",
+            )
+            x0 += score_w + S
+        # the clock: time left on the current drop
+        x1 = half
+        poly([(x0, 0), (x1, 0), (x1, H), (x0 - K, H)], p.plate)
+        enabled = side["enabled"]
+        clock_font = fonts["clock"]
+        clock_x = x0 + 12
+        self._draw_clock(
+            side["clock"],
+            X(clock_x),
+            H / 2 - 6,
+            font=clock_font,
+            fill=p.plate_ink if enabled and side["chip"] == "mining" else p.plate_muted,
+            anchor="e" if mirrored else "w",
+        )
+        clock_end = clock_x + self._clock_width(side["clock"], clock_font)
+        # the state chip and the drop's percentage, on the far side of the clock
+        chip_text = _("gui", "chip", side["chip"]).upper() if side["chip"] else ''
+        chip_font = fonts["chip"]
+        chip_w = chip_font.measure(chip_text) + 16
+        right = x1 - 14
+        if chip_text and right - chip_w > clock_end + 12:
+            chip_fill, chip_ink = {
+                "mining": (bar, p.plate),
+                "login": (p.danger, p.plate),
+                "error": (p.danger, p.plate),
+            }.get(side["chip"], (p.plate_rule, p.plate_muted))
+            top = 14
+            a, b = X(right - chip_w), X(right)
+            canvas.create_rectangle(
+                min(a, b), top, max(a, b), top + 20, fill=chip_fill, outline=''
+            )
+            canvas.create_text(
+                (a + b) / 2, top + 10, text=chip_text, font=chip_font, fill=chip_ink,
+                anchor="center",
+            )
+            if side["percent"] and enabled:
+                canvas.create_text(
+                    X(right), top + 42, text=side["percent"], font=fonts["section"],
+                    fill=bar, anchor="w" if mirrored else "e",
+                )
+        # the drop's progress, along the bottom of the clock
+        bar_y = H - 9
+        bx0, bx1 = x0 + 4, x1 - 14
+        a, b = X(bx0), X(bx1)
+        canvas.create_rectangle(
+            min(a, b), bar_y, max(a, b), bar_y + 4, fill=p.plate_rule, outline=''
+        )
+        progress = max(0.0, min(side["progress"], 1.0)) if enabled else 0.0
+        if progress > 0:
+            end = X(bx0 + (bx1 - bx0) * progress)
+            canvas.create_rectangle(
+                min(a, end), bar_y, max(a, end), bar_y + 4, fill=bar, outline=''
+            )
+
+
+class AlertStrip:
+    """
+    What needs the user, above the scorebug. Problems (logged out, blocked, unlinked)
+    sit on a red tint; notes (nothing to mine) on a quiet panel. Hidden while all's well.
+    """
+    def __init__(self, manager: GUIManager, master: ttk.Widget):
+        self._manager = manager
+        self.frame = ttk.Frame(master)
+        self.frame.columnconfigure(0, weight=1)
+        self._alerts: dict[
+            str, tuple[str, str | None, abc.Callable[[], Any] | None, bool]
+        ] = {}
+        self._expanded: bool = False
+
+    MAX_ROWS = 2
+
+    def _expand(self) -> None:
+        self._expanded = True
+        self._rebuild()
+
+    def show(
+        self,
+        key: str,
+        text: str,
+        *,
+        action: str | None = None,
+        command: abc.Callable[[], Any] | None = None,
+        platform: str = '',
+        note: bool = False,
+    ) -> None:
+        alert = (text, action, command, note)
+        if self._alerts.get(key) != alert:
+            self._alerts[key] = alert
+            self._rebuild()
+
+    def hide(self, key: str) -> None:
+        if self._alerts.pop(key, None) is not None:
+            self._rebuild()
+
+    def _rebuild(self) -> None:
+        frame = self.frame
+        for child in frame.winfo_children():
+            child.destroy()
+        if not self._alerts:
+            self._expanded = False
+            frame.grid_remove()
+            return
+        icons = self._manager.icons
+        # problems first, then notes; only the first few, so the overview keeps its shape
+        alerts = sorted(self._alerts.values(), key=lambda alert: alert[3])
+        hidden = 0
+        if not self._expanded and len(alerts) > self.MAX_ROWS:
+            hidden = len(alerts) - self.MAX_ROWS
+            alerts = alerts[:self.MAX_ROWS]
+        for row, (text, action, command, note) in enumerate(alerts):
+            kind = "Note" if note else "Alert"
+            line = ttk.Frame(frame, style=f"{kind}.TFrame", padding=(14, 8))
+            line.grid(column=0, row=row, sticky="ew", pady=(0 if row == 0 else 2, 0))
+            line.columnconfigure(1, weight=1)
+            ttk.Label(
+                line, image=icons.get("alert", "muted" if note else "danger"),
+                style=f"{kind}.TLabel",
+            ).grid(column=0, row=0, sticky="w", padx=(0, 10))
+            label = ttk.Label(line, text=text, style=f"{kind}.TLabel", wraplength=760)
+            label.grid(column=1, row=0, sticky="w")
+            line.bind(
+                "<Configure>",
+                lambda e, label=label: label.configure(wraplength=max(e.width - 260, 200)),
+            )
+            if action and command is not None:
+                ttk.Button(
+                    line, text=action, command=command,
+                    style="TButton" if note else "Accent.TButton",
+                ).grid(column=2, row=0, sticky="e", padx=(12, 0))
+        if hidden:
+            more = ttk.Frame(frame, style="Alert.TFrame", padding=(40, 0, 14, 8))
+            more.grid(column=0, row=len(alerts), sticky="ew")
+            ttk.Button(
+                more, text=_("gui", "card", "more").format(amount=hidden), command=self._expand
+            ).grid(column=0, row=0, sticky="w")
+        frame.grid()
+
+
 class PlatformCard:
     """
-    A "now mining" card for a single platform, shown on the main tab.
-
-    The hero of the card is the time left on the current drop: everything else is quieter.
+    A team panel: what one platform is mining, under its side of the scorebug.
+    Game and campaign up top, the campaign's drops as a list (claimed ones in amber,
+    the one being mined lit in the platform's colour, the rest waiting), and the
+    status and account line at the bottom.
     """
+    MAX_CLAIMED = 2
+    MAX_NEXT = 3
+
     def __init__(self, manager: GUIManager, master: ttk.Widget, *, platform: str, title: str):
         self._manager = manager
         self.platform: str = platform
-        style_prefix = platform.capitalize()
-        self.frame = outer = ttk.Frame(master, style="Card.TFrame")
-        outer.columnconfigure(0, weight=1)
-        # the platform's color, as a stripe across the top of the card
-        ttk.Frame(
-            outer, style=f"{style_prefix}.Stripe.TFrame", height=4
-        ).grid(column=0, row=0, sticky="ew")
-        body = ttk.Frame(outer, style="Card.TFrame", padding=(16, 10, 16, 12))
-        body.grid(column=0, row=1, sticky="nsew")
-        outer.rowconfigure(1, weight=1)
+        self._title = title
+        self._scorebug = manager.scorebug
+        self.frame = body = ttk.Frame(master, style="Panel.TFrame", padding=(18, 14, 18, 14))
         body.columnconfigure(0, weight=1)
         self.status_var = StringVar(body)
         self.game_var = StringVar(body)
@@ -830,76 +1446,100 @@ class PlatformCard:
         self.progress_var = DoubleVar(body)
         self.campaign_line_var = StringVar(body)
         self.campaign_progress_var = DoubleVar(body)
-        # header: platform name and status
-        header = ttk.Frame(body, style="Card.TFrame")
-        header.grid(column=0, row=0, sticky="ew")
-        header.columnconfigure(1, weight=1)
-        ttk.Label(
-            header, text=title, style=f"{style_prefix}.CardTitle.TLabel"
-        ).grid(column=0, row=0, sticky="w")
-        ttk.Label(
-            header, textvariable=self.status_var, style="CardMuted.TLabel", anchor="e"
-        ).grid(column=1, row=0, sticky="e", padx=(12, 0))
+        self._showing: bool = False
+        self._enabled: bool = True
+        self._chip_override: str | None = None
+        self._chip_map: dict[str, str] = {}
+        self._claimed_total = (0, 0)
         # game and campaign
+        self._game_label = ttk.Label(
+            body, textvariable=self.game_var, style="PanelHeading.TLabel", wraplength=380
+        )
+        self._game_label.grid(column=0, row=0, sticky="w")
+        self._campaign_label = ttk.Label(
+            body, textvariable=self.campaign_var, style="PanelMuted.TLabel", wraplength=380
+        )
+        self._campaign_label.grid(column=0, row=1, sticky="w", pady=(2, 0))
+        # the drops in the campaign
+        self._drops = ttk.Frame(body, style="Well.TFrame", padding=(10, 6))
+        self._drops.grid(column=0, row=2, sticky="ew", pady=(12, 0))
+        self._drops.columnconfigure(1, weight=1)
+        self._campaign_line = ttk.Label(
+            body, textvariable=self.campaign_line_var, style="PanelFaint.TLabel", wraplength=380
+        )
+        self._campaign_line.grid(column=0, row=3, sticky="w", pady=(6, 0))
+        body.rowconfigure(4, weight=1)
+        # status and account
+        ttk.Frame(body, style="Rule.TFrame", height=1).grid(
+            column=0, row=5, sticky="ew", pady=(12, 10)
+        )
         ttk.Label(
-            body, textvariable=self.game_var, style="CardHeading.TLabel"
-        ).grid(column=0, row=1, sticky="w", pady=(10, 0))
-        ttk.Label(
-            body, textvariable=self.campaign_var, style="CardMuted.TLabel"
-        ).grid(column=0, row=2, sticky="w")
-        # the reward being mined - this is the loot, so it's shown in gold
-        ttk.Label(
-            body, textvariable=self.reward_var, style="CardLoot.TLabel"
-        ).grid(column=0, row=3, sticky="w", pady=(6, 0))
-        # time left readout and the drop progress
-        readout = ttk.Frame(body, style="Card.TFrame")
-        readout.grid(column=0, row=4, sticky="ew", pady=(6, 0))
-        readout.columnconfigure(1, weight=1)
-        ttk.Label(
-            readout, textvariable=self.remaining_var, style="Readout.TLabel"
-        ).grid(column=0, row=0, sticky="sw")
-        ttk.Label(
-            readout, text=_("gui", "card", "left"), style="CardMuted.TLabel"
-        ).grid(column=1, row=0, sticky="sw", padx=(8, 0), pady=(0, 8))
-        ttk.Label(
-            readout, textvariable=self.percent_var, style=f"{style_prefix}.Percent.TLabel"
-        ).grid(column=2, row=0, sticky="se", pady=(0, 4))
-        ttk.Progressbar(
-            body,
-            mode="determinate",
-            length=240,
-            maximum=1,
-            variable=self.progress_var,
-            style=f"{style_prefix}.Horizontal.TProgressbar",
-        ).grid(column=0, row=5, sticky="ew")
-        # campaign progress, quieter
-        ttk.Label(
-            body, textvariable=self.campaign_line_var, style="CardMuted.TLabel"
-        ).grid(column=0, row=6, sticky="w", pady=(10, 2))
-        ttk.Progressbar(
-            body,
-            mode="determinate",
-            length=240,
-            maximum=1,
-            variable=self.campaign_progress_var,
-            style="Loot.Thin.Horizontal.TProgressbar",
-        ).grid(column=0, row=7, sticky="ew")
-        # account footer
-        ttk.Separator(body, orient="horizontal").grid(column=0, row=8, sticky="ew", pady=(12, 8))
-        self.footer = ttk.Frame(body, style="Card.TFrame")
-        self.footer.grid(column=0, row=9, sticky="ew")
+            body, textvariable=self.status_var, style="Panel.TLabel", wraplength=380
+        ).grid(column=0, row=6, sticky="w")
+        self.footer = ttk.Frame(body, style="Panel.TFrame")
+        self.footer.grid(column=0, row=7, sticky="ew", pady=(4, 0))
         self.footer.columnconfigure(0, weight=1)
+        body.bind("<Configure>", self._wrap)
         self.clear()
 
+    def _wrap(self, event: tk.Event[ttk.Frame]) -> None:
+        width = max(event.width - 36, 160)
+        for label in (self._game_label, self._campaign_label, self._campaign_line):
+            label.configure(wraplength=width)
+
+    # chip and status
+    def set_chip_map(self, mapping: dict[str, str]) -> None:
+        """
+        Maps status texts to the scorebug chip they show: off, idle, login, error, busy.
+        Any other status shows "mining" while a drop is displayed, and "busy" otherwise.
+        """
+        self._chip_map = mapping
+        self._update_chip()
+
+    def set_chip(self, chip: str | None) -> None:
+        self._chip_override = chip
+        self._update_chip()
+
+    def _update_chip(self) -> None:
+        status = self.status_var.get()
+        chip = self._chip_override or self._chip_map.get(status)
+        if chip is None:
+            chip = "mining" if self._showing else ("busy" if status else "idle")
+        self._scorebug.update(self.platform, chip=chip, enabled=self._enabled)
+
+    def set_status(self, text: str) -> None:
+        self.status_var.set(text)
+        self._update_chip()
+
+    def set_enabled(self, enabled: bool) -> None:
+        if enabled != self._enabled:
+            self._enabled = enabled
+            if not self._showing:
+                self.clear()
+            self._update_chip()
+
+    # drop display
     def clear(self) -> None:
-        self.game_var.set(_("gui", "card", "nothing"))
-        self.campaign_var.set(_("gui", "card", "nothing_hint"))
+        self._showing = False
+        if self._enabled:
+            self.game_var.set(_("gui", "card", "nothing"))
+            self.campaign_var.set(_("gui", "card", "nothing_hint"))
+        else:
+            self.game_var.set(_("gui", "card", f"{self.platform}_off"))
+            self.campaign_var.set('')
         self.reward_var.set('')
         self.remaining_var.set(format_duration(0))
         self.percent_var.set('')
         self.progress_var.set(0.0)
         self.campaign_line_var.set('')
         self.campaign_progress_var.set(0.0)
+        self._claimed_total = (0, 0)
+        self._drops.grid_remove()
+        self._campaign_line.grid_remove()
+        self._scorebug.update(
+            self.platform, score="–", clock="0:00:00", progress=0.0, percent=''
+        )
+        self._update_chip()
 
     def show(
         self,
@@ -912,6 +1552,7 @@ class PlatformCard:
         total: int,
         campaign_progress: float,
     ) -> None:
+        self._showing = True
         self.game_var.set(game)
         self.campaign_var.set(campaign)
         self.reward_var.set(reward)
@@ -919,20 +1560,75 @@ class PlatformCard:
         self.percent_var.set(f"{progress:.0%}")
         self.campaign_progress_var.set(campaign_progress)
         self._claimed_total = (claimed, total)
+        self._campaign_line.grid()
+        self._scorebug.update(
+            self.platform, score=f"{claimed}/{total}", progress=progress, percent=f"{progress:.0%}"
+        )
+        self._update_chip()
 
     def set_times(self, drop_remaining: str, campaign_remaining: str) -> None:
         self.remaining_var.set(drop_remaining)
-        claimed, total = getattr(self, "_claimed_total", (0, 0))
-        self.campaign_line_var.set(
-            _("gui", "card", "campaign_line").format(
-                claimed=claimed, total=total, time=campaign_remaining
+        claimed, total = self._claimed_total
+        if self._showing:
+            self.campaign_line_var.set(
+                _("gui", "card", "campaign_line").format(
+                    claimed=claimed, total=total, time=campaign_remaining
+                )
             )
-        )
+            self._scorebug.update(self.platform, clock=drop_remaining)
+
+    def set_drops(self, rows: list[tuple[str, str, str]]) -> None:
+        """
+        rows: (reward name, state, detail), state being "claimed", "current" or "next",
+        in the order they're earned. Shows the last claimed ones, the current one,
+        and the next few.
+        """
+        frame = self._drops
+        for child in frame.winfo_children():
+            child.destroy()
+        if not rows:
+            frame.grid_remove()
+            return
+        current = next((i for i, row in enumerate(rows) if row[1] == "current"), None)
+        if current is None:
+            current = next((i for i, row in enumerate(rows) if row[1] != "claimed"), len(rows))
+        start = max(0, current - self.MAX_CLAIMED)
+        end = min(len(rows), current + 1 + self.MAX_NEXT)
+        hidden = len(rows) - (end - start)
+        icons = self._manager.icons
+        team = "twitch_text" if self.platform == "twitch" else "kick_text"
+        team_style = "WellTwitch.TLabel" if self.platform == "twitch" else "WellKick.TLabel"
+        for row, (name, state, detail) in enumerate(rows[start:end]):
+            if state == "claimed":
+                icon, name_style, detail_style = icons.get("check", "loot_text"), \
+                    "Well.TLabel", "WellLoot.TLabel"
+            elif state == "current":
+                icon, name_style, detail_style = icons.get("play", team), \
+                    "WellStrong.TLabel", team_style
+            else:
+                icon, name_style, detail_style = icons.get("dot", "faint"), \
+                    "WellMuted.TLabel", "WellFaint.TLabel"
+            pady = (4, 4)
+            ttk.Label(frame, image=icon, style="Well.TLabel").grid(
+                column=0, row=row, sticky="w", padx=(0, 8), pady=pady
+            )
+            ttk.Label(frame, text=name, style=name_style).grid(
+                column=1, row=row, sticky="w", pady=pady
+            )
+            ttk.Label(frame, text=detail, style=detail_style).grid(
+                column=2, row=row, sticky="e", padx=(12, 0), pady=pady
+            )
+        if hidden > 0:
+            ttk.Label(
+                frame, text=_("gui", "card", "more").format(amount=hidden), style="WellFaint.TLabel"
+            ).grid(column=1, row=end - start, columnspan=2, sticky="w", pady=(2, 4))
+        frame.grid()
 
 
 class CampaignProgress:
     """
-    Drives the Twitch "now mining" card, including the seconds countdown.
+    Drives the Twitch team panel and the Twitch side of the scorebug,
+    including the seconds countdown.
     """
     ALMOST_DONE_SECONDS = 10
 
@@ -992,6 +1688,34 @@ class CampaignProgress:
         # already or almost done
         return self._timer_task is None or self._seconds <= self.ALMOST_DONE_SECONDS
 
+    @staticmethod
+    def drop_rows(current: TimedDrop) -> list[tuple[str, str, str]]:
+        campaign = current.campaign
+        drops = [
+            drop for drop in campaign.drops
+            if drop.required_minutes > 0 or drop.is_claimed
+        ]
+        drops.sort(key=lambda d: getattr(d, "total_required_minutes", d.required_minutes))
+        rows: list[tuple[str, str, str]] = []
+        for drop in drops:
+            if drop.is_claimed:
+                rows.append((drop.rewards_text(), "claimed", _("gui", "card", "claimed")))
+            elif drop.id == current.id:
+                rows.append((
+                    drop.rewards_text(),
+                    "current",
+                    _("gui", "card", "minutes_of").format(
+                        current=drop.current_minutes, required=drop.required_minutes
+                    ),
+                ))
+            else:
+                rows.append((
+                    drop.rewards_text(),
+                    "next",
+                    _("gui", "card", "minutes").format(minutes=drop.required_minutes),
+                ))
+        return rows
+
     def display(self, drop: TimedDrop | None, *, countdown: bool = True, subone: bool = False):
         self._drop = drop
         self.stop_timer()
@@ -1009,6 +1733,7 @@ class CampaignProgress:
             total=campaign.total_drops,
             campaign_progress=campaign.progress,
         )
+        self._card.set_drops(self.drop_rows(drop))
         if countdown:
             # restart our seconds update timer
             self.start_timer()
@@ -1024,28 +1749,28 @@ class CampaignProgress:
 
 class ConsoleOutput:
     """
-    The activity log. Claimed drops are highlighted in gold, Kick messages get a green marker.
+    The activity log, for both platforms. Claimed drops are highlighted in amber,
+    Kick messages are marked in Kick's colour.
     """
     def __init__(self, manager: GUIManager, master: ttk.Widget):
         self._manager = manager
-        self.frame = frame = ttk.Frame(master, style="Card.TFrame", padding=(12, 10, 12, 12))
-        frame.rowconfigure(1, weight=1)  # let the text expand
+        self.frame = frame = ttk.Frame(master, style="Panel.TFrame")
+        frame.rowconfigure(0, weight=1)  # let the text expand
         frame.columnconfigure(0, weight=1)
-        ttk.Label(
-            frame, text=_("gui", "output"), style="CardSection.TLabel"
-        ).grid(column=0, row=0, columnspan=2, sticky="w", pady=(0, 8))
         xscroll = ttk.Scrollbar(frame, orient="horizontal")
         yscroll = ttk.Scrollbar(frame, orient="vertical")
         self._text = tk.Text(
             frame,
             width=40,
-            height=10,
+            height=6,
             wrap="none",
             state="disabled",
             relief="flat",
             borderwidth=0,
-            padx=8,
-            pady=6,
+            padx=10,
+            pady=8,
+            spacing1=2,
+            spacing3=2,
             highlightthickness=0,
             exportselection=False,
             xscrollcommand=xscroll.set,
@@ -1053,23 +1778,30 @@ class ConsoleOutput:
         )
         xscroll.config(command=self._text.xview)
         yscroll.config(command=self._text.yview)
-        self._text.grid(column=0, row=1, sticky="nsew")
-        xscroll.grid(column=0, row=2, sticky="ew")
-        yscroll.grid(column=1, row=1, sticky="ns")
+        self._text.grid(column=0, row=0, sticky="nsew")
+        xscroll.grid(column=0, row=1, sticky="ew")
+        yscroll.grid(column=1, row=0, sticky="ns")
         # message prefixes that get highlighted
-        self._loot_marker: str = _("status", "claimed_drop").split("{", 1)[0].strip()
-        self._kick_marker: str = "[Kick]"
+        self._loot_markers: list[str] = [
+            marker for marker in (
+                _("status", "claimed_drop").split("{", 1)[0].strip(),
+                _("kick", "claimed").split("{", 1)[0].strip(),
+            ) if marker
+        ]
 
-    def print(self, message: str):
+    def print(self, message: str, *, kick: bool = False):
         stamp = datetime.now().strftime("%X")
         text = self._text
         text.config(state="normal")
-        for i, line in enumerate(message.split('\n')):
-            text.insert("end", f"{stamp}  ", "stamp")
-            if line.startswith(self._kick_marker):
-                text.insert("end", self._kick_marker, "kick")
-                line = line[len(self._kick_marker):]
-            tags = ("loot",) if self._loot_marker and self._loot_marker in line else ()
+        for line in message.split('\n'):
+            text.insert("end", stamp, "stamp")
+            text.insert("end", "\t")
+            if kick:
+                text.insert("end", "KICK", "kick")
+            else:
+                text.insert("end", "TWITCH", "twitch")
+            text.insert("end", "\t")
+            tags = ("loot",) if any(marker in line for marker in self._loot_markers) else ()
             text.insert("end", f"{line}\n", tags)
         text.see("end")  # scroll to the newly added line
         text.config(state="disabled")
@@ -1077,15 +1809,22 @@ class ConsoleOutput:
     def configure_theme(self, palette: Palette, fonts: dict[str, Font]):
         self._text.config(
             bg=palette.well,
-            fg=palette.text,
-            insertbackground=palette.text,
+            fg=palette.ink,
+            insertbackground=palette.ink,
             selectbackground=palette.select,
-            selectforeground=palette.text,
+            selectforeground=palette.ink,
             font=fonts["body"],
         )
-        self._text.tag_configure("stamp", foreground=palette.muted)
-        self._text.tag_configure("loot", foreground=palette.loot, font=fonts["body_bold"])
-        self._text.tag_configure("kick", foreground=palette.kick_text, font=fonts["body_bold"])
+        self._text.tag_configure("stamp", foreground=palette.faint)
+        self._text.tag_configure("loot", foreground=palette.loot_text, font=fonts["body_bold"])
+        self._text.tag_configure("kick", foreground=palette.kick_text, font=fonts["small_bold"])
+        self._text.tag_configure(
+            "twitch", foreground=palette.twitch_text, font=fonts["small_bold"]
+        )
+        # the timestamps and the platform markers line up in columns
+        stamp_w = fonts["body"].measure("00:00:00 PM") + 12
+        marker_w = fonts["small_bold"].measure("TWITCH") + 14
+        self._text.configure(tabs=(stamp_w, stamp_w + marker_w))
 
 
 class _Buttons(TypedDict):
@@ -1094,15 +1833,16 @@ class _Buttons(TypedDict):
 
 
 class ChannelList:
-    def __init__(self, manager: GUIManager, master: ttk.Widget):
+    """
+    The Twitch channels being tracked. Shares the bottom of the overview with the activity
+    log; its Switch button lives in that pane's header, given as buttons_master.
+    """
+    def __init__(self, manager: GUIManager, master: ttk.Widget, buttons_master: ttk.Widget):
         self._manager = manager
-        self.frame = frame = ttk.Frame(master, style="Card.TFrame", padding=(12, 10, 12, 12))
+        self.frame = frame = ttk.Frame(master, style="Panel.TFrame")
         frame.rowconfigure(1, weight=1)
         frame.columnconfigure(0, weight=1)
-        ttk.Label(
-            frame, text=_("gui", "channels", "name"), style="CardSection.TLabel"
-        ).grid(column=0, row=0, sticky="w", pady=(0, 8))
-        buttons_frame = ttk.Frame(frame, style="Card.TFrame")
+        buttons_frame = ttk.Frame(buttons_master, style="Panel.TFrame")
         self._buttons: _Buttons = {
             "frame": buttons_frame,
             "switch": ttk.Button(
@@ -1112,7 +1852,6 @@ class ChannelList:
                 command=manager._twitch.state_change(State.CHANNEL_SWITCH),
             ),
         }
-        buttons_frame.grid(column=0, row=0, columnspan=2, sticky="e", pady=(0, 8))
         self._buttons["switch"].grid(column=0, row=0)
         scroll = ttk.Scrollbar(frame, orient="vertical")
         self._table = table = ttk.Treeview(
@@ -1135,20 +1874,34 @@ class ChannelList:
             "status",
             _("gui", "channels", "headings", "status"),
             width_template=[
-                _("gui", "channels", "online"),
-                _("gui", "channels", "pending"),
-                _("gui", "channels", "offline"),
+                plain(_("gui", "channels", "online")),
+                plain(_("gui", "channels", "pending")),
+                plain(_("gui", "channels", "offline")),
             ],
+            anchor="w",
         )
-        self._add_column("game", _("gui", "channels", "headings", "game"), width=50)
-        self._add_column("drops", "🎁", width_template="✔")
+        self._add_column("game", _("gui", "channels", "headings", "game"), width=50, anchor="w")
+        yes_no = [plain(_("gui", "channels", "yes")), plain(_("gui", "channels", "no"))]
         self._add_column(
-            "viewers", _("gui", "channels", "headings", "viewers"), width_template="1234567"
+            "drops",
+            _("gui", "channels", "headings", "drops"),
+            width_template=[_("gui", "channels", "headings", "drops"), *yes_no],
         )
-        self._add_column("acl_base", "📋", width_template="✔")
+        self._add_column(
+            "viewers",
+            _("gui", "channels", "headings", "viewers"),
+            width_template=[_("gui", "channels", "headings", "viewers"), "1234567"],
+            anchor="e",
+        )
+        self._add_column(
+            "acl_base",
+            _("gui", "channels", "headings", "acl_base"),
+            width_template=[_("gui", "channels", "headings", "acl_base"), *yes_no],
+        )
         # let the game column take up the remaining space
         table.column("game", stretch=True)
         self._channel_map: dict[str, Channel] = {}
+        self._watching: str | None = None
 
     def _add_column(
         self,
@@ -1188,7 +1941,7 @@ class ChannelList:
             self._const_width.add(cid)
         assert width is not None
         table.heading(cid, text=name, anchor=anchor)
-        table.column(cid, minwidth=width, width=width, stretch=False)
+        table.column(cid, minwidth=width, width=width, stretch=False, anchor=anchor)
 
     def _disable_column_resize(self, event):
         if self._table.identify_region(event.x, event.y) == "separator":
@@ -1203,7 +1956,7 @@ class ChannelList:
 
     def _measure(self, text: str) -> int:
         # we need this because columns have 9-10 pixels of padding that cuts text off
-        return self._font.measure(text) + 10
+        return self._font.measure(text) + 24
 
     def _redraw(self):
         # this forces a redraw that recalculates widget width
@@ -1248,20 +2001,33 @@ class ChannelList:
             self._adjust_width(cid, value)
         self._table.insert(parent='', index="end", iid=iid, values=to_insert)
 
-    def configure_theme(self, palette: Palette) -> None:
+    def configure_theme(self, palette: Palette, fonts: dict[str, Font]) -> None:
+        self._font = fonts["body"]
         self._table.tag_configure(
-            "watching", background=palette.twitch_tint, foreground=palette.text
+            "watching", background=palette.twitch_tint, foreground=palette.ink
         )
+        self._table.tag_configure("offline", foreground=palette.faint)
+        self._table.tag_configure("pending", foreground=palette.muted)
         self.shrink()
 
+    def _tags(self, iid: str) -> tuple[str, ...]:
+        channel = self._channel_map.get(iid)
+        if iid == self._watching:
+            return ("watching",)
+        if channel is not None and not channel.online:
+            return ("pending",) if channel.pending_online else ("offline",)
+        return ()
+
     def clear_watching(self):
-        for iid in self._table.tag_has("watching"):
-            self._table.item(iid, tags='')
+        watching, self._watching = self._watching, None
+        if watching is not None and self._table.exists(watching):
+            self._table.item(watching, tags=self._tags(watching))
 
     def set_watching(self, channel: Channel):
         self.clear_watching()
         iid = channel.iid
-        self._table.item(iid, tags="watching")
+        self._watching = iid
+        self._table.item(iid, tags=self._tags(iid))
         self._table.see(iid)
 
     def get_selection(self) -> Channel | None:
@@ -1279,6 +2045,7 @@ class ChannelList:
         iids = self._table.get_children()
         self._table.delete(*iids)
         self._channel_map.clear()
+        self._watching = None
         self.shrink()
 
     def display(self, channel: Channel, *, add: bool = False):
@@ -1286,19 +2053,20 @@ class ChannelList:
         if not add and iid not in self._channel_map:
             # the channel isn't on the list and we're not supposed to add it
             return
+        yes, no = plain(_("gui", "channels", "yes")), plain(_("gui", "channels", "no"))
         # ACL-based
-        acl_based = "✔" if channel.acl_based else "❌"
+        acl_based = yes if channel.acl_based else no
         # status
         if channel.online:
-            status = _("gui", "channels", "online")
+            status = plain(_("gui", "channels", "online"))
         elif channel.pending_online:
-            status = _("gui", "channels", "pending")
+            status = plain(_("gui", "channels", "pending"))
         else:
-            status = _("gui", "channels", "offline")
+            status = plain(_("gui", "channels", "offline"))
         # game
         game = str(channel.game or '')
         # drops
-        drops = "✔" if channel.drops_enabled else "❌"
+        drops = yes if channel.drops_enabled else no
         # viewers
         viewers = ''
         if channel.viewers is not None:
@@ -1309,6 +2077,7 @@ class ChannelList:
             self._set(iid, "status", status)
             self._set(iid, "viewers", viewers)
             self._set(iid, "acl_base", acl_based)
+            self._table.item(iid, tags=self._tags(iid))
         elif add:
             self._channel_map[iid] = channel
             self._insert(
@@ -1322,9 +2091,12 @@ class ChannelList:
                     "channel": channel.name,
                 },
             )
+            self._table.item(iid, tags=self._tags(iid))
 
     def remove(self, channel: Channel):
         iid = channel.iid
+        if iid == self._watching:
+            self._watching = None
         del self._channel_map[iid]
         self._table.delete(iid)
 
@@ -1347,7 +2119,7 @@ class TrayIcon:
 
         # Hides Tray button for macOS
         if sys.platform != "darwin":
-            self._button.grid(column=3, row=0, sticky="e")
+            self._button.grid(column=0, row=0, sticky="e")
 
     def __del__(self) -> None:
         self.stop()
@@ -1456,36 +2228,6 @@ class TrayIcon:
             self.icon.icon = self._icon_images[state]
 
 
-class Notebook:
-    def __init__(
-        self, manager: GUIManager, master: ttk.Widget, *, row: int = 1, style: str = "TNotebook"
-    ):
-        self._nb = ttk.Notebook(master, style=style)
-        self._nb.grid(column=0, row=row, sticky="nsew")
-        master.rowconfigure(row, weight=1)
-        master.columnconfigure(0, weight=1)
-        # prevent entries from being selected after switching tabs
-        self._nb.bind("<<NotebookTabChanged>>", lambda event: manager._root.focus_set())
-
-    def add_tab(self, widget: ttk.Widget, *, name: str, **kwargs):
-        kwargs.pop("text", None)
-        if "sticky" not in kwargs:
-            kwargs["sticky"] = "nsew"
-        self._nb.add(widget, text=name, **kwargs)
-
-    def set_tab_image(self, index: int, image: PhotoImage) -> None:
-        self._nb.tab(index, image=image, compound="left")  # type: ignore[arg-type]
-
-    def select(self, index: int) -> None:
-        self._nb.select(index)
-
-    def current_tab(self) -> int:
-        return self._nb.index("current")
-
-    def add_view_event(self, callback: abc.Callable[[tk.Event[ttk.Notebook]], Any]):
-        self._nb.bind("<<NotebookTabChanged>>", callback, True)
-
-
 class CampaignDisplay(TypedDict):
     frame: ttk.Frame
     status: ttk.Label
@@ -1505,61 +2247,30 @@ class InventoryOverview:
             "excluded": IntVar(master, 0),
             "finished": IntVar(master, 0),
         }
-        manager.tabs.add_view_event(self._on_tab_switched)
-        manager.twitch_tabs.add_view_event(self._on_tab_switched)
-        # Filtering options
-        filter_frame = ttk.LabelFrame(
-            master, text=_("gui", "inventory", "filter", "name"), padding=(4, 0, 4, 4)
-        )
-        LABEL_SPACING = 20
-        filter_frame.grid(column=0, row=0, columnspan=2, sticky="nsew")
+        manager.nav.add_view_event(self._on_tab_switched)
+        # Filtering options: a toolbar over the campaigns
+        filter_frame = ttk.Frame(master)
+        filter_frame.grid(column=0, row=0, columnspan=2, sticky="ew", pady=(0, 12))
         ttk.Label(
-            filter_frame, text=_("gui", "inventory", "filter", "show"), padding=(0, 0, 10, 0)
-        ).grid(column=0, row=0)
-        icolumn = 0
-        ttk.Checkbutton(
-            filter_frame, variable=self._filters["not_linked"]
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Label(
-            filter_frame,
-            text=_("gui", "inventory", "filter", "not_linked"),
-            padding=(0, 0, LABEL_SPACING, 0),
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Checkbutton(
-            filter_frame, variable=self._filters["upcoming"]
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Label(
-            filter_frame,
-            text=_("gui", "inventory", "filter", "upcoming"),
-            padding=(0, 0, LABEL_SPACING, 0),
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Checkbutton(
-            filter_frame, variable=self._filters["expired"]
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Label(
-            filter_frame,
-            text=_("gui", "inventory", "filter", "expired"),
-            padding=(0, 0, LABEL_SPACING, 0),
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Checkbutton(
-            filter_frame, variable=self._filters["excluded"]
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Label(
-            filter_frame,
-            text=_("gui", "inventory", "filter", "excluded"),
-            padding=(0, 0, LABEL_SPACING, 0),
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Checkbutton(
-            filter_frame, variable=self._filters["finished"]
-        ).grid(column=(icolumn := icolumn + 1), row=0)
-        ttk.Label(
-            filter_frame,
-            text=_("gui", "inventory", "filter", "finished"),
-            padding=(0, 0, LABEL_SPACING, 0),
-        ).grid(column=(icolumn := icolumn + 1), row=0)
+            filter_frame, text=plain(_("gui", "inventory", "filter", "show")), style="Muted.TLabel"
+        ).grid(column=0, row=0, padx=(0, 14))
+        for icolumn, name in enumerate(
+            ("not_linked", "upcoming", "expired", "excluded", "finished"), start=1
+        ):
+            ttk.Checkbutton(
+                filter_frame,
+                text=plain(_("gui", "inventory", "filter", name)),
+                variable=self._filters[name],
+                command=self.refresh,
+            ).grid(column=icolumn, row=0, padx=(0, 18))
+        filter_frame.columnconfigure(icolumn + 1, weight=1)
         ttk.Button(
-            filter_frame, text=_("gui", "inventory", "filter", "refresh"), command=self.refresh
-        ).grid(column=(icolumn := icolumn + 1), row=0)
+            filter_frame,
+            text=_("gui", "inventory", "filter", "refresh"),
+            image=manager.icons.get("refresh"),  # type: ignore[arg-type]
+            compound="left",
+            command=self.refresh,
+        ).grid(column=icolumn + 2, row=0, sticky="e")
         # Inventory view
         self._canvas = tk.Canvas(master, scrollregion=(0, 0, 0, 0))
         self._canvas.grid(column=0, row=1, sticky="nsew")
@@ -1576,7 +2287,10 @@ class InventoryOverview:
             "<Enter>", lambda e: self._canvas.bind_all("<MouseWheel>", self._on_mousewheel)
         )
         self._canvas.bind("<Leave>", lambda e: self._canvas.unbind_all("<MouseWheel>"))
-        self._canvas.create_window(0, 0, anchor="nw", window=self._main_frame)
+        self._main_window = self._canvas.create_window(
+            0, 0, anchor="nw", window=self._main_frame
+        )
+        self._main_frame.columnconfigure(0, weight=1)
         self._campaigns: dict[DropsCampaign, CampaignDisplay] = {}
         self._drops: dict[str, ttk.Label] = {}
         # Loading spinner and empty state message, placed over the campaigns view
@@ -1610,10 +2324,10 @@ class InventoryOverview:
 
     def configure_theme(self, *, palette: Palette):
         # Canvas background needs manual control, and no focus highlight border
-        self._canvas.configure(bg=palette.bg, highlightthickness=0)
-        self._spinner.configure(background=palette.bg)
-        self._spinner.itemconfigure(self._spinner_track, outline=palette.seam)
-        self._spinner.itemconfigure(self._spinner_arc, outline=palette.twitch_bar)
+        self._canvas.configure(bg=palette.ground, highlightthickness=0)
+        self._spinner.configure(background=palette.ground)
+        self._spinner.itemconfigure(self._spinner_track, outline=palette.rule)
+        self._spinner.itemconfigure(self._spinner_arc, outline=palette.twitch_text)
 
     # Loading spinner
     def start_loading(self, text: str) -> None:
@@ -1698,11 +2412,11 @@ class InventoryOverview:
     def _is_shown(self) -> bool:
         manager = self._manager
         return (
-            manager.tabs.current_tab() == manager.TWITCH_TAB
-            and manager.twitch_tabs.current_tab() == manager.INVENTORY_TAB
+            manager.nav.current_tab() == manager.CAMPAIGNS_TAB
+            and manager.campaign_tabs.current_tab() == manager.TWITCH_CAMPAIGNS
         )
 
-    def _on_tab_switched(self, event: tk.Event[ttk.Notebook]) -> None:
+    def _on_tab_switched(self) -> None:
         if self._is_shown():
             # refresh only if we're switching to the tab
             self.refresh()
@@ -1713,14 +2427,14 @@ class InventoryOverview:
         """
         if campaign.active:
             status_text: str = _("gui", "inventory", "status", "active")
-            status_style: str = "CardOk.TLabel"
+            status_style: str = "PanelOk.TLabel"
         elif campaign.upcoming:
             status_text = _("gui", "inventory", "status", "upcoming")
-            status_style = "CardWarn.TLabel"
+            status_style = "PanelMuted.TLabel"
         else:
             status_text = _("gui", "inventory", "status", "expired")
-            status_style = "CardDanger.TLabel"
-        return (status_text, status_style)
+            status_style = "PanelFaint.TLabel"
+        return (plain(status_text), status_style)
 
     def refresh(self):
         visible: int = 0
@@ -1735,6 +2449,9 @@ class InventoryOverview:
         self._update_empty_state(visible)
 
     def _canvas_update(self, event: tk.Event[tk.Canvas] | None = None):
+        if event is not None:
+            # the campaign cards span the whole width
+            self._canvas.itemconfigure(self._main_window, width=event.width)
         self._canvas.update_idletasks()
         self._canvas.configure(scrollregion=self._canvas.bbox("all"))
 
@@ -1748,8 +2465,8 @@ class InventoryOverview:
         scroll(delta, "units")
 
     async def add_campaign(self, campaign: DropsCampaign) -> None:
-        campaign_frame = ttk.Frame(self._main_frame, style="Card.TFrame", padding=10)
-        campaign_frame.grid(column=0, row=len(self._campaigns), sticky="nsew", pady=(0, 8))
+        campaign_frame = ttk.Frame(self._main_frame, style="Panel.TFrame", padding=(16, 14))
+        campaign_frame.grid(column=0, row=len(self._campaigns), sticky="nsew", pady=(0, 10))
         campaign_frame.rowconfigure(4, weight=1)
         campaign_frame.columnconfigure(1, weight=1)
         campaign_frame.columnconfigure(3, weight=10000)
@@ -1758,15 +2475,14 @@ class InventoryOverview:
             campaign_frame,
             text=f"{campaign.game.name}: {campaign.name}",
             takefocus=False,
-            width=45,
-            style="CardHeading.TLabel",
-        ).grid(column=0, row=0, columnspan=2, sticky="w", pady=(0, 6))
+            style="PanelSection.TLabel",
+        ).grid(column=0, row=0, columnspan=2, sticky="w", pady=(0, 8))
         # Status
         status_text, status_style = self.get_status(campaign)
         status_label = ttk.Label(
             campaign_frame, text=status_text, takefocus=False, style=status_style
         )
-        status_label.grid(column=1, row=1, sticky="w", padx=4)
+        status_label.grid(column=1, row=1, sticky="w", padx=12)
         # NOTE: We have to save the campaign's frame and status before any awaits happen,
         # otherwise the len(self._campaigns) call may overwrite an existing frame,
         # if the campaigns are added concurrently.
@@ -1785,25 +2501,39 @@ class InventoryOverview:
             ),
             reverse=campaign.upcoming,
             takefocus=False,
-            style="Card.TLabel",
-        ).grid(column=1, row=2, sticky="w", padx=4)
+            style="Panel.TLabel",
+        ).grid(column=1, row=2, sticky="w", padx=12)
         # Linking status
+        if (
+            not campaign.eligible
+            and campaign.active
+            and campaign.game.name in self._settings.priority
+        ):
+            self._manager.alerts.show(
+                "twitch_link",
+                _("gui", "alerts", "twitch_link").format(game=campaign.game.name),
+                action=_("gui", "alerts", "connect"),
+                command=partial(webopen, campaign.link_url),
+                platform="twitch",
+            )
         if campaign.eligible:
             ttk.Label(
                 campaign_frame,
-                text=_("gui", "inventory", "status", "linked"),
+                text=plain(_("gui", "inventory", "status", "linked")),
                 takefocus=False,
-                style="CardOk.TLabel",
-            ).grid(column=1, row=3, sticky="w", padx=4)
+                style="PanelOk.TLabel",
+            ).grid(column=1, row=3, sticky="w", padx=12)
         else:
             LinkLabel(
                 campaign_frame,
                 link=campaign.link_url,
-                text=_("gui", "inventory", "status", "not_linked"),
+                text=plain(_("gui", "inventory", "status", "not_linked")),
+                image=self._manager.icons.get("link", "danger"),
+                compound="right",
                 takefocus=False,
                 padding=0,
-                style="CardDangerLink.TLabel",
-            ).grid(column=1, row=3, sticky="w", padx=4)
+                style="PanelDangerLink.TLabel",
+            ).grid(column=1, row=3, sticky="w", padx=12)
         # ACL channels
         acl = campaign.allowed_channels
         if acl:
@@ -1820,24 +2550,20 @@ class InventoryOverview:
             campaign_frame,
             text=f"{_('gui', 'inventory', 'allowed_channels')}\n{allowed_text}",
             takefocus=False,
-            style="CardMuted.TLabel",
-        ).grid(column=1, row=4, sticky="nw", padx=4, pady=(6, 0))
+            style="PanelMuted.TLabel",
+        ).grid(column=1, row=4, sticky="nw", padx=12, pady=(8, 0))
         # Image
         campaign_image = await self._cache.get(campaign.image_url, size=(108, 144))
         ttk.Label(
-            campaign_frame, image=campaign_image, style="Card.TLabel"
-        ).grid(column=0, row=1, rowspan=4)
-        # Drops separator
-        ttk.Separator(
-            campaign_frame, orient="vertical", takefocus=False
-        ).grid(column=2, row=0, rowspan=5, sticky="ns")
+            campaign_frame, image=campaign_image, style="Panel.TLabel"
+        ).grid(column=0, row=1, rowspan=4, sticky="nw")
         # Drops display
-        drops_row = ttk.Frame(campaign_frame, style="Card.TFrame")
-        drops_row.grid(column=3, row=0, rowspan=5, sticky="nsew", padx=(10, 0))
+        drops_row = ttk.Frame(campaign_frame, style="Well.TFrame", padding=(14, 12))
+        drops_row.grid(column=3, row=0, rowspan=5, sticky="nsew", padx=(14, 0))
         drops_row.rowconfigure(0, weight=1)
         for i, drop in enumerate(campaign.drops):
-            drop_frame = ttk.Frame(drops_row, style="Well.TFrame", padding=8)
-            drop_frame.grid(column=i, row=0, padx=4)
+            drop_frame = ttk.Frame(drops_row, style="Well.TFrame")
+            drop_frame.grid(column=i, row=0, padx=(0, 22), sticky="n")
             benefits_frame = ttk.Frame(drop_frame, style="Well.TFrame")
             benefits_frame.grid(column=0, row=0)
             benefit_images: list[PhotoImage] = await asyncio.gather(
@@ -1861,6 +2587,7 @@ class InventoryOverview:
             self._canvas_update()
 
     def clear(self) -> None:
+        self._manager.alerts.hide("twitch_link")
         for child in self._main_frame.winfo_children():
             child.destroy()
         self._drops.clear()
@@ -1873,10 +2600,10 @@ class InventoryOverview:
         if drop.is_claimed:
             # claimed drops are loot - gold
             progress_style = "WellLoot.TLabel"
-            progress_text = _("gui", "inventory", "status", "claimed")
+            progress_text = plain(_("gui", "inventory", "status", "claimed"))
         elif drop.can_claim:
-            progress_style = "WellWarn.TLabel"
-            progress_text = _("gui", "inventory", "status", "ready_to_claim")
+            progress_style = "WellLoot.TLabel"
+            progress_text = plain(_("gui", "inventory", "status", "ready_to_claim"))
         elif drop.current_minutes or drop.can_earn():
             progress_text = _("gui", "inventory", "percent_progress").format(
                 percent=f"{drop.progress:3.1%}",
@@ -1939,6 +2666,90 @@ class _SettingsVars(TypedDict):
     available_drops_check: IntVar
 
 
+def settings_column(master: ttk.Widget, *, title: str, plate: str) -> ttk.Frame:
+    """
+    One column of the settings page, headed by its plate, like a side of the scorebug.
+    Returns the column's body.
+    """
+    column = ttk.Frame(master, style="Panel.TFrame")
+    column.columnconfigure(0, weight=1)
+    column.rowconfigure(1, weight=1)
+    ttk.Label(column, text=title.upper(), style=f"{plate}.Plate.TLabel").grid(
+        column=0, row=0, sticky="ew"
+    )
+    body = ttk.Frame(column, style="Panel.TFrame", padding=(18, 16, 18, 18))
+    body.grid(column=0, row=1, sticky="nsew")
+    body.columnconfigure(0, weight=1)
+    column.body = body  # type: ignore[attr-defined]
+    return column
+
+
+def follow_width(label: ttk.Label, container: ttk.Widget, *, margin: int = 0) -> None:
+    """
+    Wrap the label's text at its container's width, instead of a fixed width.
+    """
+    def wrap(event: tk.Event[ttk.Widget]) -> None:
+        label.configure(wraplength=max(event.width - margin, 120))
+
+    container.bind("<Configure>", wrap, add="+")
+
+
+def field_label(master: ttk.Widget, text: str, row: int, *, top: int = 14) -> None:
+    ttk.Label(master, text=plain(text), style="FieldLabel.TLabel").grid(
+        column=0, row=row, columnspan=2, sticky="w", pady=(top, 4)
+    )
+
+
+def list_editor(
+    manager: GUIManager,
+    master: ttk.Widget,
+    *,
+    title: str,
+    placeholder: str,
+    values: abc.Iterable[str],
+    on_add: abc.Callable[[], Any],
+    on_delete: abc.Callable[[], Any],
+    moves: list[tuple[str, abc.Callable[[], Any]]] | None = None,
+    height: int = 6,
+) -> tuple[ttk.Frame, PlaceholderCombobox, PaddedListbox]:
+    """
+    A game list (priority or exclude): an input with an add button, the list,
+    and a column of icon buttons to reorder and remove the selected entry.
+    """
+    icons = manager.icons
+    frame = ttk.Frame(master, style="Panel.TFrame")
+    frame.columnconfigure(0, weight=1)
+    frame.rowconfigure(2, weight=1)
+    ttk.Label(frame, text=plain(title), style="FieldLabel.TLabel").grid(
+        column=0, row=0, columnspan=2, sticky="w", pady=(0, 4)
+    )
+    entry = PlaceholderCombobox(frame, placeholder=placeholder, width=12)
+    entry.grid(column=0, row=1, sticky="ew")
+    entry.bind("<Return>", lambda event: on_add())
+    ttk.Button(
+        frame, image=icons.get("plus"), command=on_add, style="Icon.TButton"
+    ).grid(column=1, row=1, sticky="nsew", padx=(6, 0))
+    listbox = PaddedListbox(
+        frame,
+        height=height,
+        padding=(8, 4),
+        activestyle="none",
+        selectmode="single",
+        highlightthickness=0,
+        exportselection=False,
+    )
+    listbox.grid(column=0, row=2, sticky="nsew", pady=(6, 0))
+    listbox.insert("end", *values)
+    manager._listboxes.append(listbox)
+    tools = ttk.Frame(frame, style="Panel.TFrame")
+    tools.grid(column=1, row=2, sticky="n", padx=(6, 0), pady=(6, 0))
+    for i, (icon, command) in enumerate([*(moves or []), ("close", on_delete)]):
+        ttk.Button(
+            tools, image=icons.get(icon), command=command, style="Icon.TButton"
+        ).grid(column=0, row=i, pady=(0, 4))
+    return frame, entry, listbox
+
+
 class SettingsPanel:
     AUTOSTART_NAME: str = "VibeDropsMiner"
     AUTOSTART_KEY: str = "HKCU/Software/Microsoft/Windows/CurrentVersion/Run"
@@ -1955,13 +2766,17 @@ class SettingsPanel:
             ),
         }
 
-    def __init__(self, manager: GUIManager, master: ttk.Widget):
+    def __init__(self, manager: GUIManager, app: ttk.Widget, twitch: ttk.Widget):
+        """
+        app: the body of the App settings column, twitch: of the Twitch one.
+        """
         self._manager = manager
         self._settings: Settings = manager._twitch.settings
         priority_mode = self._settings.priority_mode
         if priority_mode not in self.PRIORITY_MODES:
             priority_mode = PriorityMode.PRIORITY_ONLY
             self._settings.priority_mode = priority_mode
+        master = app
         self._vars: _SettingsVars = {
             "autostart": IntVar(master, 0),
             "language": StringVar(master, _.current),
@@ -1979,250 +2794,171 @@ class SettingsPanel:
             "twitch_enabled": IntVar(master, int(self._settings.twitch_enabled)),
         }
         self._game_names: set[str] = set()
-        master.rowconfigure(0, weight=1)
-        master.columnconfigure(0, weight=1)
-        # use a frame to center the content within the tab
-        center_frame = ttk.Frame(master)
-        center_frame.grid(column=0, row=0, sticky="n", pady=(8, 0))
 
-        # General section
-        general_frame = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "settings", "general", "name")
-        )
-        general_frame.grid(column=0, row=0, sticky="nsew")
-        # use another frame to center the options within the section
-        # NOTE: this can be adjusted or removed later on if more options were to be added
-        general_frame.rowconfigure(0, weight=1)
-        general_frame.columnconfigure(0, weight=1)
-        general_center = ttk.Frame(general_frame)
-        general_center.grid(column=0, row=0)
-
-        # language frame
-        language_frame = ttk.Frame(general_center)
-        language_frame.grid(column=0, row=0)
-        ttk.Label(language_frame, text="Language 🌐 (requires restart): ").grid(column=0, row=0)
+        # App column: the whole app
+        irow = 0
+        field_label(app, _("gui", "settings", "language"), irow, top=0)
         SelectCombobox(
-            language_frame,
+            app,
+            width=16,
             values=list(_.languages),
             textvariable=self._vars["language"],
             command=lambda e: setattr(self._settings, "language", self._vars["language"].get()),
-        ).grid(column=1, row=0)
-
-        # checkboxes frame
-        checkboxes_frame = ttk.Frame(general_center)
-        checkboxes_frame.grid(column=0, row=1)
-        ttk.Label(
-            checkboxes_frame, text=_("gui", "settings", "general", "autostart")
-        ).grid(column=0, row=(irow := 0), sticky="e")
+        ).grid(column=0, row=(irow := irow + 1), sticky="ew")
+        checks = ttk.Frame(app, style="Panel.TFrame")
+        checks.grid(column=0, row=(irow := irow + 1), sticky="ew", pady=(14, 0))
+        crow = 0
         ttk.Checkbutton(
-            checkboxes_frame, variable=self._vars["autostart"], command=self.update_autostart
-        ).grid(column=1, row=irow, sticky="w")
+            checks,
+            text=plain(_("gui", "settings", "general", "dark_mode")),
+            variable=self._vars["dark_mode"],
+            command=self.update_dark_mode,
+            style="Panel.TCheckbutton",
+        ).grid(column=0, row=crow, sticky="w", pady=3)
+        ttk.Checkbutton(
+            checks,
+            text=plain(_("gui", "settings", "general", "autostart")),
+            variable=self._vars["autostart"],
+            command=self.update_autostart,
+            style="Panel.TCheckbutton",
+        ).grid(column=0, row=(crow := crow + 1), sticky="w", pady=3)
         self._vars["autostart"].set(self._query_autostart())
         if sys.platform != "darwin":
-            ttk.Label(
-                checkboxes_frame, text=_("gui", "settings", "general", "tray")
-            ).grid(column=0, row=(irow := irow + 1), sticky="e")
             ttk.Checkbutton(
-                checkboxes_frame, variable=self._vars["tray"], command=self.update_autostart
-            ).grid(column=1, row=irow, sticky="w")
-            ttk.Label(
-                checkboxes_frame, text=_("gui", "settings", "general", "tray_notifications")
-            ).grid(column=0, row=(irow := irow + 1), sticky="e")
+                checks,
+                text=plain(_("gui", "settings", "general", "tray")),
+                variable=self._vars["tray"],
+                command=self.update_autostart,
+                style="Panel.TCheckbutton",
+            ).grid(column=0, row=(crow := crow + 1), sticky="w", pady=3)
             ttk.Checkbutton(
-                checkboxes_frame,
+                checks,
+                text=plain(_("gui", "settings", "general", "tray_notifications")),
                 variable=self._vars["tray_notifications"],
                 command=lambda: setattr(
                     self._settings,
                     "tray_notifications",
                     bool(self._vars["tray_notifications"].get()),
                 ),
-            ).grid(column=1, row=irow, sticky="w")
-        ttk.Label(
-            checkboxes_frame, text=_("gui", "settings", "general", "dark_mode")
-        ).grid(column=0, row=(irow := irow + 1), sticky="e")
-        ttk.Checkbutton(
-            checkboxes_frame,
-            variable=self._vars["dark_mode"],
-            command=self.update_dark_mode,
-        ).grid(column=1, row=irow, sticky="w")
-        ttk.Label(
-            checkboxes_frame, text=_("gui", "settings", "general", "priority_mode")
-        ).grid(column=0, row=(irow := irow + 1), sticky="e")
+                style="Panel.TCheckbutton",
+            ).grid(column=0, row=(crow := crow + 1), sticky="w", pady=3)
+        field_label(app, _("gui", "settings", "general", "priority_mode"), (irow := irow + 1))
         SelectCombobox(
-            checkboxes_frame,
+            app,
+            width=16,
             command=self.priority_mode,
             textvariable=self._vars["priority_mode"],
             values=list(self.PRIORITY_MODES.values()),
-        ).grid(column=1, row=irow, sticky="w")
-        ttk.Label(
-            checkboxes_frame, text=_("gui", "settings", "general", "twitch_enabled")
-        ).grid(column=0, row=(irow := irow + 1), sticky="e")
-        ttk.Checkbutton(
-            checkboxes_frame,
-            variable=self._vars["twitch_enabled"],
-            command=self.update_twitch_enabled,
-        ).grid(column=1, row=irow, sticky="w")
-
-        # proxy frame
-        proxy_frame = ttk.Frame(general_center)
-        proxy_frame.grid(column=0, row=2)
-        ttk.Label(proxy_frame, text=_("gui", "settings", "general", "proxy")).grid(column=0, row=0)
+        ).grid(column=0, row=(irow := irow + 1), sticky="ew")
+        field_label(app, _("gui", "settings", "general", "proxy"), (irow := irow + 1))
         self._proxy = PlaceholderEntry(
-            proxy_frame,
-            width=37,
+            app,
+            width=18,
             validate="focusout",
             prefill="http://",
             textvariable=self._vars["proxy"],
             placeholder="http://username:password@address:port",
         )
         self._proxy.config(validatecommand=partial(proxy_validate, self._proxy, self._settings))
-        self._proxy.grid(column=0, row=1)
-
-        # Advanced section
-        advanced_frame = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "settings", "advanced", "name")
+        self._proxy.grid(column=0, row=(irow := irow + 1), sticky="ew")
+        # Advanced
+        ttk.Frame(app, style="Rule.TFrame", height=1).grid(
+            column=0, row=(irow := irow + 1), sticky="ew", pady=(18, 14)
         )
-        advanced_frame.grid(column=0, row=1, sticky="nsew")
-        advanced_frame.columnconfigure(0, weight=1)
-        advanced_frame.rowconfigure(0, weight=1)
-        advanced_center = ttk.Frame(advanced_frame)
-        advanced_center.grid(column=0, row=0)
+        ttk.Label(
+            app, text=_("gui", "settings", "advanced", "name"), style="PanelSection.TLabel"
+        ).grid(column=0, row=(irow := irow + 1), sticky="w")
+        warning = (
+            f"{plain(_('gui', 'settings', 'advanced', 'warning'))} "
+            + _("gui", "settings", "advanced", "warning_text").replace('\n', ' ')
+        )
+        warning_label = ttk.Label(
+            app,
+            text=warning,
+            image=manager.icons.get("alert", "muted"),  # type: ignore[arg-type]
+            compound="left",
+            style="PanelWarn.TLabel",
+            wraplength=270,
+            justify="left",
+        )
+        warning_label.grid(column=0, row=(irow := irow + 1), sticky="w", pady=(4, 8))
+        follow_width(warning_label, app, margin=60)
 
-        # Warning message
-        ttk.Label(
-            advanced_center, text=_("gui", "settings", "advanced", "warning"), style="Danger.TLabel"
-        ).grid(column=0, row=(irow := 0), columnspan=2)
-        ttk.Label(
-            advanced_center,
-            text=_("gui", "settings", "advanced", "warning_text"),
-            style="Warn.TLabel",
-        ).grid(column=0, row=(irow := irow + 1), columnspan=2)
-        # Toggles for badges and emotes, and available drops check
-        ttk.Label(
-            advanced_center, text=_("gui", "settings", "advanced", "enable_badges_emotes")
-        ).grid(column=0, row=(irow := irow + 1), sticky="e")
+        def wrap_checks(event: tk.Event[ttk.Widget]) -> None:
+            manager._style.configure(
+                "Wrap.Panel.TCheckbutton", wraplength=max(event.width - 72, 120)
+            )
+
+        app.bind("<Configure>", wrap_checks, add="+")
+        for name in ("enable_badges_emotes", "available_drops_check"):
+            ttk.Checkbutton(
+                app,
+                text=plain(_("gui", "settings", "advanced", name)),
+                variable=self._vars[name],  # type: ignore[literal-required]
+                command=partial(self._toggle_advanced, name),
+                style="Wrap.Panel.TCheckbutton",
+            ).grid(column=0, row=(irow := irow + 1), sticky="w", pady=3)
+
+        # Twitch column: mining on or off, the game lists and the reload
         ttk.Checkbutton(
-            advanced_center,
-            variable=self._vars["enable_badges_emotes"],
-            command=lambda: setattr(
-                self._settings,
-                "enable_badges_emotes",
-                bool(self._vars["enable_badges_emotes"].get()),
-            ),
-        ).grid(column=1, row=irow, sticky="w")
-        ttk.Label(
-            advanced_center, text=_("gui", "settings", "advanced", "available_drops_check")
-        ).grid(column=0, row=(irow := irow + 1), sticky="e")
-        ttk.Checkbutton(
-            advanced_center,
-            variable=self._vars["available_drops_check"],
-            command=lambda: setattr(
-                self._settings,
-                "available_drops_check",
-                bool(self._vars["available_drops_check"].get()),
-            ),
-        ).grid(column=1, row=irow, sticky="w")
-
-        # Priority section
-        priority_frame = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "settings", "priority")
+            twitch,
+            text=plain(_("gui", "settings", "general", "twitch_enabled")),
+            variable=self._vars["twitch_enabled"],
+            command=self.update_twitch_enabled,
+            style="Strong.Panel.TCheckbutton",
+        ).grid(column=0, row=0, sticky="w")
+        priority, self._priority_entry, self._priority_list = list_editor(
+            manager,
+            twitch,
+            title=_("gui", "settings", "priority"),
+            placeholder=_("gui", "settings", "game_name"),
+            values=self._settings.priority,
+            on_add=self.priority_add,
+            on_delete=self.priority_delete,
+            moves=[
+                ("top", partial(self.priority_move, MAX_INT)),
+                ("up", partial(self.priority_move, 1)),
+                ("down", partial(self.priority_move, -1)),
+                ("bottom", partial(self.priority_move, -MAX_INT)),
+            ],
+            height=6,
         )
-        priority_frame.grid(column=1, row=0, rowspan=2, sticky="nsew")
-        self._priority_entry = PlaceholderCombobox(
-            priority_frame, placeholder=_("gui", "settings", "game_name"), width=30
+        priority.grid(column=0, row=1, sticky="nsew", pady=(16, 0))
+        twitch.rowconfigure(1, weight=1)
+        exclude, self._exclude_entry, self._exclude_list = list_editor(
+            manager,
+            twitch,
+            title=_("gui", "settings", "exclude"),
+            placeholder=_("gui", "settings", "game_name"),
+            values=sorted(self._settings.exclude),
+            on_add=self.exclude_add,
+            on_delete=self.exclude_delete,
+            height=4,
         )
-        self._priority_entry.grid(column=0, row=0, sticky="ew")
-        priority_frame.columnconfigure(0, weight=1)
-        ttk.Button(
-            priority_frame, text="➕", command=self.priority_add, width=3, style="Large.TButton"
-        ).grid(column=1, row=0, sticky="nsew")
-        self._priority_list = PaddedListbox(
-            priority_frame,
-            height=12,
-            padding=(1, 0),
-            activestyle="none",
-            selectmode="single",
-            highlightthickness=0,
-            exportselection=False,
+        exclude.grid(column=0, row=2, sticky="nsew", pady=(16, 0))
+        reload_frame = ttk.Frame(twitch, style="Panel.TFrame")
+        reload_frame.grid(column=0, row=3, sticky="ew", pady=(16, 0))
+        reload_frame.columnconfigure(0, weight=1)
+        reload_label = ttk.Label(
+            reload_frame,
+            text=plain(_("gui", "settings", "reload_text")),
+            style="PanelMuted.TLabel",
+            wraplength=180,
+            justify="left",
         )
-        self._priority_list.grid(column=0, row=1, rowspan=5, sticky="nsew")
-        self._priority_list.insert("end", *self._settings.priority)
-        weight_scale: int = 5
-        ttk.Button(  # Move to top
-            priority_frame,
-            width=2,
-            text="⇈",
-            style="Arrow.TButton",
-            command=partial(self.priority_move, MAX_INT),
-        ).grid(column=1, row=1, sticky="nsew")
-        priority_frame.rowconfigure(1, weight=1)
-        ttk.Button(  # Move up
-            priority_frame,
-            width=2,
-            text="↑",
-            style="Arrow.TButton",
-            command=partial(self.priority_move, 1),
-        ).grid(column=1, row=2, sticky="nsew")
-        priority_frame.rowconfigure(2, weight=weight_scale)
-        ttk.Button(  # Move down
-            priority_frame,
-            width=2,
-            text="↓",
-            style="Arrow.TButton",
-            command=partial(self.priority_move, -1),
-        ).grid(column=1, row=3, sticky="nsew")
-        priority_frame.rowconfigure(3, weight=weight_scale)
-        ttk.Button(  # Move to bottom
-            priority_frame,
-            width=2,
-            text="⇊",
-            style="Arrow.TButton",
-            command=partial(self.priority_move, -MAX_INT),
-        ).grid(column=1, row=4, sticky="nsew")
-        priority_frame.rowconfigure(4, weight=1)
-        ttk.Button(
-            priority_frame, text="❌", command=self.priority_delete, width=3, style="Large.TButton"
-        ).grid(column=1, row=5, sticky="nsew")
-        priority_frame.rowconfigure(5, weight=1)
-
-        # Exclude section
-        exclude_frame = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "settings", "exclude")
-        )
-        exclude_frame.grid(column=2, row=0, rowspan=2, sticky="nsew")
-        self._exclude_entry = PlaceholderCombobox(
-            exclude_frame, placeholder=_("gui", "settings", "game_name"), width=26
-        )
-        self._exclude_entry.grid(column=0, row=0, sticky="ew")
-        ttk.Button(
-            exclude_frame, text="➕", command=self.exclude_add, width=3, style="Large.TButton"
-        ).grid(column=1, row=0)
-        self._exclude_list = PaddedListbox(
-            exclude_frame,
-            height=12,
-            padding=(1, 0),
-            activestyle="none",
-            selectmode="single",
-            highlightthickness=0,
-            exportselection=False,
-        )
-        self._exclude_list.grid(column=0, row=1, columnspan=2, sticky="nsew")
-        exclude_frame.rowconfigure(1, weight=1)
-        # insert them alphabetically
-        self._exclude_list.insert("end", *sorted(self._settings.exclude))
-        ttk.Button(
-            exclude_frame, text="❌", command=self.exclude_delete, width=3, style="Large.TButton"
-        ).grid(column=0, row=2, columnspan=2, sticky="nsew")
-
-        # Reload button
-        reload_frame = ttk.Frame(center_frame)
-        reload_frame.grid(column=0, row=2, columnspan=3, pady=4)
-        ttk.Label(reload_frame, text=_("gui", "settings", "reload_text")).grid(column=0, row=0)
+        reload_label.grid(column=0, row=0, sticky="w")
+        follow_width(reload_label, twitch, margin=200)
         ttk.Button(
             reload_frame,
             text=_("gui", "settings", "reload"),
+            image=manager.icons.get("refresh", "panel"),  # type: ignore[arg-type]
+            compound="left",
+            style="Accent.TButton",
             command=self._manager._twitch.state_change(State.INVENTORY_FETCH),
-        ).grid(column=1, row=0)
+        ).grid(column=1, row=0, sticky="e", padx=(12, 0))
+
+    def _toggle_advanced(self, name: str) -> None:
+        setattr(self._settings, name, bool(self._vars[name].get()))  # type: ignore[literal-required]
 
     def clear_selection(self) -> None:
         self._priority_list.selection_clear(0, "end")
@@ -2471,6 +3207,48 @@ class SettingsPanel:
             self.update_excluded_choices()
 
 
+class ScrollFrame:
+    """
+    A vertically scrolling area: put the content in .inner.
+    """
+    def __init__(self, master: ttk.Widget):
+        self.frame = frame = ttk.Frame(master)
+        frame.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+        self.canvas = canvas = tk.Canvas(frame, highlightthickness=0, borderwidth=0)
+        canvas.grid(column=0, row=0, sticky="nsew")
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=canvas.yview)
+        scroll.grid(column=1, row=0, sticky="ns")
+        canvas.configure(yscrollcommand=scroll.set)
+        self.inner = inner = ttk.Frame(canvas)
+        inner.columnconfigure(0, weight=1)
+        self._window = canvas.create_window(0, 0, anchor="nw", window=inner)
+        inner.bind(
+            "<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(self._window, width=e.width))
+        canvas.bind("<Enter>", self._bind_wheel)
+        canvas.bind("<Leave>", self._unbind_wheel)
+
+    def _bind_wheel(self, event: tk.Event[tk.Canvas]) -> None:
+        self.canvas.bind_all("<MouseWheel>", self._on_wheel)
+        self.canvas.bind_all("<Button-4>", self._on_wheel)
+        self.canvas.bind_all("<Button-5>", self._on_wheel)
+
+    def _unbind_wheel(self, event: tk.Event[tk.Canvas]) -> None:
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.canvas.unbind_all(sequence)
+
+    def _on_wheel(self, event: tk.Event[tk.Misc]) -> None:
+        if getattr(event, "num", None) == 4 or getattr(event, "delta", 0) > 0:
+            self.canvas.yview_scroll(-1, "units")
+        else:
+            self.canvas.yview_scroll(1, "units")
+
+    def configure_theme(self, palette: Palette) -> None:
+        self.canvas.configure(background=palette.ground)
+
+
 class _KickVars(TypedDict):
     enabled: IntVar
     login: StringVar
@@ -2479,215 +3257,168 @@ class _KickVars(TypedDict):
 
 class KickTab:
     """
-    Everything Kick, spread over the Kick platform tab's own tabs:
-    • Main: what's being mined, and the Kick activity log
-    • Inventory: the Kick drop campaigns
-    • Settings: the account, and the Kick priority/exclude lists
+    Everything Kick, spread over the window:
+    • Overview: the Kick team panel and the Kick side of the scorebug
+    • Campaigns: the Kick drop campaigns
+    • Settings: the Kick column, with the account and the Kick priority/exclude lists
     """
     def __init__(
         self,
         manager: GUIManager,
-        main: ttk.Widget,
-        inventory: ttk.Widget,
+        card: PlatformCard,
+        campaigns: ttk.Widget,
         settings: ttk.Widget,
     ):
         self._manager = manager
         self._settings: Settings = manager._twitch.settings
-        master = main
-        # Main: the "now mining" card and the Kick activity log, side by side
-        main.columnconfigure(0, weight=1)
-        main.columnconfigure(1, weight=1)
-        main.rowconfigure(0, weight=1)
-        self.card = self._card = PlatformCard(manager, main, platform="kick", title="Kick")
-        self._card.frame.grid(column=0, row=0, sticky="new", padx=(0, 6))
-        self.output = ConsoleOutput(manager, main)
-        self.output.frame.grid(column=1, row=0, sticky="nsew", padx=(6, 0))
-        # Settings: account and lists, top-aligned like the Twitch settings
-        settings.columnconfigure(0, weight=1)
-        right = ttk.Frame(settings)
-        right.grid(column=0, row=0, sticky="n", pady=(8, 0))
+        self.card = self._card = card
+        master = settings
         self._game_names: set[str] = set()
         self._campaign: KickCampaign | None = None
+        self._logged_in: bool = False
+        # set when the last Kick error came from Cloudflare blocking the miner
+        self.blocked: bool = False
         self._vars: _KickVars = {
             "enabled": IntVar(master, int(self._settings.kick_enabled)),
             "login": StringVar(master, _("gui", "kick", "logged_out")),
             "token": StringVar(master),
         }
+        card.set_chip_map({
+            _("gui", "kick", "disabled"): "off",
+            _("gui", "kick", "idle"): "idle",
+            _("gui", "kick", "login_required"): "login",
+            _("gui", "kick", "error"): "error",
+            _("gui", "kick", "fetching"): "busy",
+            _("gui", "kick", "gathering"): "busy",
+        })
 
-        # Account section
-        account_frame = ttk.LabelFrame(
-            right, padding=(10, 6, 10, 10), text=_("gui", "kick", "account")
-        )
-        account_frame.grid(column=0, row=0, sticky="nsew", padx=(0, 8))
-        account_frame.columnconfigure(0, weight=1)
-        # NOTE: checkbuttons have their text element removed from the layout, use a label
-        enable_frame = ttk.Frame(account_frame)
-        enable_frame.grid(column=0, row=0, columnspan=2, sticky="w", pady=(0, 6))
+        # Settings column: on/off, account, the game lists
         ttk.Checkbutton(
-            enable_frame, variable=self._vars["enabled"], command=self._toggle_enabled
+            settings,
+            text=_("gui", "kick", "enable"),
+            variable=self._vars["enabled"],
+            command=self._toggle_enabled,
+            style="Strong.Panel.TCheckbutton",
         ).grid(column=0, row=0, sticky="w")
+        account = ttk.Frame(settings, style="Panel.TFrame")
+        account.grid(column=0, row=1, sticky="ew", pady=(16, 0))
+        account.columnconfigure(0, weight=1)
         ttk.Label(
-            enable_frame, text=_("gui", "kick", "enable"), style="Strong.TLabel"
-        ).grid(column=1, row=0, sticky="w", padx=(6, 0))
+            account, text=unprefixed(_("gui", "kick", "account")), style="FieldLabel.TLabel"
+        ).grid(column=0, row=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(
-            account_frame, textvariable=self._vars["login"]
-        ).grid(column=0, row=1, columnspan=2, sticky="w", pady=(0, 6))
+            account, textvariable=self._vars["login"], style="Panel.TLabel"
+        ).grid(column=0, row=1, columnspan=2, sticky="w")
+        buttons = ttk.Frame(account, style="Panel.TFrame")
+        buttons.grid(column=0, row=2, columnspan=2, sticky="w", pady=(8, 0))
         self._login_button = ttk.Button(
-            account_frame, text=_("gui", "kick", "login_browser"), command=self._browser_login
+            buttons, text=_("gui", "kick", "login_browser"), command=self._browser_login
         )
-        self._login_button.grid(column=0, row=2, sticky="ew", padx=(0, 4))
+        self._login_button.grid(column=0, row=0, padx=(0, 6))
         self._logout_button = ttk.Button(
-            account_frame, text=_("gui", "kick", "logout"), command=self._logout, state="disabled"
+            buttons, text=_("gui", "kick", "logout"), command=self._logout, state="disabled"
         )
-        self._logout_button.grid(column=1, row=2, sticky="ew")
-        ttk.Label(
-            account_frame, text=_("gui", "kick", "token_label"), style="Muted.TLabel"
-        ).grid(column=0, row=3, columnspan=2, sticky="w", pady=(10, 2))
+        self._logout_button.grid(column=1, row=0)
+        token_label = ttk.Label(
+            account,
+            text=_("gui", "kick", "token_label"),
+            style="PanelMuted.TLabel",
+            wraplength=270,
+            justify="left",
+        )
+        token_label.grid(column=0, row=3, columnspan=2, sticky="w", pady=(12, 4))
+        follow_width(token_label, account)
         self._token_entry = ttk.Entry(
-            account_frame, textvariable=self._vars["token"], show="•", width=30
+            account, textvariable=self._vars["token"], show="•", width=10
         )
-        self._token_entry.grid(column=0, row=4, sticky="ew", padx=(0, 4))
+        self._token_entry.grid(column=0, row=4, sticky="ew")
         self._token_entry.bind("<Return>", lambda e: self._use_token())
         ttk.Button(
-            account_frame, text=_("gui", "kick", "token_use"), command=self._use_token
-        ).grid(column=1, row=4, sticky="ew")
-        LinkLabel(
-            account_frame,
+            account, text=_("gui", "kick", "token_use"), command=self._use_token
+        ).grid(column=1, row=4, sticky="ew", padx=(6, 0))
+        drops_link = LinkLabel(
+            account,
             link="https://kick.com/drops",
             text=_("gui", "kick", "drops_link"),
-        ).grid(column=0, row=5, columnspan=2, sticky="w", pady=(10, 0))
+            image=manager.icons.get("link", "link"),
+            compound="right",
+            style="PanelLink.TLabel",
+            wraplength=250,
+            justify="left",
+        )
+        drops_link.grid(column=0, row=5, columnspan=2, sticky="w", pady=(10, 0))
+        follow_width(drops_link, account, margin=24)
+        priority, self._priority_entry, self._priority_list = list_editor(
+            manager,
+            settings,
+            title=unprefixed(_("gui", "kick", "priority")),
+            placeholder=_("gui", "kick", "game_name"),
+            values=self._settings.kick_priority,
+            on_add=self.priority_add,
+            on_delete=self.priority_delete,
+            moves=[
+                ("up", partial(self.priority_move, 1)),
+                ("down", partial(self.priority_move, -1)),
+            ],
+            height=5,
+        )
+        priority.grid(column=0, row=2, sticky="nsew", pady=(16, 0))
+        settings.rowconfigure(2, weight=1)
+        exclude, self._exclude_entry, self._exclude_list = list_editor(
+            manager,
+            settings,
+            title=unprefixed(_("gui", "kick", "exclude")),
+            placeholder=_("gui", "kick", "game_name"),
+            values=sorted(self._settings.kick_exclude),
+            on_add=self.exclude_add,
+            on_delete=self.exclude_delete,
+            height=3,
+        )
+        exclude.grid(column=0, row=3, sticky="nsew", pady=(16, 0))
 
-        # Priority and exclude lists
-        priority_frame = ttk.LabelFrame(
-            right, padding=(10, 6, 10, 10), text=_("gui", "kick", "priority")
-        )
-        priority_frame.grid(column=1, row=0, rowspan=2, sticky="nsew", padx=(0, 8))
-        priority_frame.columnconfigure(0, weight=1)
-        priority_frame.rowconfigure(1, weight=1)
-        self._priority_entry = PlaceholderCombobox(
-            priority_frame, placeholder=_("gui", "kick", "game_name"), width=26
-        )
-        self._priority_entry.grid(column=0, row=0, sticky="ew", pady=(0, 4))
+        # Campaigns: the Kick campaigns as cards, like the Twitch ones
+        campaigns.columnconfigure(0, weight=1)
+        campaigns.rowconfigure(1, weight=1)
+        toolbar = ttk.Frame(campaigns)
+        toolbar.grid(column=0, row=0, sticky="ew", pady=(0, 12))
+        toolbar.columnconfigure(0, weight=1)
         ttk.Button(
-            priority_frame, text="➕", command=self.priority_add, width=3, style="Large.TButton"
-        ).grid(column=1, row=0, sticky="nsew", padx=(4, 0), pady=(0, 4))
-        self._priority_list = PaddedListbox(
-            priority_frame,
-            height=10,
-            padding=(4, 2),
-            activestyle="none",
-            selectmode="single",
-            highlightthickness=0,
-            exportselection=False,
-        )
-        self._priority_list.grid(column=0, row=1, rowspan=3, sticky="nsew")
-        self._priority_list.insert("end", *self._settings.kick_priority)
-        ttk.Button(
-            priority_frame,
-            width=2,
-            text="↑",
-            style="Arrow.TButton",
-            command=partial(self.priority_move, 1),
-        ).grid(column=1, row=1, sticky="nsew", padx=(4, 0))
-        ttk.Button(
-            priority_frame,
-            width=2,
-            text="↓",
-            style="Arrow.TButton",
-            command=partial(self.priority_move, -1),
-        ).grid(column=1, row=2, sticky="nsew", padx=(4, 0))
-        ttk.Button(
-            priority_frame, text="❌", command=self.priority_delete, width=3, style="Large.TButton"
-        ).grid(column=1, row=3, sticky="nsew", padx=(4, 0))
-        exclude_frame = ttk.LabelFrame(
-            right, padding=(10, 6, 10, 10), text=_("gui", "kick", "exclude")
-        )
-        exclude_frame.grid(column=2, row=0, rowspan=2, sticky="nsew")
-        exclude_frame.columnconfigure(0, weight=1)
-        exclude_frame.rowconfigure(1, weight=1)
-        self._exclude_entry = PlaceholderCombobox(
-            exclude_frame, placeholder=_("gui", "kick", "game_name"), width=26
-        )
-        self._exclude_entry.grid(column=0, row=0, sticky="ew", pady=(0, 4))
-        ttk.Button(
-            exclude_frame, text="➕", command=self.exclude_add, width=3, style="Large.TButton"
-        ).grid(column=1, row=0, sticky="nsew", padx=(4, 0), pady=(0, 4))
-        self._exclude_list = PaddedListbox(
-            exclude_frame,
-            height=10,
-            padding=(4, 2),
-            activestyle="none",
-            selectmode="single",
-            highlightthickness=0,
-            exportselection=False,
-        )
-        self._exclude_list.grid(column=0, row=1, sticky="nsew")
-        self._exclude_list.insert("end", *sorted(self._settings.kick_exclude))
-        ttk.Button(
-            exclude_frame, text="❌", command=self.exclude_delete, width=3, style="Large.TButton"
-        ).grid(column=1, row=1, sticky="nsew", padx=(4, 0))
-
-        # Campaigns list
-        # App-wide settings live in Twitch > Settings - point there
-        app_settings = ttk.Frame(right)
-        app_settings.grid(column=0, row=1, sticky="nsew", pady=(12, 0))
-        app_settings.columnconfigure(0, weight=1)
-        ttk.Label(
-            app_settings,
-            text=_("gui", "kick", "app_settings_note"),
+            toolbar,
+            text=_("gui", "kick", "reload"),
+            image=manager.icons.get("refresh"),  # type: ignore[arg-type]
+            compound="left",
+            command=self._reload,
+        ).grid(column=1, row=0, sticky="e")
+        self._scroll = ScrollFrame(campaigns)
+        self._scroll.frame.grid(column=0, row=1, sticky="nsew")
+        self._empty = ttk.Label(
+            campaigns,
+            text=_("gui", "kick", "empty"),
             style="Muted.TLabel",
-            wraplength=380,
-        ).grid(column=0, row=0, sticky="w")
-        ttk.Button(
-            app_settings,
-            text=_("gui", "kick", "app_settings_button"),
-            command=manager.show_app_settings,
-        ).grid(column=0, row=1, sticky="w", pady=(6, 0))
-
-        # Inventory: the campaigns list
-        inventory.columnconfigure(0, weight=1)
-        inventory.rowconfigure(0, weight=1)
-        campaigns_frame = ttk.LabelFrame(
-            inventory, padding=(10, 6, 10, 10), text=_("gui", "kick", "campaigns")
+            justify="center",
+            wraplength=420,
         )
-        campaigns_frame.grid(column=0, row=0, sticky="nsew")
-        campaigns_frame.columnconfigure(0, weight=1)
-        campaigns_frame.rowconfigure(1, weight=1)
-        ttk.Button(
-            campaigns_frame, text=_("gui", "kick", "reload"), command=self._reload
-        ).grid(column=0, row=0, columnspan=2, sticky="e", pady=(0, 6))
-        columns = ("game", "campaign", "rewards", "progress", "ends", "status")
-        self._table = ttk.Treeview(
-            campaigns_frame, columns=columns, show="headings", height=7, selectmode="none"
-        )
-        self._table.grid(column=0, row=1, sticky="nsew")
-        scroll = ttk.Scrollbar(campaigns_frame, orient="vertical", command=self._table.yview)
-        scroll.grid(column=1, row=1, sticky="ns")
-        self._table.configure(yscrollcommand=scroll.set)
-        widths = {
-            "game": 160, "campaign": 240, "rewards": 80, "progress": 280, "ends": 140, "status": 130
-        }
-        for column in columns:
-            self._table.heading(column, text=_("gui", "kick", "headings", column), anchor="w")
-            self._table.column(
-                column,
-                width=widths[column],
-                minwidth=50,
-                anchor="w",
-                stretch=column in ("campaign", "progress"),
-            )
+        self._empty.place(in_=self._scroll.canvas, relx=0.5, rely=0.4, anchor="center")
 
-        # Kick card footer: account status
-        self._card_account = StringVar(master)
+        # Kick team panel footer: the account line, and the one action that's needed, if any
+        self._card_account = StringVar(card.frame)
         ttk.Label(
-            self._card.footer, textvariable=self._card_account, style="CardMuted.TLabel"
+            card.footer, textvariable=self._card_account, style="PanelMuted.TLabel"
         ).grid(column=0, row=0, sticky="w")
-        self._card.status_var.set(_("gui", "kick", "disabled"))
+        self._card_action = ttk.Button(card.footer, style="Accent.TButton")
+        self._card_action.grid(column=1, row=0, sticky="e", padx=(12, 0))
+        self._card_action.grid_remove()
+        self.set_status(_("gui", "kick", "disabled"))
         self.set_login(None)
 
     # GUI callbacks
     def _toggle_enabled(self) -> None:
         self._manager._twitch.kick.set_enabled(bool(self._vars["enabled"].get()))
+        self._update_card_action()
+
+    def _turn_on(self) -> None:
+        self._vars["enabled"].set(1)
+        self._toggle_enabled()
 
     def _browser_login(self) -> None:
         self._manager._twitch.kick.request_browser_login()
@@ -2704,19 +3435,69 @@ class KickTab:
     def _reload(self) -> None:
         self._manager._twitch.kick.wake()
 
+    def _update_card_action(self) -> None:
+        button = self._card_action
+        if not self._vars["enabled"].get():
+            button.configure(text=_("gui", "card", "turn_on"), command=self._turn_on)
+            button.grid()
+        elif not self._logged_in:
+            button.configure(text=_("gui", "kick", "login_browser"), command=self._browser_login)
+            button.grid()
+        else:
+            button.grid_remove()
+
     # Display methods, called by the Kick miner
     def set_login(self, username: str | None, status: str | None = None) -> None:
+        self._logged_in = username is not None
         if username is not None:
             text = _("gui", "kick", "logged_in").format(user=username)
             self._logout_button.config(state="normal")
+            self._manager.alerts.hide("kick_login")
         else:
             text = status or _("gui", "kick", "logged_out")
             self._logout_button.config(state="disabled")
         self._vars["login"].set(text)
         self._card_account.set(_("gui", "card", "account").format(status=text))
+        self._manager.scorebug.update("kick", sub=username or '')
+        self._update_card_action()
 
     def set_status(self, text: str) -> None:
-        self._card.status_var.set(text)
+        alerts = self._manager.alerts
+        self._card.set_enabled(text != _("gui", "kick", "disabled"))
+        self._card.set_status(text)
+        if text == _("gui", "kick", "login_required"):
+            alerts.show(
+                "kick_login",
+                _("gui", "alerts", "kick_login"),
+                action=_("gui", "kick", "login_browser"),
+                command=self._browser_login,
+                platform="kick",
+            )
+        else:
+            alerts.hide("kick_login")
+        if text == _("gui", "kick", "error"):
+            alerts.show(
+                "kick_error",
+                _("gui", "alerts", "kick_cloudflare" if self.blocked else "kick_error"),
+                action=_("gui", "alerts", "show_activity"),
+                command=self._manager.show_activity,
+                platform="kick",
+            )
+        else:
+            self.blocked = False
+            alerts.hide("kick_error")
+        if text == _("gui", "kick", "idle"):
+            alerts.show(
+                "kick_idle",
+                _("gui", "alerts", "kick_idle"),
+                action=_("gui", "alerts", "open_settings"),
+                command=self._manager.show_app_settings,
+                platform="kick",
+                note=True,
+            )
+        else:
+            alerts.hide("kick_idle")
+        self._update_card_action()
 
     def set_watching(self, channel: KickChannel | None, campaign: KickCampaign | None) -> None:
         self._campaign = campaign
@@ -2729,6 +3510,32 @@ class KickTab:
             required=reward.required_minutes,
             percent=f"{reward.progress:.0%}",
         )
+
+    @staticmethod
+    def reward_rows(
+        campaign: KickCampaign, current: KickReward | None
+    ) -> list[tuple[str, str, str]]:
+        rows: list[tuple[str, str, str]] = []
+        for reward in sorted(campaign.rewards, key=lambda r: r.required_minutes):
+            if reward.claimed:
+                rows.append((reward.name, "claimed", _("gui", "card", "claimed")))
+            elif current is not None and reward is current:
+                rows.append((
+                    reward.name,
+                    "current",
+                    _("gui", "card", "minutes_of").format(
+                        current=reward.current_minutes, required=reward.required_minutes
+                    ),
+                ))
+            elif reward.required_minutes > 0:
+                rows.append((
+                    reward.name,
+                    "next",
+                    _("gui", "card", "minutes_of").format(
+                        current=reward.current_minutes, required=reward.required_minutes
+                    ),
+                ))
+        return rows
 
     def display_reward(self, reward: KickReward | None) -> None:
         campaign = self._campaign
@@ -2749,48 +3556,122 @@ class KickTab:
             total=campaign.total_rewards,
             campaign_progress=campaign_progress,
         )
+        self._card.set_drops(self.reward_rows(campaign, reward))
         self._card.set_times(
             format_duration(reward.remaining_minutes),
             format_duration(campaign.remaining_minutes),
         )
 
+    def _campaign_status(self, campaign: KickCampaign) -> tuple[str, str]:
+        if campaign.needs_link:
+            return (_("gui", "kick", "campaign_status", "needs_link"), "PanelDanger.TLabel")
+        elif campaign.finished:
+            return (_("gui", "kick", "campaign_status", "finished"), "PanelMuted.TLabel")
+        elif campaign.upcoming:
+            return (_("gui", "kick", "campaign_status", "upcoming"), "PanelMuted.TLabel")
+        return (_("gui", "kick", "campaign_status", "active"), "PanelOk.TLabel")
+
     def set_campaigns(self, campaigns: abc.Iterable[KickCampaign]) -> None:
-        self._table.delete(*self._table.get_children())
-        for campaign in campaigns:
-            if campaign.needs_link:
-                status = _("gui", "kick", "campaign_status", "needs_link")
-            elif campaign.finished:
-                status = _("gui", "kick", "campaign_status", "finished")
-            elif campaign.upcoming:
-                status = _("gui", "kick", "campaign_status", "upcoming")
-            else:
-                status = _("gui", "kick", "campaign_status", "active")
-            reward = campaign.next_reward
-            progress = f"{reward.name}: {self._progress_text(reward)}" if reward else "-"
-            self._table.insert(
-                '',
-                "end",
-                values=(
-                    campaign.game.name,
-                    campaign.name,
-                    f"{campaign.claimed_rewards}/{campaign.total_rewards}",
-                    progress,
-                    campaign.ends_at.astimezone().strftime("%Y-%m-%d %H:%M"),
-                    status,
-                ),
+        campaigns = list(campaigns)
+        inner = self._scroll.inner
+        for child in inner.winfo_children():
+            child.destroy()
+        icons = self._manager.icons
+        needs_link: KickCampaign | None = None
+        for row, campaign in enumerate(campaigns):
+            card = ttk.Frame(inner, style="Panel.TFrame", padding=(16, 14))
+            card.grid(column=0, row=row, sticky="ew", pady=(0, 10))
+            card.columnconfigure(0, weight=1)
+            ttk.Label(
+                card,
+                text=f"{campaign.game.name}: {campaign.name}",
+                style="PanelSection.TLabel",
+            ).grid(column=0, row=0, sticky="w")
+            status_text, status_style = self._campaign_status(campaign)
+            ttk.Label(card, text=plain(status_text), style=status_style).grid(
+                column=1, row=0, sticky="e", padx=(12, 0)
             )
+            meta = ttk.Frame(card, style="Panel.TFrame")
+            meta.grid(column=0, row=1, columnspan=2, sticky="ew", pady=(4, 10))
+            meta.columnconfigure(2, weight=1)
+            ttk.Label(
+                meta,
+                text=_("gui", "inventory", "ends").format(
+                    time=campaign.ends_at.astimezone().strftime("%Y-%m-%d %H:%M")
+                ),
+                style="PanelMuted.TLabel",
+            ).grid(column=0, row=0, sticky="w")
+            ttk.Label(
+                meta,
+                text=(
+                    f"{plain(_('gui', 'kick', 'headings', 'rewards'))} "
+                    f"{campaign.claimed_rewards}/{campaign.total_rewards}"
+                ),
+                style="PanelLoot.TLabel",
+            ).grid(column=1, row=0, sticky="w", padx=(16, 0))
+            if campaign.needs_link:
+                needs_link = needs_link or campaign
+                LinkLabel(
+                    meta,
+                    link=campaign.connect_url or "https://kick.com/drops",
+                    text=_("gui", "alerts", "connect"),
+                    image=icons.get("link", "danger"),
+                    compound="right",
+                    style="PanelDangerLink.TLabel",
+                ).grid(column=3, row=0, sticky="e")
+            rewards = ttk.Frame(card, style="Well.TFrame", padding=(10, 6))
+            rewards.grid(column=0, row=2, columnspan=2, sticky="ew")
+            rewards.columnconfigure(1, weight=1)
+            for rrow, reward in enumerate(
+                sorted(campaign.rewards, key=lambda r: r.required_minutes)
+            ):
+                if reward.claimed:
+                    icon = icons.get("check", "loot_text")
+                    detail, detail_style = _("gui", "card", "claimed"), "WellLoot.TLabel"
+                else:
+                    icon = icons.get("dot", "kick_text" if reward.progress else "faint")
+                    detail, detail_style = self._progress_text(reward), "WellMuted.TLabel"
+                ttk.Label(rewards, image=icon, style="Well.TLabel").grid(
+                    column=0, row=rrow, sticky="w", padx=(0, 8), pady=4
+                )
+                ttk.Label(rewards, text=reward.name, style="Well.TLabel").grid(
+                    column=1, row=rrow, sticky="w", pady=4
+                )
+                ttk.Progressbar(
+                    rewards,
+                    mode="determinate",
+                    length=120,
+                    maximum=1,
+                    value=1.0 if reward.claimed else reward.progress,
+                    style=(
+                        "Loot.Thin.Horizontal.TProgressbar" if reward.claimed
+                        else "Kick.Thin.Horizontal.TProgressbar"
+                    ),
+                ).grid(column=2, row=rrow, sticky="e", padx=(12, 12), pady=4)
+                ttk.Label(rewards, text=detail, style=detail_style).grid(
+                    column=3, row=rrow, sticky="e", pady=4
+                )
+        if campaigns:
+            self._empty.place_forget()
+        else:
+            self._empty.place(in_=self._scroll.canvas, relx=0.5, rely=0.4, anchor="center")
+        alerts = self._manager.alerts
+        if needs_link is not None:
+            url = needs_link.connect_url or "https://kick.com/drops"
+            alerts.show(
+                "kick_link",
+                _("gui", "alerts", "kick_link").format(game=needs_link.game.name),
+                action=_("gui", "alerts", "connect"),
+                command=partial(webopen, url),
+                platform="kick",
+            )
+        else:
+            alerts.hide("kick_link")
         self._game_names.update(campaign.game.name for campaign in campaigns)
         self.update_choices()
 
     def configure_theme(self, palette: Palette) -> None:
-        for listbox in (self._priority_list, self._exclude_list):
-            listbox.configure_theme(
-                bg=palette.well,
-                fg=palette.text,
-                sel_bg=palette.select,
-                sel_fg=palette.text,
-                border=palette.seam,
-            )
+        self._scroll.configure_theme(palette)
 
     def clear_selection(self) -> None:
         self._priority_list.selection_clear(0, "end")
@@ -2876,102 +3757,118 @@ class KickTab:
 
 
 class HelpTab:
-    WIDTH = 640
+    WIDTH = 560
 
     def __init__(self, manager: GUIManager, master: ttk.Widget):
         self._twitch = manager._twitch
+        icons = manager.icons
+        master.columnconfigure(0, weight=3)
+        master.columnconfigure(1, weight=2)
         master.rowconfigure(0, weight=1)
-        master.columnconfigure(0, weight=1)
-        # use a frame to center the content within the tab
-        center_frame = ttk.Frame(master)
-        center_frame.grid(column=0, row=0)
-        # use a frame for the bottom row specifically
-        bottom_frame = ttk.Frame(master)
-        bottom_frame.grid(column=0, row=1, sticky="nsew")
-        irow = 0
+        self.scroll = ScrollFrame(master)
+        self.scroll.frame.grid(column=0, row=0, sticky="nsew", padx=(0, 12))
+        self.scroll.canvas.configure(height=420, width=self.WIDTH + 60)
+        left = self.scroll.inner
+        right = ttk.Frame(master)
+        right.grid(column=1, row=0, sticky="nsew")
+        right.columnconfigure(0, weight=1)
+
+        def panel(parent: ttk.Widget, row: int, title: str) -> ttk.Frame:
+            frame = ttk.Frame(parent, style="Panel.TFrame", padding=(18, 14, 18, 16))
+            frame.grid(column=0, row=row, sticky="nsew", pady=(0, 12))
+            frame.columnconfigure(1, weight=1)
+            ttk.Label(frame, text=title, style="PanelSection.TLabel").grid(
+                column=0, row=0, columnspan=2, sticky="w", pady=(0, 8)
+            )
+            return frame
+
+        def link(parent: ttk.Widget, row: int, url: str, text: str, **kwargs: Any) -> LinkLabel:
+            label = LinkLabel(
+                parent,
+                link=url,
+                text=text,
+                image=icons.get("link", "link"),
+                compound="right",
+                style="PanelLink.TLabel",
+                **kwargs,
+            )
+            label.grid(column=1, row=row, sticky="w", pady=2)
+            return label
+
         # About
-        about = ttk.LabelFrame(center_frame, padding=(4, 0, 4, 4), text="About")
-        about.grid(column=0, row=(irow := irow + 1), sticky="nsew", padx=2)
-        about.columnconfigure(2, weight=1)
-        # About - repo link
-        ttk.Label(about, text="Repository: ", anchor="e").grid(column=0, row=0, sticky="nsew")
-        LinkLabel(
-            about, link="https://github.com/Ra1dk1ll/VibeDropsMiner", text="https://github.com/Ra1dk1ll/VibeDropsMiner"
-        ).grid(column=1, row=0, sticky="nsew")
-        # About - original application credits
-        ttk.Label(about, text="Based on: ", anchor="e").grid(column=0, row=1, sticky="nsew")
-        LinkLabel(
-            about,
-            link="https://github.com/DevilXD/TwitchDropsMiner",
-            text="Twitch Drops Miner by DevilXD (https://github.com/DevilXD/TwitchDropsMiner)",
-        ).grid(column=1, row=1, sticky="nsew")
-        # About - donate to the original author
-        ttk.Separator(
-            about, orient="horizontal"
-        ).grid(column=0, row=2, columnspan=3, sticky="nsew")
-        ttk.Label(about, text="Donate: ", anchor="e").grid(column=0, row=3, sticky="nsew")
-        LinkLabel(
-            about,
-            link="https://www.buymeacoffee.com/DevilXD",
-            text=(
+        about = panel(left, 0, "About")
+        ttk.Label(about, text="Repository", style="FieldLabel.TLabel").grid(
+            column=0, row=1, sticky="w", padx=(0, 14), pady=2
+        )
+        link(
+            about, 1,
+            "https://github.com/Ra1dk1ll/VibeDropsMiner",
+            "github.com/Ra1dk1ll/VibeDropsMiner",
+        )
+        ttk.Label(about, text="Based on", style="FieldLabel.TLabel").grid(
+            column=0, row=2, sticky="w", padx=(0, 14), pady=2
+        )
+        link(
+            about, 2,
+            "https://github.com/DevilXD/TwitchDropsMiner",
+            "Twitch Drops Miner by DevilXD",
+        )
+        ttk.Label(about, text="Donate", style="FieldLabel.TLabel").grid(
+            column=0, row=3, sticky="nw", padx=(0, 14), pady=2
+        )
+        donate = link(
+            about, 3,
+            "https://www.buymeacoffee.com/DevilXD",
+            (
                 "If you found this application useful, please consider supporting DevilXD, "
                 "the author of the original Twitch Drops Miner. Thank you!"
             ),
-            wraplength=self.WIDTH,
-        ).grid(column=1, row=3, sticky="nsew")
+            wraplength=self.WIDTH - 140,
+            justify="left",
+        )
+        follow_width(donate, about, margin=170)
         # Useful links
-        links = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "help", "links", "name")
-        )
-        links.grid(column=0, row=(irow := irow + 1), sticky="nsew", padx=2)
-        LinkLabel(
-            links,
-            link="https://www.twitch.tv/drops/inventory",
-            text=_("gui", "help", "links", "inventory"),
-        ).grid(column=0, row=0, sticky="nsew")
-        LinkLabel(
-            links,
-            link="https://www.twitch.tv/drops/campaigns",
-            text=_("gui", "help", "links", "campaigns"),
-        ).grid(column=0, row=1, sticky="nsew")
-        LinkLabel(
-            links,
-            link="https://kick.com/drops",
-            text=_("gui", "kick", "drops_link"),
-        ).grid(column=0, row=2, sticky="nsew")
+        links = panel(left, 1, _("gui", "help", "links", "name"))
+        links.columnconfigure(0, weight=0)
+        for row, (url, text) in enumerate((
+            ("https://www.twitch.tv/drops/inventory", _("gui", "help", "links", "inventory")),
+            ("https://www.twitch.tv/drops/campaigns", _("gui", "help", "links", "campaigns")),
+            ("https://kick.com/drops", _("gui", "kick", "drops_link")),
+        ), start=1):
+            link(links, row, url, text)
+        # How it works and getting started
+        for row, (title, text) in enumerate((
+            (_("gui", "help", "how_it_works"), _("gui", "help", "how_it_works_text")),
+            (_("gui", "help", "getting_started"), _("gui", "help", "getting_started_text")),
+        ), start=2):
+            section = panel(left, row, title)
+            body = ttk.Label(
+                section, text=text, style="Panel.TLabel", wraplength=self.WIDTH, justify="left"
+            )
+            body.grid(column=0, row=1, columnspan=2, sticky="w")
+            follow_width(body, section, margin=40)
         # Twitch connection details (websockets)
-        self.websockets = WebsocketStatus(manager, center_frame)
-        self.websockets.frame.grid(column=1, row=1, rowspan=4, sticky="nsew", padx=2)
-        # How It Works
-        howitworks = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "help", "how_it_works")
+        self.websockets = WebsocketStatus(manager, right)
+        self.websockets.frame.grid(column=0, row=0, sticky="nsew", pady=(0, 12))
+        # Invalidate the auth token
+        invalidate = panel(right, 1, plain(_("gui", "help", "invalidate", "button")))
+        invalidate_text = ttk.Label(
+            invalidate,
+            text=plain(_("gui", "help", "invalidate", "text")),
+            style="PanelMuted.TLabel",
+            wraplength=300,
+            justify="left",
         )
-        howitworks.grid(column=0, row=(irow := irow + 1), sticky="nsew", padx=2)
-        ttk.Label(
-            howitworks, text=_("gui", "help", "how_it_works_text"), wraplength=self.WIDTH
-        ).grid(sticky="nsew")
-        getstarted = ttk.LabelFrame(
-            center_frame, padding=(4, 0, 4, 4), text=_("gui", "help", "getting_started")
-        )
-        getstarted.grid(column=0, row=(irow := irow + 1), sticky="nsew", padx=2)
-        ttk.Label(
-            getstarted, text=_("gui", "help", "getting_started_text"), wraplength=self.WIDTH
-        ).grid(sticky="nsew")
-
-        # Invalidate button
-        invalidate_frame = ttk.Frame(bottom_frame)
-        bottom_frame.columnconfigure(0, weight=1)  # center within the column
-        invalidate_frame.grid(column=0, row=0, sticky="nse")
-        ttk.Label(
-            invalidate_frame, text=_("gui", "help", "invalidate", "text")
-        ).grid(column=0, row=0)
+        invalidate_text.grid(column=0, row=1, columnspan=2, sticky="w")
+        follow_width(invalidate_text, invalidate, margin=40)
         self._invalidate_button: ttk.Button = ttk.Button(
-            invalidate_frame,
+            invalidate,
             text=_("gui", "help", "invalidate", "button"),
             command=self.invalidate_token,
             state="disabled",
+            style="Danger.TButton",
         )
-        self._invalidate_button.grid(column=1, row=0)
+        self._invalidate_button.grid(column=0, row=2, columnspan=2, sticky="w", pady=(10, 0))
 
     def invalidate_token(self) -> None:
         # sync to async bridge
@@ -3000,11 +3897,13 @@ class HelpTab:
 
 
 class GUIManager:
-    # indexes of the platform tabs, and of the tabs inside each of them
-    TWITCH_TAB = 0
-    KICK_TAB = 1
-    INVENTORY_TAB = 1
+    # indexes of the pages, and of the platforms on the Campaigns page
+    OVERVIEW_TAB = 0
+    CAMPAIGNS_TAB = 1
     SETTINGS_TAB = 2
+    HELP_TAB = 3
+    TWITCH_CAMPAIGNS = 0
+    KICK_CAMPAIGNS = 1
 
     def __init__(self, twitch: Twitch):
         self._twitch: Twitch = twitch
@@ -3036,98 +3935,190 @@ class GUIManager:
             foreground=self._fixed_map("foreground"),
             background=self._fixed_map("background"),
         )
-        # Skip these for classic theme
-        if theme != "classic":
-            # remove Notebook.focus from the Notebook.Tab layout tree to avoid an ugly dotted line
-            # on tab selection. We fold the Notebook.focus children into Notebook.padding children.
-            original = style.layout("TNotebook.Tab")
-            sublayout = original[0][1]["children"][0][1]
-            sublayout["children"] = sublayout["children"][0][1]["children"]
-            style.layout("TNotebook.Tab", original)
-            # remove Checkbutton.focus dotted line from checkbuttons
-            style.configure("TCheckbutton", padding=0)
-            original = style.layout("TCheckbutton")
-            sublayout = original[0][1]["children"]
-            sublayout[1] = sublayout[1][1]["children"][0]
-            del original[0][1]["children"][1]
-            style.layout("TCheckbutton", original)
+        # Drawn icons and checkbox indicators, recoloured in place by apply_theme
+        self.icons = IconSet(root)
+        self.icons.apply(self.palette)
+        self._check_images: dict[str, PhotoImage] = {
+            "off": PhotoImage(master=root, image=checkbox_image(self.palette, checked=False)),
+            "hover": PhotoImage(
+                master=root, image=checkbox_image(self.palette, checked=False, hover=True)
+            ),
+            "on": PhotoImage(master=root, image=checkbox_image(self.palette, checked=True)),
+        }
+        style.element_create(
+            "Vdm.Checkbutton.indicator",
+            "image",
+            self._check_images["off"],
+            ("selected", self._check_images["on"]),
+            ("active", "!selected", self._check_images["hover"]),
+        )
+        # checkbuttons: the drawn indicator, then the label inside a focus ring
+        style.layout("TCheckbutton", [
+            ("Checkbutton.padding", {"sticky": "nswe", "children": [
+                ("Vdm.Checkbutton.indicator", {"side": "left", "sticky": ""}),
+                ("Checkbutton.focus", {"side": "left", "sticky": "w", "children": [
+                    ("Checkbutton.label", {"sticky": "nswe"}),
+                ]}),
+            ]}),
+        ])
+        # radiobuttons used as tabs and segments: no indicator, just the label
+        for name in ("Nav.TRadiobutton", "Segment.TRadiobutton"):
+            style.layout(name, [
+                ("Radiobutton.padding", {"sticky": "nswe", "children": [
+                    ("Radiobutton.focus", {"sticky": "nswe", "children": [
+                        ("Radiobutton.label", {"sticky": "nswe"}),
+                    ]}),
+                ]}),
+            ])
         # end of style changes
+        self._listboxes: list[PaddedListbox] = []
 
-        root_frame = ttk.Frame(root, padding=(14, 10, 14, 14))
+        root_frame = ttk.Frame(root, padding=(20, 14, 20, 20))
         root_frame.grid(column=0, row=0, sticky="nsew")
         root.rowconfigure(0, weight=1)
         root.columnconfigure(0, weight=1)
         root_frame.columnconfigure(0, weight=1)
-        # Header: the app's name, and the tray button
-        header = ttk.Frame(root_frame)
-        header.grid(column=0, row=0, sticky="ew", pady=(0, 10))
-        header.columnconfigure(1, weight=1)
+        root_frame.rowconfigure(1, weight=1)
+        # Top bar: the app's name, the pages, and the tray button
+        top = ttk.Frame(root_frame)
+        top.grid(column=0, row=0, sticky="ew", pady=(0, 16))
+        top.columnconfigure(2, weight=1)
         with Image_module.open(resource_path("icons/pickaxe.ico")) as image:
             self._brand_image = PhotoImage(
-                master=root, image=image.convert("RGBA").resize((26, 26), Image_module.Resampling.LANCZOS)
+                master=root, image=image.convert("RGBA").resize((24, 24), Image_module.Resampling.LANCZOS)
             )
         ttk.Label(
-            header,
+            top,
             text="VibeDropsMiner",
             image=self._brand_image,  # type: ignore[arg-type]
             compound="left",
             style="Brand.TLabel",
-        ).grid(column=0, row=0, sticky="w")
-        # Help window, opened from the header
-        self._help_window = tk.Toplevel(root)
-        self._help_window.withdraw()
-        self._help_window.title(f"{WINDOW_TITLE} - {_('gui', 'tabs', 'help')}")
-        self._help_window.protocol("WM_DELETE_WINDOW", self._help_window.withdraw)
-        help_frame = ttk.Frame(self._help_window, padding=14)
-        help_frame.grid(column=0, row=0, sticky="nsew")
-        self._help_window.rowconfigure(0, weight=1)
-        self._help_window.columnconfigure(0, weight=1)
-        self.help = HelpTab(self, help_frame)
-        self.websockets = self.help.websockets
-        ttk.Button(
-            header, text=_("gui", "tabs", "help"), command=self.show_help
-        ).grid(column=2, row=0, sticky="e", padx=(0, 8))
-        # Tray icon
-        self.tray = TrayIcon(self, header)
-        # Platform tabs, each with its own Main, Inventory and Settings tabs
-        self.tabs = Notebook(self, root_frame, style="Platform.TNotebook")
-        twitch_frame = ttk.Frame(root_frame, padding=(0, 10, 0, 0))
-        self.tabs.add_tab(twitch_frame, name=_("gui", "tabs", "twitch"))
-        self.twitch_tabs = Notebook(self, twitch_frame, row=0)
-        kick_frame = ttk.Frame(root_frame, padding=(0, 10, 0, 0))
-        self.tabs.add_tab(kick_frame, name=_("gui", "tabs", "kick"))
-        self.kick_tabs = Notebook(self, kick_frame, row=0)
-        # Twitch > Main: what's being mined, the activity log and the tracked channels
-        twitch_main = ttk.Frame(twitch_frame, padding=(0, 12, 0, 0))
-        self.twitch_tabs.add_tab(twitch_main, name=_("gui", "tabs", "main"))
-        twitch_main.columnconfigure(0, weight=1)
-        twitch_main.columnconfigure(1, weight=1)
-        twitch_main.rowconfigure(1, weight=1)
-        self.twitch_card = PlatformCard(self, twitch_main, platform="twitch", title="Twitch")
-        self.twitch_card.frame.grid(column=0, row=0, sticky="nsew", padx=(0, 6))
+        ).grid(column=0, row=0, sticky="w", padx=(0, 32))
+        content = ttk.Frame(root_frame)
+        content.grid(column=0, row=1, sticky="nsew")
+        self.nav = NavBar(self, top, content)
+        self.nav.frame.grid(column=1, row=0, sticky="sw")
+        tray_frame = ttk.Frame(top)
+        tray_frame.grid(column=3, row=0, sticky="e")
+        self.tray = TrayIcon(self, tray_frame)
+        overview = ttk.Frame(content)
+        campaigns = ttk.Frame(content)
+        settings_page = ttk.Frame(content)
+        help_page = ttk.Frame(content)
+
+        # Overview: problems, the scorebug, the two team panels, and activity/channels
+        overview.columnconfigure(0, weight=1, uniform="teams")
+        overview.columnconfigure(1, weight=1, uniform="teams")
+        self.alerts = AlertStrip(self, overview)
+        self.alerts.frame.grid(column=0, row=0, columnspan=2, sticky="ew", pady=(0, 12))
+        self.alerts.frame.grid_remove()
+        self.scorebug = Scorebug(self, overview)
+        self.scorebug.canvas.grid(column=0, row=1, columnspan=2, sticky="ew")
+        self.twitch_card = PlatformCard(self, overview, platform="twitch", title="Twitch")
+        self.twitch_card.frame.grid(column=0, row=2, sticky="nsew", padx=(0, 7), pady=(12, 0))
+        self.twitch_card.set_chip_map({
+            _("gui", "status", "twitch_disabled"): "off",
+            _("gui", "status", "idle"): "idle",
+        })
         self.status = StatusBar(self, self.twitch_card)
         self.login = LoginForm(self, self.twitch_card)
         self.progress = CampaignProgress(self, self.twitch_card)
-        self.output = ConsoleOutput(self, twitch_main)
-        self.output.frame.grid(column=0, row=1, sticky="nsew", padx=(0, 6), pady=(12, 0))
-        self.channels = ChannelList(self, twitch_main)
-        self.channels.frame.grid(column=1, row=0, rowspan=2, sticky="nsew", padx=(6, 0))
-        # Twitch > Inventory
-        inv_frame = ttk.Frame(twitch_frame, padding=(0, 12, 0, 0))
-        self.inv = InventoryOverview(self, inv_frame)
-        self.twitch_tabs.add_tab(inv_frame, name=_("gui", "tabs", "inventory"))
-        # Twitch > Settings (also holds the app-wide settings)
-        settings_frame = ttk.Frame(twitch_frame, padding=(0, 12, 0, 0))
-        self.settings = SettingsPanel(self, settings_frame)
-        self.twitch_tabs.add_tab(settings_frame, name=_("gui", "tabs", "settings"))
-        # Kick > Main, Inventory and Settings
-        kick_main = ttk.Frame(kick_frame, padding=(0, 12, 0, 0))
-        self.kick_tabs.add_tab(kick_main, name=_("gui", "tabs", "main"))
-        kick_inventory = ttk.Frame(kick_frame, padding=(0, 12, 0, 0))
-        self.kick_tabs.add_tab(kick_inventory, name=_("gui", "tabs", "inventory"))
-        kick_settings = ttk.Frame(kick_frame, padding=(0, 12, 0, 0))
-        self.kick_tabs.add_tab(kick_settings, name=_("gui", "tabs", "settings"))
-        self.kick = KickTab(self, kick_main, kick_inventory, kick_settings)
+        self._twitch_turn_on = ttk.Button(
+            self.twitch_card.footer,
+            text=_("gui", "card", "turn_on"),
+            style="Accent.TButton",
+            command=self._enable_twitch,
+        )
+        self._twitch_turn_on.grid(column=2, row=0, sticky="e", padx=(12, 0))
+        self._twitch_turn_on.grid_remove()
+        self.kick_card = PlatformCard(self, overview, platform="kick", title="Kick")
+        self.kick_card.frame.grid(column=1, row=2, sticky="nsew", padx=(7, 0), pady=(12, 0))
+        bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
+        bottom.grid(column=0, row=3, columnspan=2, sticky="nsew", pady=(12, 0))
+        overview.rowconfigure(3, weight=1, minsize=170)
+        bottom.columnconfigure(0, weight=1)
+        bottom.rowconfigure(1, weight=1)
+        bottom_header = ttk.Frame(bottom, style="Panel.TFrame")
+        bottom_header.grid(column=0, row=0, sticky="ew", pady=(0, 10))
+        bottom_header.columnconfigure(1, weight=1)
+        bottom_body = ttk.Frame(bottom, style="Panel.TFrame")
+        bottom_body.grid(column=0, row=1, sticky="nsew")
+        self.bottom_tabs = NavBar(self, bottom_header, bottom_body, style="Segment", marker=False)
+        self.bottom_tabs.frame.grid(column=0, row=0, sticky="w")
+        self.output = ConsoleOutput(self, bottom_body)
+        self.channels = ChannelList(self, bottom_body, bottom_header)
+        self.bottom_tabs.add(self.output.frame, name=_("gui", "output"))
+        self.bottom_tabs.add(self.channels.frame, name=_("gui", "channels", "name"))
+        switch = self.channels._buttons["frame"]
+        switch.grid(column=2, row=0, sticky="e")
+
+        def bottom_changed() -> None:
+            if self.bottom_tabs.current_tab() == 1:
+                switch.grid()
+            else:
+                switch.grid_remove()
+
+        self.bottom_tabs.add_view_event(bottom_changed)
+        bottom_changed()
+
+        # Campaigns: Twitch and Kick, one at a time
+        campaigns.columnconfigure(0, weight=1)
+        campaigns.rowconfigure(1, weight=1)
+        campaigns_header = ttk.Frame(campaigns)
+        campaigns_header.grid(column=0, row=0, sticky="ew", pady=(0, 14))
+        campaigns_body = ttk.Frame(campaigns)
+        campaigns_body.grid(column=0, row=1, sticky="nsew")
+        self.campaign_tabs = NavBar(
+            self, campaigns_header, campaigns_body, style="Segment", marker=False
+        )
+        self.campaign_tabs.frame.grid(column=0, row=0, sticky="w")
+        twitch_campaigns = ttk.Frame(campaigns_body)
+        kick_campaigns = ttk.Frame(campaigns_body)
+        self.campaign_tabs.add(
+            twitch_campaigns, name=_("gui", "tabs", "twitch"), image=self.icons.get("disc", "twitch")
+        )
+        self.campaign_tabs.add(
+            kick_campaigns, name=_("gui", "tabs", "kick"), image=self.icons.get("disc", "kick")
+        )
+        self.inv = InventoryOverview(self, twitch_campaigns)
+        self.campaign_tabs.add_view_event(self.inv._on_tab_switched)
+
+        # Settings: the app, Twitch and Kick, side by side
+        for column in range(3):
+            settings_page.columnconfigure(column, weight=1, uniform="settings")
+        settings_page.rowconfigure(0, weight=1)
+        app_column = settings_column(settings_page, title=_("gui", "settings", "app"), plate="App")
+        app_column.grid(column=0, row=0, sticky="nsew", padx=(0, 7))
+        twitch_column = settings_column(
+            settings_page, title=_("gui", "tabs", "twitch"), plate="Twitch"
+        )
+        twitch_column.grid(column=1, row=0, sticky="nsew", padx=7)
+        kick_column = settings_column(settings_page, title=_("gui", "tabs", "kick"), plate="Kick")
+        kick_column.grid(column=2, row=0, sticky="nsew", padx=(7, 0))
+        self.settings = SettingsPanel(
+            self, app_column.body, twitch_column.body  # type: ignore[attr-defined]
+        )
+        self.kick = KickTab(
+            self, self.kick_card, kick_campaigns, kick_column.body  # type: ignore[attr-defined]
+        )
+
+        # Help
+        self.help = HelpTab(self, help_page)
+        self.websockets = self.help.websockets
+
+        for page, name in (
+            (overview, _("gui", "tabs", "overview")),
+            (campaigns, _("gui", "tabs", "campaigns")),
+            (settings_page, _("gui", "tabs", "settings")),
+            (help_page, _("gui", "tabs", "help")),
+        ):
+            self.nav.add(page, name=name)
+        self.nav.select(self.OVERVIEW_TAB)
+        root.bind_all("<Control-Tab>", lambda e: self.nav.step(1))
+        root.bind_all("<Control-Shift-Tab>", lambda e: self.nav.step(-1))
+        root.bind_all("<Control-ISO_Left_Tab>", lambda e: self.nav.step(-1))
+        for index in range(4):
+            root.bind_all(f"<Control-Key-{index + 1}>", partial(self._select_page, index))
         # clamp minimum window size (update geometry first)
         root.update_idletasks()
         root.minsize(width=root.winfo_reqwidth(), height=root.winfo_reqheight())
@@ -3311,6 +4302,11 @@ class GUIManager:
     def display_drop(
         self, drop: TimedDrop, *, countdown: bool = True, subone: bool = False
     ) -> None:
+        # mining again: whatever stood in the way is gone
+        self.alerts.hide("twitch_connection")
+        self.alerts.hide("twitch_idle")
+        if self.twitch_card._chip_override == "error":
+            self.twitch_card.set_chip(None)
         self.progress.display(drop, countdown=countdown, subone=subone)  # main tab
         # inventory overview is updated from within drops themselves via change events
         self.tray.update_title(drop)  # tray
@@ -3319,39 +4315,60 @@ class GUIManager:
         self.progress.display(None)
         self.tray.update_title(None)
 
-    def _make_dot(self, color: str) -> PhotoImage:
-        """
-        A small round marker in the given color, drawn at 4x and scaled down for smooth edges.
-        """
-        size, width, height = 12, 18, 20
-        scale = 4
-        image = Image_module.new("RGBA", (width * scale, height * scale), (0, 0, 0, 0))
-        # sit the dot slightly low, so it lines up with the middle of the capital letters
-        top = (height - size) // 2 + 2
-        ImageDraw.Draw(image).ellipse(
-            (0, top * scale, size * scale - 1, (top + size) * scale - 1), fill=color
-        )
-        image = image.resize((width, height), Image_module.Resampling.LANCZOS)
-        return PhotoImage(master=self._root, image=image)
+    def _select_page(self, index: int, event: tk.Event[tk.Misc] | None = None) -> None:
+        self.nav.select(index)
+
+    def _enable_twitch(self) -> None:
+        self.settings._vars["twitch_enabled"].set(1)
+        self.settings.update_twitch_enabled()
+
+    def show_activity(self) -> None:
+        self.nav.select(self.OVERVIEW_TAB)
+        self.bottom_tabs.select(0)
 
     def show_help(self) -> None:
-        self._help_window.deiconify()
-        self._help_window.lift()
-        self._help_window.focus_set()
+        self.nav.select(self.HELP_TAB)
 
     def show_app_settings(self) -> None:
-        """
-        App-wide settings live in the Twitch > Settings tab.
-        """
-        self.tabs.select(self.TWITCH_TAB)
-        self.twitch_tabs.select(self.SETTINGS_TAB)
+        self.nav.select(self.SETTINGS_TAB)
+
+    @staticmethod
+    def _starts_like(message: str, template: str) -> bool:
+        # does the message come from this (formatted) translation string?
+        prefix = template.split("{", 1)[0].strip()
+        return bool(prefix) and message.startswith(prefix)
 
     def print(self, message: str):
-        # Kick messages go to the Kick tab's activity log, everything else to the Twitch one
+        # one activity log for both platforms, with the Kick messages marked
         if message.startswith(KICK_PREFIX):
-            self.kick.output.print(message[len(KICK_PREFIX):].lstrip())
-        else:
-            self.output.print(message)
+            message = message[len(KICK_PREFIX):].lstrip()
+            self.output.print(message, kick=True)
+            if _("kick", "cloudflare") in message:
+                self.kick.blocked = True
+            return
+        self.output.print(message)
+        # problems the Twitch miner only reports in the log surface on the problem strip
+        if (
+            self._starts_like(message, _("error", "no_connection"))
+            or self._starts_like(message, _("error", "site_down"))
+        ):
+            self.alerts.show(
+                "twitch_connection",
+                _("gui", "alerts", "twitch_connection"),
+                action=_("gui", "alerts", "show_activity"),
+                command=self.show_activity,
+                platform="twitch",
+            )
+            self.twitch_card.set_chip("error")
+        elif message in (_("status", "no_campaign"), _("status", "no_channel")):
+            self.alerts.show(
+                "twitch_idle",
+                _("gui", "alerts", "twitch_idle"),
+                action=_("gui", "alerts", "open_settings"),
+                command=self.show_app_settings,
+                platform="twitch",
+                note=True,
+            )
 
     def _set_title_bar_color(self, color: int) -> None:
         """
@@ -3377,7 +4394,7 @@ class GUIManager:
 
     def apply_theme(self, dark: bool) -> None:
         """
-        Apply the "Ore & graphite" palette (dark or light) to every ttk style and Tk widget.
+        Apply the "Scorebug" palette (dark or light) to every ttk style and Tk widget.
         """
         self.palette = p = PALETTES[bool(dark)]
         fonts = self._fonts
@@ -3394,269 +4411,255 @@ class GUIManager:
                 appearance = AppKit.NSAppearance.appearanceNamed_(AppKit.NSAppearanceNameAqua)
             app.setAppearance_(appearance)
 
+        # Drawn images follow the palette
+        self.icons.apply(p)
+        self._check_images["off"].paste(checkbox_image(p, checked=False))
+        self._check_images["hover"].paste(checkbox_image(p, checked=False, hover=True))
+        self._check_images["on"].paste(checkbox_image(p, checked=True))
+
         # Base
         s.configure(
             '.',
-            background=p.bg,
-            foreground=p.text,
-            bordercolor=p.seam,
-            lightcolor=p.bg,
-            darkcolor=p.bg,
+            background=p.ground,
+            foreground=p.ink,
+            bordercolor=p.rule,
+            lightcolor=p.ground,
+            darkcolor=p.ground,
             troughcolor=p.well,
-            focuscolor=p.seam,
+            focuscolor=p.link,
             selectbackground=p.select,
-            selectforeground=p.text,
-            insertcolor=p.text,
+            selectforeground=p.ink,
+            insertcolor=p.ink,
             fieldbackground=p.well,
             font=fonts["body"],
         )
-        s.map('.', foreground=[("disabled", p.muted)])
-        s.configure("TFrame", background=p.bg)
-        s.configure("TLabel", background=p.bg, foreground=p.text)
+        s.map('.', foreground=[("disabled", p.faint)])
+        # Frames
+        s.configure("TFrame", background=p.ground)
+        s.configure("NavBar.TFrame", background=p.ground)
+        s.configure("SegmentBar.TFrame", background=p.raised)
+        s.configure("NavMark.TFrame", background=p.ground)
+        s.configure("NavMarkOn.TFrame", background=p.ink)
+        s.configure("Panel.TFrame", background=p.panel)
+        s.configure("Well.TFrame", background=p.well)
+        s.configure("Rule.TFrame", background=p.rule)
+        s.configure("Alert.TFrame", background=p.danger_tint)
+        s.configure("Note.TFrame", background=p.panel)
+        # Labels on the ground
+        s.configure("TLabel", background=p.ground, foreground=p.ink)
         s.configure("Muted.TLabel", foreground=p.muted)
-        s.configure("Strong.TLabel", font=fonts["body_bold"])
-        s.configure("Brand.TLabel", font=fonts["brand"], foreground=p.text)
+        s.configure("Brand.TLabel", font=fonts["brand"], foreground=p.ink)
         s.configure("Warn.TLabel", foreground=p.warn)
         s.configure("Danger.TLabel", foreground=p.danger)
-        s.configure("MS.TLabel", font=fonts["monospaced"], background=p.bg)
         s.configure("Link.TLabel", font=fonts["underlined"], foreground=p.link)
-        # Cards and the labels on them
-        s.configure("Card.TFrame", background=p.card)
-        s.configure("Twitch.Stripe.TFrame", background=p.twitch_bar)
-        s.configure("Kick.Stripe.TFrame", background=p.kick_bar)
-        s.configure("Card.TLabel", background=p.card, foreground=p.text)
-        s.configure("CardMuted.TLabel", background=p.card, foreground=p.muted)
-        s.configure("CardOk.TLabel", background=p.card, foreground=p.ok)
-        s.configure("CardWarn.TLabel", background=p.card, foreground=p.warn)
-        s.configure("CardDanger.TLabel", background=p.card, foreground=p.danger)
-        s.configure(
-            "CardDangerLink.TLabel",
-            background=p.card,
-            foreground=p.danger,
-            font=fonts["underlined"],
-        )
-        s.configure(
-            "CardLoot.TLabel", background=p.card, foreground=p.loot, font=fonts["body_bold"]
-        )
-        s.configure(
-            "CardSection.TLabel", background=p.card, foreground=p.text, font=fonts["section"]
-        )
-        s.configure(
-            "CardHeading.TLabel", background=p.card, foreground=p.text, font=fonts["card_heading"]
-        )
-        s.configure(
-            "Readout.TLabel", background=p.card, foreground=p.text, font=fonts["readout"]
-        )
-        for platform, color in (("Twitch", p.twitch), ("Kick", p.kick_text)):
+        s.configure("Alert.TLabel", background=p.danger_tint, foreground=p.ink)
+        s.configure("Note.TLabel", background=p.panel, foreground=p.ink)
+        # Labels on panels
+        for name, fg, font in (
+            ("Panel", p.ink, fonts["body"]),
+            ("PanelMuted", p.muted, fonts["body"]),
+            ("PanelFaint", p.faint, fonts["body"]),
+            ("PanelStrong", p.ink, fonts["body_bold"]),
+            ("PanelHeading", p.ink, fonts["heading"]),
+            ("PanelSection", p.ink, fonts["section"]),
+            ("PanelLoot", p.loot_text, fonts["body_bold"]),
+            ("PanelOk", p.ink, fonts["body_bold"]),
+            ("PanelWarn", p.muted, fonts["body"]),
+            ("PanelDanger", p.danger, fonts["body_bold"]),
+            ("PanelDangerLink", p.danger, fonts["underlined"]),
+            ("PanelLink", p.link, fonts["underlined"]),
+            ("FieldLabel", p.muted, fonts["small_bold"]),
+        ):
+            s.configure(f"{name}.TLabel", background=p.panel, foreground=fg, font=font)
+        s.configure("MS.TLabel", font=fonts["monospaced"], background=p.panel, foreground=p.ink)
+        # Labels in wells (the drop lists)
+        for name, fg, font in (
+            ("Well", p.ink, fonts["body"]),
+            ("WellMuted", p.muted, fonts["body"]),
+            ("WellFaint", p.faint, fonts["body"]),
+            ("WellStrong", p.ink, fonts["body_bold"]),
+            ("WellLoot", p.loot_text, fonts["body_bold"]),
+            ("WellWarn", p.warn, fonts["body"]),
+            ("WellTwitch", p.twitch_text, fonts["body_bold"]),
+            ("WellKick", p.kick_text, fonts["body_bold"]),
+        ):
+            s.configure(f"{name}.TLabel", background=p.well, foreground=fg, font=font)
+        # The plates heading the settings columns
+        for name, bg, fg in (
+            ("App", p.plate, p.plate_ink),
+            ("Twitch", p.twitch, p.twitch_ink),
+            ("Kick", p.kick, p.kick_ink),
+        ):
             s.configure(
-                f"{platform}.CardTitle.TLabel",
-                background=p.card,
-                foreground=color,
-                font=fonts["card_title"],
+                f"{name}.Plate.TLabel",
+                background=bg,
+                foreground=fg,
+                font=fonts["plate"],
+                padding=(18, 6, 18, 4),
             )
-            s.configure(
-                f"{platform}.Percent.TLabel",
-                background=p.card,
-                foreground=color,
-                font=fonts["percent"],
-            )
-        s.configure("Well.TFrame", background=p.well)
-        s.configure("Well.TLabel", background=p.well, foreground=p.text)
-        s.configure(
-            "WellLoot.TLabel", background=p.well, foreground=p.loot, font=fonts["body_bold"]
-        )
-        s.configure("WellWarn.TLabel", background=p.well, foreground=p.warn)
-        # Sections (labelled frames) on the Settings, Kick and Help tabs
-        s.configure(
-            "TLabelframe",
-            background=p.bg,
-            bordercolor=p.seam,
-            lightcolor=p.bg,
-            darkcolor=p.bg,
-            relief="solid",
-        )
-        s.configure(
-            "TLabelframe.Label", background=p.bg, foreground=p.text, font=fonts["section"]
-        )
         # Buttons
         s.configure(
             "TButton",
             background=p.raised,
-            foreground=p.text,
-            bordercolor=p.seam,
+            foreground=p.ink,
+            bordercolor=p.raised,
             lightcolor=p.raised,
             darkcolor=p.raised,
-            focuscolor=p.raised,
+            focuscolor=p.link,
+            focusthickness=1,
             padding=(12, 5),
             relief="flat",
         )
         s.map(
             "TButton",
-            background=[("pressed", p.seam), ("active", p.select)],
-            lightcolor=[("pressed", p.seam), ("active", p.select)],
-            darkcolor=[("pressed", p.seam), ("active", p.select)],
-            bordercolor=[("focus", p.muted)],
-            foreground=[("disabled", p.muted)],
+            background=[("disabled", p.well), ("pressed", p.rule), ("active", p.select)],
+            lightcolor=[("disabled", p.well), ("pressed", p.rule), ("active", p.select)],
+            darkcolor=[("disabled", p.well), ("pressed", p.rule), ("active", p.select)],
+            bordercolor=[("focus", p.link), ("disabled", p.rule)],
+            foreground=[("disabled", p.faint)],
         )
-        s.configure("Large.TButton", font=fonts["large"], padding=(6, 2))
-        s.configure("Arrow.TButton", font=fonts["arrow"], padding=(4, -2))
-        # Checkbuttons
+        # the one action that's needed now: ink on a light button, the strongest contrast
         s.configure(
-            "TCheckbutton",
-            background=p.bg,
-            foreground=p.text,
-            indicatorbackground=p.well,
-            indicatorforeground=p.text,
-            indicatorsize=14,
-            indicatormargin=(0, 0, 4, 0),
-            upperbordercolor=p.seam,
-            lowerbordercolor=p.seam,
+            "Accent.TButton",
+            background=p.ink,
+            foreground=p.panel,
+            bordercolor=p.ink,
+            lightcolor=p.ink,
+            darkcolor=p.ink,
+            font=fonts["body_bold"],
         )
         s.map(
-            "TCheckbutton",
-            background=[("active", p.bg), ("pressed", p.bg)],
-            indicatorbackground=[("selected", p.text), ("pressed", p.select)],
-            indicatorforeground=[("selected", p.well)],
-            foreground=[("disabled", p.muted)],
+            "Accent.TButton",
+            background=[("disabled", p.well), ("pressed", p.muted), ("active", p.muted)],
+            lightcolor=[("disabled", p.well), ("pressed", p.muted), ("active", p.muted)],
+            darkcolor=[("disabled", p.well), ("pressed", p.muted), ("active", p.muted)],
+            bordercolor=[("focus", p.link), ("disabled", p.rule)],
+            foreground=[("disabled", p.faint)],
         )
-        # Notebook tabs
+        s.configure("Danger.TButton", foreground=p.danger, font=fonts["body_bold"])
+        s.configure("Icon.TButton", padding=(7, 6))
+        # Checkbuttons: the drawn indicator, on the ground or on a panel
+        for name, bg in (("TCheckbutton", p.ground), ("Panel.TCheckbutton", p.panel)):
+            s.configure(
+                name, background=bg, foreground=p.ink, padding=(0, 2), focuscolor=p.link
+            )
+            s.map(
+                name,
+                background=[("active", bg), ("pressed", bg)],
+                foreground=[("disabled", p.faint)],
+            )
+        s.configure("Strong.Panel.TCheckbutton", font=fonts["body_bold"])
+        s.configure("Wrap.Panel.TCheckbutton", wraplength=250)
+        # Radiobuttons used as the page tabs and as segmented switches
         s.configure(
-            "TNotebook",
-            background=p.bg,
-            bordercolor=p.seam,
-            lightcolor=p.bg,
-            darkcolor=p.bg,
-            tabmargins=(0, 0, 0, 0),
-        )
-        s.configure(
-            "TNotebook.Tab",
-            background=p.bg,
+            "Nav.TRadiobutton",
+            background=p.ground,
             foreground=p.muted,
-            bordercolor=p.bg,
-            lightcolor=p.bg,
-            darkcolor=p.bg,
-            padding=(16, 6),
-            font=fonts["tab"],
+            font=fonts["nav"],
+            padding=(10, 6, 10, 7),
+            focuscolor=p.link,
         )
         s.map(
-            "TNotebook.Tab",
-            background=[("selected", p.card), ("active", p.raised)],
-            lightcolor=[("selected", p.card), ("active", p.raised)],
-            darkcolor=[("selected", p.card), ("active", p.raised)],
-            bordercolor=[("selected", p.seam)],
-            foreground=[("selected", p.text), ("active", p.text)],
-            # clam pads and expands the selected tab differently, which makes the labels jump
-            padding=[("selected", (16, 6))],
-            expand=[("selected", (0, 0, 0, 0))],
+            "Nav.TRadiobutton",
+            background=[("active", p.ground)],
+            foreground=[("selected", p.ink), ("active", p.ink)],
         )
-        # The big platform tabs at the top, each marked with its platform's color
-        s.configure("Platform.TNotebook", background=p.bg, bordercolor=p.bg)
         s.configure(
-            "Platform.TNotebook.Tab",
-            font=fonts["platform_tab"],
-            padding=(26, 9),
-            background=p.bg,
+            "Segment.TRadiobutton",
+            background=p.raised,
             foreground=p.muted,
+            font=fonts["body_bold"],
+            padding=(14, 5),
+            focuscolor=p.link,
         )
         s.map(
-            "Platform.TNotebook.Tab",
-            background=[("selected", p.raised), ("active", p.card)],
-            lightcolor=[("selected", p.raised), ("active", p.card)],
-            darkcolor=[("selected", p.raised), ("active", p.card)],
-            bordercolor=[("selected", p.seam)],
-            foreground=[("selected", p.text), ("active", p.text)],
-            padding=[("selected", (26, 9))],
-            expand=[("selected", (0, 0, 0, 0))],
+            "Segment.TRadiobutton",
+            background=[("selected", p.ink), ("active", p.select)],
+            foreground=[("selected", p.panel), ("active", p.ink)],
         )
-        self._platform_dots = {
-            index: self._make_dot(color)
-            for index, color in ((self.TWITCH_TAB, p.twitch_bar), (self.KICK_TAB, p.kick_bar))
-        }
-        for index, dot in self._platform_dots.items():
-            self.tabs.set_tab_image(index, dot)
         # Entries and comboboxes
         s.configure(
             "TEntry",
             fieldbackground=p.well,
-            foreground=p.text,
-            bordercolor=p.seam,
+            foreground=p.ink,
+            bordercolor=p.rule,
             lightcolor=p.well,
             darkcolor=p.well,
-            insertcolor=p.text,
-            padding=(6, 4),
+            insertcolor=p.ink,
+            padding=(8, 5),
         )
         s.map(
             "TEntry",
-            bordercolor=[("focus", p.muted)],
+            bordercolor=[("focus", p.link)],
             lightcolor=[("focus", p.well)],
-            foreground=[("disabled", p.muted)],
+            foreground=[("disabled", p.faint)],
         )
         s.configure(
             "TCombobox",
             fieldbackground=p.well,
             background=p.raised,
-            foreground=p.text,
-            bordercolor=p.seam,
+            foreground=p.ink,
+            bordercolor=p.rule,
             lightcolor=p.well,
             darkcolor=p.well,
-            arrowcolor=p.text,
-            insertcolor=p.text,
-            padding=(6, 4),
+            arrowcolor=p.ink,
+            insertcolor=p.ink,
+            padding=(8, 5),
         )
         s.map(
             "TCombobox",
             fieldbackground=[("readonly", p.well)],
             background=[("readonly", p.raised), ("active", p.select)],
-            foreground=[("readonly", p.text), ("disabled", p.muted)],
-            bordercolor=[("focus", p.muted)],
-            arrowcolor=[("disabled", p.muted)],
+            foreground=[("readonly", p.ink), ("disabled", p.faint)],
+            bordercolor=[("focus", p.link)],
+            arrowcolor=[("disabled", p.faint)],
         )
         # Tables
-        row_height = fonts["body"].metrics("linespace") + 10
+        row_height = fonts["body"].metrics("linespace") + 12
         s.configure(
             "Treeview",
             background=p.well,
             fieldbackground=p.well,
-            foreground=p.text,
-            bordercolor=p.seam,
+            foreground=p.ink,
+            bordercolor=p.well,
             lightcolor=p.well,
             darkcolor=p.well,
             rowheight=row_height,
             font=fonts["body"],
         )
-        s.map("Treeview", background=[("selected", p.select)], foreground=[("selected", p.text)])
+        s.map("Treeview", background=[("selected", p.select)], foreground=[("selected", p.ink)])
         s.configure(
             "Treeview.Heading",
-            background=p.raised,
+            background=p.panel,
             foreground=p.muted,
-            bordercolor=p.seam,
-            lightcolor=p.raised,
-            darkcolor=p.raised,
+            bordercolor=p.rule,
+            lightcolor=p.panel,
+            darkcolor=p.panel,
             relief="flat",
-            padding=(6, 4),
-            font=fonts["body_bold"],
+            padding=(8, 5),
+            font=fonts["small_bold"],
         )
-        s.map("Treeview.Heading", background=[("active", p.select)])
-        # Progress bars: the platform's color for drops, gold (loot) for campaign drops claimed
+        s.map("Treeview.Heading", background=[("active", p.raised)])
+        # Progress bars: the platform's colour for drops, amber for claimed loot
         for name, color, thickness in (
-            ("Twitch.Horizontal.TProgressbar", p.twitch_bar, 10),
-            ("Kick.Horizontal.TProgressbar", p.kick_bar, 10),
-            ("Loot.Thin.Horizontal.TProgressbar", p.loot_bar, 6),
-            ("Horizontal.TProgressbar", p.loot_bar, 8),
+            ("Twitch.Thin.Horizontal.TProgressbar", p.twitch_text, 5),
+            ("Kick.Thin.Horizontal.TProgressbar", p.kick_text, 5),
+            ("Loot.Thin.Horizontal.TProgressbar", p.loot, 5),
+            ("Horizontal.TProgressbar", p.loot, 8),
         ):
             # NOTE: clam draws progress bars with scrollbar elements,
             # so the bar's thickness is controlled by the arrow size
             s.configure(
                 name,
                 background=color,
-                troughcolor=p.well,
-                bordercolor=p.well,
+                troughcolor=p.rule,
+                bordercolor=p.rule,
                 lightcolor=color,
                 darkcolor=color,
                 arrowsize=thickness,
             )
         # Separators and scrollbars
-        s.configure("TSeparator", background=p.seam)
+        s.configure("TSeparator", background=p.rule)
         for orient in ("Vertical", "Horizontal"):
             s.configure(
                 f"{orient}.TScrollbar",
@@ -3672,38 +4675,39 @@ class GUIManager:
             s.map(f"{orient}.TScrollbar", background=[("active", p.select)])
 
         # Pure Tk widgets
-        self._root.configure(background=p.bg)
-        self._help_window.configure(background=p.bg)
+        self._root.configure(background=p.ground)
         self.output.configure_theme(p, fonts)
-        self.kick.output.configure_theme(p, fonts)
-        self.channels.configure_theme(p)
-        for listbox in (self.settings._priority_list, self.settings._exclude_list):
+        self.channels.configure_theme(p, fonts)
+        for listbox in self._listboxes:
             listbox.configure_theme(
-                bg=p.well, fg=p.text, sel_bg=p.select, sel_fg=p.text, border=p.seam
+                bg=p.well, fg=p.ink, sel_bg=p.select, sel_fg=p.ink, border=p.rule
             )
+            listbox.config(font=fonts["body"])
         self.kick.configure_theme(p)
+        self.help.scroll.configure_theme(p)
         self.inv.configure_theme(palette=p)
         self.inv.refresh()
+        self.scorebug.redraw()
 
         # Tk option database for popups (combobox dropdowns)
         for key, value in (
             ("*TCombobox*Listbox.background", p.well),
-            ("*TCombobox*Listbox.foreground", p.text),
+            ("*TCombobox*Listbox.foreground", p.ink),
             ("*TCombobox*Listbox.selectBackground", p.select),
-            ("*TCombobox*Listbox.selectForeground", p.text),
+            ("*TCombobox*Listbox.selectForeground", p.ink),
             ("*TCombobox*Listbox.font", fonts["body"]),
             ("*Listbox.background", p.well),
-            ("*Listbox.foreground", p.text),
+            ("*Listbox.foreground", p.ink),
             ("*Listbox.selectBackground", p.select),
-            ("*Listbox.selectForeground", p.text),
+            ("*Listbox.selectForeground", p.ink),
             ("*selectBackground", p.select),
-            ("*selectForeground", p.text),
+            ("*selectForeground", p.ink),
         ):
             self._root.option_add(key, value)
 
         # Match the Windows title bar to the window, in dark mode
         if dark:
-            red, green, blue = (int(p.bg[i:i + 2], 16) for i in (1, 3, 5))
+            red, green, blue = (int(p.ground[i:i + 2], 16) for i in (1, 3, 5))
             self._set_title_bar_color((blue << 16) | (green << 8) | red)
         else:
             # Reset to system default title bar color

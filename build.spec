@@ -43,8 +43,9 @@ to_add: list[tuple[Path, str, bool]] = [
     (Path("icons/error.ico"), "./icons", True),
     (Path("icons/maint.ico"), "./icons", True),
     # display font, loaded at runtime (SIL Open Font License, see fonts/OFL.txt)
-    (Path("fonts/BarlowSemiCondensed-SemiBold.ttf"), "./fonts", True),
-    (Path("fonts/BarlowSemiCondensed-Bold.ttf"), "./fonts", True),
+    (Path("fonts/SairaCondensed-SemiBold.ttf"), "./fonts", True),
+    (Path("fonts/SairaCondensed-Bold.ttf"), "./fonts", True),
+    (Path("fonts/SairaCondensed-ExtraBold.ttf"), "./fonts", True),
     (Path("fonts/OFL.txt"), "./fonts", True),
 ]
 for lang_filepath in WORKING_DIR.joinpath("lang").glob("*.json"):
