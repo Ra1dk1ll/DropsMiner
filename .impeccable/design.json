@@ -848,7 +848,7 @@
       "name": "Segment Switch",
       "kind": "chip",
       "refersTo": "segment",
-      "description": "Segmented switch on a raised bar (Activity / Twitch channels).",
+      "description": "Segmented switch on a raised bar (Twitch / Kick campaigns).",
       "html": "<div class=\"ds-ground\"><div class=\"ds-seg\"><button class=\"on\">Activity</button><button>Twitch channels</button></div></div>",
       "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-seg{display:inline-flex;background:#222A3E} .ds-seg button{background:#222A3E;color:#A0A9BE;font:700 13px system-ui;border:0;border-radius:0;padding:5px 14px;cursor:pointer} .ds-seg button:hover{background:#2C3655;color:#EEF1F7} .ds-seg button.on{background:#EEF1F7;color:#161B2B} .ds-seg button:focus-visible{outline:1px solid #8DB6FF}"
     },

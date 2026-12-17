@@ -1449,6 +1449,12 @@ class AlertStrip:
         frame.grid()
 
 
+def channel_label(name: str, viewers: int | None) -> str:
+    if viewers is None:
+        return name
+    return f"{name}  ·  {_('gui', 'kick', 'viewers').format(viewers=f'{viewers:,}')}"
+
+
 class PlatformCard:
     """
     A team panel: what one platform is mining, under its side of the scorebug.
@@ -1456,8 +1462,8 @@ class PlatformCard:
     the one being mined lit in the platform's colour, the rest waiting), and the
     status and account line at the bottom.
     """
-    MAX_CLAIMED = 2
-    MAX_NEXT = 3
+    MAX_CLAIMED = 1
+    MAX_NEXT = 2
 
     def __init__(self, manager: GUIManager, master: ttk.Widget, *, platform: str, title: str):
         self._manager = manager
@@ -1502,19 +1508,95 @@ class PlatformCard:
         ttk.Frame(body, style="Rule.TFrame", height=1).grid(
             column=0, row=5, sticky="ew", pady=(12, 10)
         )
-        ttk.Label(
-            body, textvariable=self.status_var, style="Panel.TLabel", wraplength=380
-        ).grid(column=0, row=6, sticky="w")
+        status_row = ttk.Frame(body, style="Panel.TFrame")
+        status_row.grid(column=0, row=6, sticky="ew")
+        status_row.columnconfigure(0, weight=1)
+        self._status_label = ttk.Label(
+            status_row, textvariable=self.status_var, style="Panel.TLabel", wraplength=240
+        )
+        self._status_label.grid(column=0, row=0, sticky="w")
+        # the channel being watched, and the others it could switch to
+        self._picker = ttk.Frame(status_row, style="Panel.TFrame")
+        self._picker.grid(column=1, row=0, sticky="e", padx=(12, 0))
+        self._picker_var = StringVar(body)
+        self._picker_box = SelectCombobox(
+            self._picker,
+            width=22,
+            textvariable=self._picker_var,
+            values=[],
+            command=lambda event: self._picker_changed(),
+        )
+        self._picker_box.grid(column=0, row=0, sticky="ew")
+        self._picker_button = ttk.Button(
+            self._picker,
+            text=_("gui", "channels", "switch"),
+            command=self._picker_switch,
+            state="disabled",
+        )
+        self._picker_button.grid(column=1, row=0, sticky="e", padx=(6, 0))
+        self._picker_box.grid(column=0, row=0, sticky="e")
+        self._picker.grid_remove()
+        self._picker_labels: list[str] = []
+        self._picker_current: int | None = None
+        self._on_switch: abc.Callable[[int], Any] | None = None
         self.footer = ttk.Frame(body, style="Panel.TFrame")
-        self.footer.grid(column=0, row=7, sticky="ew", pady=(4, 0))
+        self.footer.grid(column=0, row=7, sticky="ew", pady=(6, 0))
         self.footer.columnconfigure(0, weight=1)
         body.bind("<Configure>", self._wrap)
         self.clear()
+
+    # channel picker
+    def set_channels(
+        self,
+        labels: list[str],
+        current: int | None,
+        on_switch: abc.Callable[[int], Any],
+    ) -> None:
+        """
+        The channels this platform could watch (labels), the one being watched (current),
+        and what to do when the user switches to another (on_switch gets its index).
+        """
+        self._on_switch = on_switch
+        if not labels:
+            self._picker_labels = []
+            self._picker_current = None
+            self._picker.grid_remove()
+            return
+        picked = self._picker_var.get()
+        keep = (
+            picked in labels and picked in self._picker_labels
+            and self._picker_labels.index(picked) != self._picker_current
+        )
+        self._picker_labels = labels
+        self._picker_current = current
+        self._picker_box.configure(values=labels)
+        if not keep:
+            # show the channel being watched, unless the user is picking another one
+            self._picker_var.set(labels[current] if current is not None else '')
+        self._picker_changed()
+        self._picker.grid()
+
+    def _picker_changed(self) -> None:
+        picked = self._picker_var.get()
+        other = (
+            picked in self._picker_labels
+            and self._picker_labels.index(picked) != self._picker_current
+        )
+        self._picker_button.configure(state="normal" if other else "disabled")
+        self._picker_button.configure(style="Accent.TButton" if other else "TButton")
+
+    def _picker_switch(self) -> None:
+        picked = self._picker_var.get()
+        if picked in self._picker_labels and self._on_switch is not None:
+            self._picker_button.configure(state="disabled", style="TButton")
+            self._on_switch(self._picker_labels.index(picked))
 
     def _wrap(self, event: tk.Event[ttk.Frame]) -> None:
         width = event.width - 36 - WRAP_SLACK
         for label in (self._game_label, self._campaign_label, self._campaign_line):
             wrap_to(label, width)
+        # the status shares its row with the channel picker
+        wrap_to(self._status_label, width - 330)
 
     # chip and status
     def set_chip_map(self, mapping: dict[str, str]) -> None:
@@ -1895,6 +1977,9 @@ class ChannelList:
         self._const_width: set[str] = set()
         table.bind("<Button-1>", self._disable_column_resize)
         table.bind("<<TreeviewSelect>>", self._selected)
+        # double-click a channel to switch to it
+        table.bind("<Double-1>", self._double_clicked)
+        self._picker_pending: str | None = None
         self._add_column("#0", '', width=0)
         self._add_column(
             "channel", _("gui", "channels", "headings", "channel"), width=100, anchor='w'
@@ -1976,6 +2061,41 @@ class ChannelList:
         if self._table.identify_region(event.x, event.y) == "separator":
             return "break"
 
+    def _double_clicked(self, event):
+        iid = self._table.identify_row(event.y)
+        if iid:
+            self.switch_to(iid)
+        return "break"
+
+    def switch_to(self, iid: str) -> None:
+        """
+        Switch to the channel: the Twitch miner switches to the selected channel,
+        if it can earn drops there.
+        """
+        if iid in self._channel_map:
+            self._table.selection_set(iid)
+            self._table.see(iid)
+            self._manager._twitch.change_state(State.CHANNEL_SWITCH)
+
+    def _update_picker(self) -> None:
+        # coalesce: channels are often added and updated many at a time
+        if self._picker_pending is None:
+            self._picker_pending = self._table.after_idle(self._refresh_picker)
+
+    def _refresh_picker(self) -> None:
+        self._picker_pending = None
+        channels = [
+            channel for iid, channel in self._channel_map.items()
+            if channel.online and channel.drops_enabled or iid == self._watching
+        ]
+        channels.sort(key=lambda ch: (ch.iid != self._watching, -(ch.viewers or 0)))
+        iids = [channel.iid for channel in channels]
+        labels = [channel_label(channel.name, channel.viewers) for channel in channels]
+        current = iids.index(self._watching) if self._watching in iids else None
+        self._manager.twitch_card.set_channels(
+            labels, current, lambda index: self.switch_to(iids[index])
+        )
+
     def _selected(self, event):
         selection = self._table.selection()
         if selection:
@@ -2051,6 +2171,7 @@ class ChannelList:
         watching, self._watching = self._watching, None
         if watching is not None and self._table.exists(watching):
             self._table.item(watching, tags=self._tags(watching))
+        self._update_picker()
 
     def set_watching(self, channel: Channel):
         self.clear_watching()
@@ -2058,6 +2179,7 @@ class ChannelList:
         self._watching = iid
         self._table.item(iid, tags=self._tags(iid))
         self._table.see(iid)
+        self._update_picker()
 
     def get_selection(self) -> Channel | None:
         if not self._channel_map:
@@ -2075,6 +2197,7 @@ class ChannelList:
         self._table.delete(*iids)
         self._channel_map.clear()
         self._watching = None
+        self._update_picker()
         self.shrink()
 
     def display(self, channel: Channel, *, add: bool = False):
@@ -2107,6 +2230,7 @@ class ChannelList:
             self._set(iid, "viewers", viewers)
             self._set(iid, "acl_base", acl_based)
             self._table.item(iid, tags=self._tags(iid))
+            self._update_picker()
         elif add:
             self._channel_map[iid] = channel
             self._insert(
@@ -2121,12 +2245,14 @@ class ChannelList:
                 },
             )
             self._table.item(iid, tags=self._tags(iid))
+            self._update_picker()
 
     def remove(self, channel: Channel):
         iid = channel.iid
         if iid == self._watching:
             self._watching = None
         del self._channel_map[iid]
+        self._update_picker()
         self._table.delete(iid)
 
 
@@ -3399,6 +3525,8 @@ class KickTab:
         self._card_action = ttk.Button(card.footer, style="Accent.TButton")
         self._card_action.grid(column=1, row=0, sticky="e", padx=(12, 0))
         self._card_action.grid_remove()
+        self._watching: KickChannel | None = None
+        self._choices: list[KickChannel] = []
         self.set_status(_("gui", "kick", "disabled"))
         self.set_login(None)
 
@@ -3489,8 +3617,34 @@ class KickTab:
 
     def set_watching(self, channel: KickChannel | None, campaign: KickCampaign | None) -> None:
         self._campaign = campaign
+        self._watching = channel
         if campaign is None:
             self._card.clear()
+        self._update_picker()
+
+    def set_channel_choices(self, channels: list[KickChannel]) -> None:
+        """
+        The live channels the Kick miner found for the campaign it's mining.
+        """
+        self._choices = list(channels)
+        self._update_picker()
+
+    def _update_picker(self) -> None:
+        watching = self._watching
+        if watching is None:
+            # nothing being mined: nothing to switch away from
+            self._card.set_channels([], None, lambda index: None)
+            return
+        channels = [ch for ch in self._choices if ch.slug != watching.slug]
+        channels.sort(key=lambda ch: -(ch.viewers or 0))
+        channels.insert(0, watching)
+        labels = [channel_label(channel.name, channel.viewers) for channel in channels]
+        slugs = [channel.slug for channel in channels]
+        self._card.set_channels(
+            labels,
+            0,
+            lambda index: self._manager._twitch.kick.switch_channel(slugs[index]),
+        )
 
     def _progress_text(self, reward: KickReward) -> str:
         return _("gui", "kick", "minutes_progress").format(
@@ -4105,28 +4259,22 @@ class GUIManager:
         overview.rowconfigure(3, weight=1, minsize=170)
         bottom.columnconfigure(0, weight=1)
         bottom.rowconfigure(1, weight=1)
-        bottom_header = ttk.Frame(bottom, style="Panel.TFrame")
-        bottom_header.grid(column=0, row=0, sticky="ew", pady=(0, 10))
-        bottom_header.columnconfigure(1, weight=1)
-        bottom_body = ttk.Frame(bottom, style="Panel.TFrame")
-        bottom_body.grid(column=0, row=1, sticky="nsew")
-        self.bottom_tabs = NavBar(self, bottom_header, bottom_body, style="Segment", marker=False)
-        self.bottom_tabs.frame.grid(column=0, row=0, sticky="w")
-        self.output = ConsoleOutput(self, bottom_body)
-        self.channels = ChannelList(self, bottom_body, bottom_header)
-        self.bottom_tabs.add(self.output.frame, name=_("gui", "output"))
-        self.bottom_tabs.add(self.channels.frame, name=_("gui", "channels", "name"))
-        switch = self.channels._buttons["frame"]
-        switch.grid(column=2, row=0, sticky="e")
-
-        def bottom_changed() -> None:
-            if self.bottom_tabs.current_tab() == 1:
-                switch.grid()
-            else:
-                switch.grid_remove()
-
-        self.bottom_tabs.add_view_event(bottom_changed)
-        bottom_changed()
+        bottom.columnconfigure(1, weight=1)
+        # the activity log and the Twitch channels, side by side
+        ttk.Label(bottom, text=_("gui", "output"), style="PanelSection.TLabel").grid(
+            column=0, row=0, sticky="w", pady=(0, 6)
+        )
+        channels_header = ttk.Frame(bottom, style="Panel.TFrame")
+        channels_header.grid(column=1, row=0, sticky="ew", padx=(14, 0), pady=(0, 6))
+        channels_header.columnconfigure(0, weight=1)
+        ttk.Label(
+            channels_header, text=_("gui", "channels", "name"), style="PanelSection.TLabel"
+        ).grid(column=0, row=0, sticky="w")
+        self.output = ConsoleOutput(self, bottom)
+        self.output.frame.grid(column=0, row=1, sticky="nsew")
+        self.channels = ChannelList(self, bottom, channels_header)
+        self.channels.frame.grid(column=1, row=1, sticky="nsew", padx=(14, 0))
+        self.channels._buttons["frame"].grid(column=1, row=0, sticky="e")
 
         # Campaigns: Twitch and Kick, one at a time
         campaigns.columnconfigure(0, weight=1)
@@ -4221,7 +4369,7 @@ class GUIManager:
         # its content asks for, every time that changes - text wrapping to the window's width
         # can then keep resizing it. A bit of extra height leaves room for the problem strip.
         width = root.winfo_reqwidth()
-        height = max(root.winfo_reqheight(), min(860, root.winfo_screenheight() - 80))
+        height = max(root.winfo_reqheight(), min(900, root.winfo_screenheight() - 80))
         root.geometry(f"{width}x{height}")
         # register logging handler
         self._handler = _TKOutputHandler(self)
@@ -4433,7 +4581,6 @@ class GUIManager:
 
     def show_activity(self) -> None:
         self.nav.select(self.OVERVIEW_TAB)
-        self.bottom_tabs.select(0)
 
     def show_help(self) -> None:
         self.nav.select(self.HELP_TAB)
