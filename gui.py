@@ -2264,13 +2264,6 @@ class InventoryOverview:
                 command=self.refresh,
             ).grid(column=icolumn, row=0, padx=(0, 18))
         filter_frame.columnconfigure(icolumn + 1, weight=1)
-        ttk.Button(
-            filter_frame,
-            text=_("gui", "inventory", "filter", "refresh"),
-            image=manager.icons.get("refresh"),  # type: ignore[arg-type]
-            compound="left",
-            command=self.refresh,
-        ).grid(column=icolumn + 2, row=0, sticky="e")
         # Inventory view
         self._canvas = tk.Canvas(master, scrollregion=(0, 0, 0, 0))
         self._canvas.grid(column=0, row=1, sticky="nsew")
@@ -2936,26 +2929,6 @@ class SettingsPanel:
             height=4,
         )
         exclude.grid(column=0, row=2, sticky="nsew", pady=(16, 0))
-        reload_frame = ttk.Frame(twitch, style="Panel.TFrame")
-        reload_frame.grid(column=0, row=3, sticky="ew", pady=(16, 0))
-        reload_frame.columnconfigure(0, weight=1)
-        reload_label = ttk.Label(
-            reload_frame,
-            text=plain(_("gui", "settings", "reload_text")),
-            style="PanelMuted.TLabel",
-            wraplength=180,
-            justify="left",
-        )
-        reload_label.grid(column=0, row=0, sticky="w")
-        follow_width(reload_label, twitch, margin=200)
-        ttk.Button(
-            reload_frame,
-            text=_("gui", "settings", "reload"),
-            image=manager.icons.get("refresh", "panel"),  # type: ignore[arg-type]
-            compound="left",
-            style="Accent.TButton",
-            command=self._manager._twitch.state_change(State.INVENTORY_FETCH),
-        ).grid(column=1, row=0, sticky="e", padx=(12, 0))
 
     def _toggle_advanced(self, name: str) -> None:
         setattr(self._settings, name, bool(self._vars[name].get()))  # type: ignore[literal-required]
@@ -3378,19 +3351,9 @@ class KickTab:
 
         # Campaigns: the Kick campaigns as cards, like the Twitch ones
         campaigns.columnconfigure(0, weight=1)
-        campaigns.rowconfigure(1, weight=1)
-        toolbar = ttk.Frame(campaigns)
-        toolbar.grid(column=0, row=0, sticky="ew", pady=(0, 12))
-        toolbar.columnconfigure(0, weight=1)
-        ttk.Button(
-            toolbar,
-            text=_("gui", "kick", "reload"),
-            image=manager.icons.get("refresh"),  # type: ignore[arg-type]
-            compound="left",
-            command=self._reload,
-        ).grid(column=1, row=0, sticky="e")
+        campaigns.rowconfigure(0, weight=1)
         self._scroll = ScrollFrame(campaigns)
-        self._scroll.frame.grid(column=0, row=1, sticky="nsew")
+        self._scroll.frame.grid(column=0, row=0, sticky="nsew")
         self._empty = ttk.Label(
             campaigns,
             text=_("gui", "kick", "empty"),
@@ -3431,9 +3394,6 @@ class KickTab:
 
     def _logout(self) -> None:
         self._manager._twitch.kick.logout()
-
-    def _reload(self) -> None:
-        self._manager._twitch.kick.wake()
 
     def _update_card_action(self) -> None:
         button = self._card_action
@@ -4072,6 +4032,14 @@ class GUIManager:
             self, campaigns_header, campaigns_body, style="Segment", marker=False
         )
         self.campaign_tabs.frame.grid(column=0, row=0, sticky="w")
+        campaigns_header.columnconfigure(1, weight=1)
+        ttk.Button(
+            campaigns_header,
+            text=_("gui", "settings", "reload"),
+            image=self.icons.get("refresh"),  # type: ignore[arg-type]
+            compound="left",
+            command=self.reload,
+        ).grid(column=2, row=0, sticky="e")
         twitch_campaigns = ttk.Frame(campaigns_body)
         kick_campaigns = ttk.Frame(campaigns_body)
         self.campaign_tabs.add(
@@ -4095,6 +4063,26 @@ class GUIManager:
         twitch_column.grid(column=1, row=0, sticky="nsew", padx=7)
         kick_column = settings_column(settings_page, title=_("gui", "tabs", "kick"), plate="Kick")
         kick_column.grid(column=2, row=0, sticky="nsew", padx=(7, 0))
+        # one reload for both platforms, under both of their columns
+        reload_bar = ttk.Frame(settings_page, style="Panel.TFrame", padding=(18, 12))
+        reload_bar.grid(column=1, row=1, columnspan=2, sticky="ew", padx=(7, 0), pady=(12, 0))
+        reload_bar.columnconfigure(0, weight=1)
+        reload_label = ttk.Label(
+            reload_bar,
+            text=plain(_("gui", "settings", "reload_text")),
+            style="PanelMuted.TLabel",
+            justify="left",
+        )
+        reload_label.grid(column=0, row=0, sticky="w")
+        follow_width(reload_label, reload_bar, margin=200)
+        ttk.Button(
+            reload_bar,
+            text=_("gui", "settings", "reload"),
+            image=self.icons.get("refresh", "panel"),  # type: ignore[arg-type]
+            compound="left",
+            style="Accent.TButton",
+            command=self.reload,
+        ).grid(column=1, row=0, sticky="e", padx=(12, 0))
         self.settings = SettingsPanel(
             self, app_column.body, twitch_column.body  # type: ignore[attr-defined]
         )
@@ -4321,6 +4309,14 @@ class GUIManager:
     def _enable_twitch(self) -> None:
         self.settings._vars["twitch_enabled"].set(1)
         self.settings.update_twitch_enabled()
+
+    def reload(self) -> None:
+        """
+        Reload both platforms: Twitch fetches its inventory again,
+        and the Kick miner wakes up to fetch its campaigns again.
+        """
+        self._twitch.change_state(State.INVENTORY_FETCH)
+        self._twitch.kick.wake()
 
     def show_activity(self) -> None:
         self.nav.select(self.OVERVIEW_TAB)
