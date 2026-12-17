@@ -758,7 +758,7 @@
       },
       "small-bold": {
         "displayName": "Small Bold",
-        "purpose": "Field labels, table headings, log team markers."
+        "purpose": "Field labels and table headings."
       },
       "mono": {
         "displayName": "Mono",
@@ -848,7 +848,7 @@
       "name": "Segment Switch",
       "kind": "chip",
       "refersTo": "segment",
-      "description": "Segmented switch on a raised bar (Activity / Twitch channels).",
+      "description": "Segmented switch on a raised bar (Twitch / Kick campaigns).",
       "html": "<div class=\"ds-ground\"><div class=\"ds-seg\"><button class=\"on\">Activity</button><button>Twitch channels</button></div></div>",
       "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-seg{display:inline-flex;background:#222A3E} .ds-seg button{background:#222A3E;color:#A0A9BE;font:700 13px system-ui;border:0;border-radius:0;padding:5px 14px;cursor:pointer} .ds-seg button:hover{background:#2C3655;color:#EEF1F7} .ds-seg button.on{background:#EEF1F7;color:#161B2B} .ds-seg button:focus-visible{outline:1px solid #8DB6FF}"
     },
@@ -932,7 +932,7 @@
       "**Don't** use amber for warnings or calls to action, or red for anything the user can't act on.",
       "**Don't** add drop shadows, bevels, rounded panels or rounded buttons; only the checkbox indicator has 4px corners.",
       "**Don't** slant anything outside the scorebug band.",
-      "**Don't** set body text, buttons or inputs in the condensed display face, or uppercase anything outside plates, the scorebug's caption and chip, and the log's team markers.",
+      "**Don't** set body text, buttons or inputs in the condensed display face, or uppercase anything outside plates and the scorebug's caption and chip.",
       "**Don't** use emoji or text glyphs as icons; draw them in `IconSet` at 16px with 1.75px strokes."
     ]
   }

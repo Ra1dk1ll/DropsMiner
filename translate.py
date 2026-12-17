@@ -42,6 +42,7 @@ class KickMessages(TypedDict):
     needs_link: str
     error: str
     retrying: str
+    cant_switch: str
 
 
 class BrowserMessages(TypedDict):
@@ -456,6 +457,10 @@ default_translation: Translation = {
         ),
         "error": "Error: {error}",
         "retrying": "Retrying in {seconds} seconds...",
+        "cant_switch": (
+            "{channel} can't progress any of your Kick campaigns right now, "
+            "picking a channel automatically..."
+        ),
     },
     "gui": {
         "output": "Activity",

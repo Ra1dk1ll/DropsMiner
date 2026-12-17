@@ -255,7 +255,7 @@ A cool navy studio with two loud team plates, one amber for loot and one red for
 - **Plate Small / Chip** (Saira Condensed Bold, 11pt, uppercase): the `CLAIMED` caption under the score and the state chip (`MINING`, `IDLE`, `LOGIN`, `ERROR`, `BUSY`, `OFF`) on the clock plate.
 - **Nav** (UI font bold, body + 1pt): the page tabs.
 - **Body / Body Bold** (UI font, native size): all reading text, buttons (accent buttons bold), segments, list rows.
-- **Small Bold** (UI font bold, body - 1pt): field labels above inputs (`FieldLabel.TLabel`), table headings, and the `TWITCH`/`KICK` markers in the activity log.
+- **Small Bold** (UI font bold, body - 1pt): field labels above inputs (`FieldLabel.TLabel`) and table headings.
 
 ### Named Rules
 **The Plates Speak Condensed Rule.** Saira Condensed is reserved for plates, scores, clocks, the brand and panel headings. Labels, buttons, inputs, lists and messages stay in the platform UI font, so 20 community translations render in a face that covers their script.
@@ -266,7 +266,7 @@ A cool navy studio with two loud team plates, one amber for loot and one red for
 
 One window, one shared content area under a flat top bar. The root frame is padded 20px on the sides and bottom, 14px on top; the top bar holds the brand (32px clear to its right), the nav tabs, and Minimize to Tray flush right, with 16px below it.
 
-The Overview is a two-column grid of equal (`uniform="teams"`) columns with a 14px gutter (7px either side). Top to bottom: the alert strip (spans both columns, 12px below, only when needed), the scorebug (full width, 96px), the two team panels (12px above), then the activity block (spans both, minimum 170px, takes all spare height). Settings is three equal columns (`uniform="settings"`), App, Twitch, Kick, with the same 14px gutters. Campaigns switches Twitch and Kick with a segment bar, 14px above the content.
+The Overview is a two-column grid of equal (`uniform="teams"`) columns with a 14px gutter (7px either side). Top to bottom: the alert strip (spans both columns, 12px below, only when needed), the scorebug (full width, 96px), the two team panels (12px above), then under each team panel its own activity log under a Section heading (minimum 170px, takes all spare height). Both headers are 34px tall so the two logs line up. There's no channels table on screen: the channel pickers on the team panels are the way to switch. Settings is three equal columns (`uniform="settings"`), App, Twitch, Kick, with the same 14px gutters. Campaigns switches Twitch and Kick with a segment bar, 14px above the content.
 
 Spacing steps are 2, 4, 6, 12, 14, 16, 18 and 20px: 4px between nav items and icon-button stacks, 6px between an input and its list, 12px between blocks within a panel, 14px between field groups (field label 4px above its input), 18px panel side padding. The window's minimum size is clamped to its requested size, so every page fits without clipping; labels wrap to their container width instead of truncating.
 
@@ -299,7 +299,7 @@ A broadcast score graphic on a `tk.Canvas`, 96px tall, full width, two sides sep
 A stack of full-width rows above the scorebug, problems first then notes, at most two visible with a "+N more" button. Problem rows: `Alert.TFrame` on Danger Tint, padding 8px 14px, a 16px filled alert icon in danger red, ink text, and the fix as an `Accent.TButton` on the right. Note rows (nothing to mine): `Note.TFrame` on the panel, muted icon, plain `TButton`. Removed from the grid when empty.
 
 ### Team Panels
-`PlatformCard`: a `Panel.TFrame` at 14px 18px padding. Game name in Heading, campaign in muted body, then the drop list in a `Well.TFrame` (10px 6px): up to two claimed drops (amber check, amber detail), the current drop (team-coloured play icon, bold name, team-coloured detail), up to three next drops (faint dot, muted name), each row 4px top and bottom. Below: a faint campaign line, a 1px rule, the status line and an account footer with its action.
+`PlatformCard`: a `Panel.TFrame` at 14px 18px padding. Game name in Heading, campaign in muted body, then the drop list in a `Well.TFrame` (10px 6px): the last claimed drop (amber check, amber detail), the current drop (team-coloured play icon, bold name, team-coloured detail), up to two next drops (faint dot, muted name), each row 4px top and bottom, and a faint "+N more" line when drops are left out. Below: a faint campaign line, a 1px rule, the status line sharing its row with the channel picker (a read-only combobox of the channels this platform can watch, "name · N viewers", the watched one first, and a Switch button that turns Accent only once another channel is picked), and an account footer with its action.
 
 ### Buttons
 - **Default `TButton`:** Raised fill, ink text, square, 5px 12px padding, flat. Hover Select, pressed Rule, disabled Well with Faint text; focus draws a Link-coloured 1px border.
@@ -309,7 +309,7 @@ A stack of full-width rows above the scorebug, problems first then notes, at mos
 
 ### Navigation
 - **`Nav.TRadiobutton`:** the page tabs: no indicator, Nav type, muted text turning ink on hover and selection, 6px 10px 7px padding, with a 3px bar under the selected tab (`NavMarkOn.TFrame`, ink). Ctrl+Tab and Ctrl+1..4 switch pages.
-- **`Segment.TRadiobutton`:** segmented switches (Activity / Twitch channels, Twitch / Kick campaigns) on a Raised bar: muted bold text, 5px 14px; selected is ink fill with panel text, hover is Select.
+- **`Segment.TRadiobutton`:** segmented switches (Twitch / Kick campaigns) on a Raised bar: muted bold text, 5px 14px; selected is ink fill with panel text, hover is Select.
 
 ### Inputs
 `TEntry` and `TCombobox`: Well field, ink text, 1px Rule border turning Link on focus, 5px 8px padding, square; readonly comboboxes keep the Well field with a Raised arrow area. Placeholders render in Faint. Field labels sit 4px above in `FieldLabel.TLabel` (Small Bold, muted). List editors pair a combobox and a plus button with a padded Listbox (Well, 8px 4px inner padding) and a column of icon buttons.
@@ -321,7 +321,7 @@ A stack of full-width rows above the scorebug, problems first then notes, at mos
 `settings_column`: a panel headed by a full-width plate (`App.Plate.TLabel` on Broadcast Black, `Twitch.Plate.TLabel` purple, `Kick.Plate.TLabel` green; uppercase Plate type, 6px 18px 4px padding), body padded 16px 18px 18px.
 
 ### Tables, Log and Progress
-`Treeview` rows on the Well at linespace + 12px; headings in Small Bold muted on the panel. The watched channel row is tinted Twitch Tint; offline rows Faint, pending rows Muted. The activity log is a Well text area with tab stops aligning a faint timestamp column, a Small Bold team marker column (`TWITCH` lilac, `KICK` volt) and the message; claims are bold Loot Text. Progress bars: `Twitch/Kick.Thin.Horizontal.TProgressbar` (5px, team text colour), `Loot.Thin` (5px amber), default 8px amber, all on a Rule trough.
+`Treeview` rows on the Well at linespace + 12px; headings in Small Bold muted on the panel. The watched channel row is tinted Twitch Tint; offline rows Faint, pending rows Muted. Each activity log is a Well text area with a tab stop aligning the message after a faint timestamp; long messages wrap at word boundaries with a hanging indent under the message, so there's no horizontal scrollbar. Claims are bold Loot Text. Progress bars: `Twitch/Kick.Thin.Horizontal.TProgressbar` (5px, team text colour), `Loot.Thin` (5px amber), default 8px amber, all on a Rule trough.
 
 ## Do's and Don'ts
 
@@ -341,5 +341,5 @@ A stack of full-width rows above the scorebug, problems first then notes, at mos
 - **Don't** use amber for warnings or calls to action, or red for anything the user can't act on.
 - **Don't** add drop shadows, bevels, rounded panels or rounded buttons; only the checkbox indicator has 4px corners.
 - **Don't** slant anything outside the scorebug band.
-- **Don't** set body text, buttons or inputs in the condensed display face, or uppercase anything outside plates, the scorebug's caption and chip, and the log's team markers.
+- **Don't** set body text, buttons or inputs in the condensed display face, or uppercase anything outside plates and the scorebug's caption and chip.
 - **Don't** use emoji or text glyphs as icons; draw them in `IconSet` at 16px with 1.75px strokes.

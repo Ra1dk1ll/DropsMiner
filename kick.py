@@ -430,6 +430,10 @@ class KickMiner:
         self.campaigns: list[KickCampaign] = []
         self.watching: KickChannel | None = None
         self.watching_campaign: KickCampaign | None = None
+        # the live channels found for the campaign being mined, best first
+        self.channel_choices: list[KickChannel] = []
+        # a channel the user picked: kept for as long as it can earn a wanted campaign
+        self._preferred: str | None = None
         self._bad_channels: dict[str, datetime] = {}
 
     @property
@@ -456,6 +460,15 @@ class KickMiner:
                 await self._task
             self._task = None
         await self._close_session()
+
+    def switch_channel(self, slug: str) -> None:
+        """
+        Switch to the given channel, picked by the user, and stay on it for as long as it can
+        progress one of the wanted campaigns.
+        """
+        self._preferred = slug
+        self._bad_channels.pop(slug, None)
+        self.wake()
 
     def wake(self) -> None:
         """
@@ -1045,6 +1058,13 @@ class KickMiner:
         return True
 
     async def find_channel(self, campaign: KickCampaign) -> KickChannel | None:
+        candidates = await self.find_candidates(campaign)
+        return candidates[0] if candidates else None
+
+    async def find_candidates(self, campaign: KickCampaign) -> list[KickChannel]:
+        """
+        The live channels that can progress the campaign, most viewers first.
+        """
         if campaign.channel_slugs:
             # restricted campaign - only these channels can progress it
             slugs = campaign.channel_slugs
@@ -1052,7 +1072,7 @@ class KickMiner:
             slugs = await self.get_live_slugs(campaign.game)
         slugs = [s for s in slugs if not self._is_bad(s)][:MAX_CHANNEL_CANDIDATES]
         if not slugs:
-            return None
+            return []
         semaphore = asyncio.Semaphore(4)
 
         async def check(slug: str) -> KickChannel | None:
@@ -1075,10 +1095,8 @@ class KickMiner:
                 and self._category_ok(campaign, channel)
             )
         ]
-        if not candidates:
-            return None
         candidates.sort(key=lambda ch: ch.viewers, reverse=True)
-        return candidates[0]
+        return candidates
 
     @staticmethod
     def _category_ok(campaign: KickCampaign, channel: KickChannel) -> bool:
@@ -1090,11 +1108,50 @@ class KickMiner:
 
     async def _select(self) -> tuple[KickCampaign, KickChannel] | None:
         self._gui.set_status(_("gui", "kick", "gathering"))
+        if self._preferred is not None:
+            target = await self._select_preferred(self._preferred)
+            if target is not None:
+                return target
+            self._print(_("kick", "cant_switch").format(channel=self._preferred))
+            self._preferred = None
         for campaign in self.wanted_campaigns():
-            channel = await self.find_channel(campaign)
-            if channel is not None:
+            candidates = await self.find_candidates(campaign)
+            if candidates:
+                self._set_choices(candidates)
+                return campaign, candidates[0]
+        self._set_choices([])
+        return None
+
+    async def _select_preferred(self, slug: str) -> tuple[KickCampaign, KickChannel] | None:
+        """
+        The campaign the user's chosen channel can progress, if any.
+        """
+        if self._is_bad(slug):
+            return None
+        try:
+            channel = await self.get_channel(slug)
+        except KickBlocked:
+            raise
+        except KickException as exc:
+            kick_logger.info(f"Kick channel check failed for {slug}: {exc}")
+            return None
+        if channel is None or not channel.live or channel.id is None:
+            return None
+        for campaign in self.wanted_campaigns():
+            if campaign.channel_slugs:
+                # restricted campaign - only its own channels count
+                fits = slug in campaign.channel_slugs and self._category_ok(campaign, channel)
+            else:
+                fits = channel.category is not None and campaign.game.matches(channel.category)
+            if fits:
+                choices = [ch for ch in self.channel_choices if ch.slug != slug]
+                self._set_choices([channel, *choices])
                 return campaign, channel
         return None
+
+    def _set_choices(self, channels: list[KickChannel]) -> None:
+        self.channel_choices = channels
+        self._gui.set_channel_choices(channels)
 
     async def _watch(self, campaign: KickCampaign, channel: KickChannel) -> None:
         self.watching = channel
