@@ -1183,7 +1183,6 @@ class Scorebug:
         }
         self._pending: str | None = None
         self._flash: dict[str, int] = {}
-        self.stacked: bool = False
         self.canvas.bind("<Configure>", lambda event: self.redraw())
 
     FLASH_STEPS = 12
@@ -1250,27 +1249,9 @@ class Scorebug:
             return
         p = self._manager.palette
         canvas.configure(background=p.ground)
-        if self.stacked:
-            # narrow window: Twitch's row above Kick's, each the full width
-            for row, (platform, mirrored) in enumerate((("twitch", False), ("kick", True))):
-                start = len(canvas.find_all())
-                self._draw_side(platform, width, width, mirrored, p)
-                for item in canvas.find_all()[start:]:
-                    canvas.move(item, 0, row * (self.STACKED_HEIGHT + self.ROW_GAP))
-            return
         half = (width - self.GAP) / 2
         for platform, mirrored in (("twitch", False), ("kick", True)):
             self._draw_side(platform, half, width, mirrored, p)
-
-    ROW_GAP = 8
-    STACKED_HEIGHT = 84  # each row, when the two sides are stacked
-
-    def set_stacked(self, stacked: bool) -> None:
-        if stacked != self.stacked:
-            self.stacked = stacked
-            height = self.STACKED_HEIGHT * 2 + self.ROW_GAP if stacked else self.HEIGHT
-            self.canvas.configure(height=height)
-            self.redraw()
 
     def _draw_side(
         self, platform: str, half: float, width: float, mirrored: bool, p: Palette
@@ -1278,7 +1259,7 @@ class Scorebug:
         canvas = self.canvas
         fonts = self._manager._fonts
         side = self._sides[platform]
-        H = self.STACKED_HEIGHT if self.stacked else self.HEIGHT
+        H = self.HEIGHT
         K = self.SLANT
         S = self.SEAM
         plate_fill = p.twitch if platform == "twitch" else p.kick
@@ -1407,13 +1388,6 @@ class AlertStrip:
         ] = {}
         self._expanded: bool = False
         self._dismiss: dict[str, abc.Callable[[], Any]] = {}
-        # in a narrow window only the first alert shows, the rest behind "+N more"
-        self.narrow: bool = False
-
-    def set_narrow(self, narrow: bool) -> None:
-        if narrow != self.narrow:
-            self.narrow = narrow
-            self._rebuild()
 
     MAX_ROWS = 2
 
@@ -1475,10 +1449,9 @@ class AlertStrip:
         # problems first, then notes; only the first few, so the overview keeps its shape
         alerts = sorted(self._alerts.items(), key=lambda item: item[1][3])
         hidden = 0
-        max_rows = 1 if self.narrow else self.MAX_ROWS
-        if not self._expanded and len(alerts) > max_rows:
-            hidden = len(alerts) - max_rows
-            alerts = alerts[:max_rows]
+        if not self._expanded and len(alerts) > self.MAX_ROWS:
+            hidden = len(alerts) - self.MAX_ROWS
+            alerts = alerts[:self.MAX_ROWS]
         for row, (key, (text, action, command, note)) in enumerate(alerts):
             kind = "Note" if note else "Alert"
             line = ttk.Frame(frame, style=f"{kind}.TFrame", padding=(14, 8))
@@ -1541,7 +1514,6 @@ class PlatformCard:
     """
     MAX_CLAIMED = 1
     MAX_NEXT = 2
-    PICKER_WIDTH = 26
 
     def __init__(self, manager: GUIManager, master: ttk.Widget, *, platform: str, title: str):
         self._manager = manager
@@ -1599,11 +1571,9 @@ class PlatformCard:
         self._picker_var = StringVar(body)
         self._picker_style = f"{platform.capitalize()}Picker.TCombobox"
         self._popdown_extra: int = 0
-        self._compact: bool = False
-        self._rows: list[tuple[str, str, str]] = []
         self._picker_box = SelectCombobox(
             self._picker,
-            width=self.PICKER_WIDTH,
+            width=26,
             style=self._picker_style,
             postcommand=self._widen_popdown,
             textvariable=self._picker_var,
@@ -1696,9 +1666,8 @@ class PlatformCard:
         width = event.width - 36 - WRAP_SLACK
         for label in (self._game_label, self._campaign_label, self._campaign_line):
             wrap_to(label, width)
-        # the status shares its row with the channel picker, when it's shown
-        picker = self._picker.winfo_reqwidth() + 12 if self._picker.winfo_manager() else 0
-        wrap_to(self._status_label, width - picker)
+        # the status shares its row with the channel picker
+        wrap_to(self._status_label, width - 370)
 
     # chip and status
     def set_chip_map(self, mapping: dict[str, str]) -> None:
@@ -1790,19 +1759,12 @@ class PlatformCard:
             )
             self._scorebug.update(self.platform, clock=drop_remaining)
 
-    def set_compact(self, compact: bool) -> None:
-        if compact != self._compact:
-            self._compact = compact
-            self._picker_box.configure(width=self.PICKER_WIDTH - (6 if compact else 0))
-            self.set_drops(self._rows)
-
     def set_drops(self, rows: list[tuple[str, str, str]]) -> None:
         """
         rows: (reward name, state, detail), state being "claimed", "current" or "next",
         in the order they're earned. Shows the last claimed ones, the current one,
         and the next few.
         """
-        self._rows = rows
         frame = self._drops
         for child in frame.winfo_children():
             child.destroy()
@@ -1813,8 +1775,7 @@ class PlatformCard:
         if current is None:
             current = next((i for i, row in enumerate(rows) if row[1] != "claimed"), len(rows))
         start = max(0, current - self.MAX_CLAIMED)
-        # a narrow window shows one drop less, to keep room for the activity log
-        end = min(len(rows), current + 1 + self.MAX_NEXT - self._compact)
+        end = min(len(rows), current + 1 + self.MAX_NEXT)
         hidden = len(rows) - (end - start)
         icons = self._manager.icons
         team = "twitch_text" if self.platform == "twitch" else "kick_text"
@@ -2507,22 +2468,18 @@ class InventoryOverview:
         # Filtering options: a toolbar over the campaigns
         filter_frame = ttk.Frame(master)
         filter_frame.grid(column=0, row=0, columnspan=2, sticky="ew", pady=(0, 12))
-        self._filter_show = ttk.Label(
+        ttk.Label(
             filter_frame, text=plain(_("gui", "inventory", "filter", "show")), style="Muted.TLabel"
-        )
-        self._filter_show.grid(column=0, row=0, padx=(0, 14))
-        self._filter_checks: list[ttk.Checkbutton] = []
+        ).grid(column=0, row=0, padx=(0, 14))
         for icolumn, name in enumerate(
             ("not_linked", "upcoming", "expired", "excluded", "finished"), start=1
         ):
-            check = ttk.Checkbutton(
+            ttk.Checkbutton(
                 filter_frame,
                 text=plain(_("gui", "inventory", "filter", name)),
                 variable=self._filters[name],
                 command=self.refresh,
-            )
-            check.grid(column=icolumn, row=0, padx=(0, 18))
-            self._filter_checks.append(check)
+            ).grid(column=icolumn, row=0, padx=(0, 18))
         filter_frame.columnconfigure(icolumn + 1, weight=1)
         # Inventory view
         self._canvas = tk.Canvas(master, scrollregion=(0, 0, 0, 0))
@@ -2549,9 +2506,6 @@ class InventoryOverview:
         self._tiles: dict[ttk.Frame, list[ttk.Frame]] = {}
         self._layouts: dict[ttk.Frame, list[tuple[int, int]]] = {}
         self._min_width: int = 0
-        # per card: the width of its info, and of its tray holding its widest drop
-        self._card_sizes: dict[ttk.Frame, tuple[int, int]] = {}
-        self._compact: bool = False
         # cards change height as their drops re-wrap: keep the scrollable area in step
         self._main_frame.bind(
             "<Configure>",
@@ -2672,32 +2626,6 @@ class InventoryOverview:
             return True
         frame.grid_remove()
         return False
-
-    def set_compact(self, compact: bool) -> None:
-        set_filters_compact(self._filter_show, self._filter_checks, compact)
-        if compact != self._compact:
-            self._compact = compact
-            for tray in self._tiles:
-                self._place_tray(tray)
-            self._update_min_width()
-            self._canvas_update()
-
-    def _place_tray(self, tray: ttk.Frame) -> None:
-        # in a narrow window, the drops go under the campaign's info, at the full card width
-        if self._compact:
-            tray.grid_configure(column=0, row=5, columnspan=4, rowspan=1, padx=0, pady=(12, 0))
-        else:
-            tray.grid_configure(column=3, row=0, columnspan=1, rowspan=5, padx=(14, 0), pady=0)
-
-    def _update_min_width(self) -> None:
-        self._min_width = max(
-            (
-                # info already counts the card's padding
-                max(info, tray + 32) if self._compact else info + tray
-                for info, tray in self._card_sizes.values()
-            ),
-            default=0,
-        )
 
     def current_games(self) -> list[str]:
         """
@@ -2917,10 +2845,11 @@ class InventoryOverview:
         # the narrowest the cards can get: the campaign's info and its widest drop
         drops_row.update_idletasks()
         widest = max((tile.winfo_reqwidth() for tile in tiles), default=0)
-        info = campaign_frame.winfo_reqwidth() - drops_row.winfo_reqwidth()
-        self._card_sizes[drops_row] = (info, widest + 2 * self.TRAY_PADDING[0])
-        self._place_tray(drops_row)
-        self._update_min_width()
+        card_min = (
+            campaign_frame.winfo_reqwidth() - drops_row.winfo_reqwidth()
+            + widest + 2 * self.TRAY_PADDING[0]
+        )
+        self._min_width = max(self._min_width, card_min)
         if self._is_shown():
             self._update_visibility(campaign)
             self._canvas_update()
@@ -2931,7 +2860,6 @@ class InventoryOverview:
         self._manager.check_suggestions()
         self._tiles.clear()
         self._layouts.clear()
-        self._card_sizes.clear()
         self._min_width = 0
         for child in self._main_frame.winfo_children():
             child.destroy()
@@ -3037,20 +2965,6 @@ def follow_width(label: ttk.Label, container: ttk.Widget, *, margin: int = 0) ->
         wrap_to(label, event.width - margin - WRAP_SLACK)
 
     container.bind("<Configure>", wrap, add="+")
-
-
-def set_filters_compact(
-    show: ttk.Label, checks: list[ttk.Checkbutton], compact: bool
-) -> None:
-    """
-    In a narrow window, the campaign filters drop their "Show:" label and sit closer.
-    """
-    if compact:
-        show.grid_remove()
-    else:
-        show.grid()
-    for check in checks:
-        check.grid_configure(padx=(0, 8 if compact else 18))
 
 
 def field_label(master: ttk.Widget, text: str, row: int, *, top: int = 14) -> None:
@@ -3759,20 +3673,16 @@ class KickTab:
         }
         filter_frame = ttk.Frame(campaigns)
         filter_frame.grid(column=0, row=0, sticky="ew", pady=(0, 12))
-        self._filter_show = ttk.Label(
+        ttk.Label(
             filter_frame, text=plain(_("gui", "inventory", "filter", "show")), style="Muted.TLabel"
-        )
-        self._filter_show.grid(column=0, row=0, padx=(0, 14))
-        self._filter_checks: list[ttk.Checkbutton] = []
+        ).grid(column=0, row=0, padx=(0, 14))
         for icolumn, name in enumerate(self._filters, start=1):
-            check = ttk.Checkbutton(
+            ttk.Checkbutton(
                 filter_frame,
                 text=plain(_("gui", "inventory", "filter", name)),
                 variable=self._filters[name],
                 command=self.refilter,
-            )
-            check.grid(column=icolumn, row=0, padx=(0, 18))
-            self._filter_checks.append(check)
+            ).grid(column=icolumn, row=0, padx=(0, 18))
         self._all_campaigns: list[KickCampaign] = []
         self._scroll = ScrollFrame(campaigns)
         self._scroll.frame.grid(column=0, row=1, sticky="nsew")
@@ -4130,9 +4040,6 @@ class KickTab:
             for campaign in campaigns
         )
 
-    def set_compact(self, compact: bool) -> None:
-        set_filters_compact(self._filter_show, self._filter_checks, compact)
-
     def current_games(self) -> list[str]:
         """
         The games of the Kick campaigns running now that still have drops to earn.
@@ -4385,8 +4292,6 @@ class HelpTab:
         right = ttk.Frame(master)
         right.grid(column=1, row=0, sticky="nsew")
         right.columnconfigure(0, weight=1)
-        self._master = master
-        self._right = right
 
         def panel(parent: ttk.Widget, row: int, title: str) -> ttk.Frame:
             frame = ttk.Frame(parent, style="Panel.TFrame", padding=(18, 14, 18, 16))
@@ -4484,18 +4389,6 @@ class HelpTab:
             style="Danger.TButton",
         )
         self._invalidate_button.grid(column=0, row=2, columnspan=2, sticky="w", pady=(10, 0))
-
-    def set_narrow(self, narrow: bool) -> None:
-        """
-        In a narrow window, the connection details and the token panel go under the rest.
-        """
-        if narrow:
-            self.scroll.frame.grid_configure(columnspan=2, padx=0)
-            self._right.grid_configure(column=0, row=1, columnspan=2, pady=(12, 0))
-            self._master.rowconfigure(1, weight=0)
-        else:
-            self.scroll.frame.grid_configure(columnspan=1, padx=(0, 12))
-            self._right.grid_configure(column=1, row=0, columnspan=1, pady=0)
 
     def invalidate_token(self) -> None:
         # sync to async bridge
@@ -4618,14 +4511,13 @@ class GUIManager:
             self._brand_image = PhotoImage(
                 master=root, image=image.convert("RGBA").resize((24, 24), Image_module.Resampling.LANCZOS)
             )
-        self._brand = ttk.Label(
+        ttk.Label(
             top,
             text="VibeDropsMiner",
             image=self._brand_image,  # type: ignore[arg-type]
             compound="left",
             style="Brand.TLabel",
-        )
-        self._brand.grid(column=0, row=0, sticky="w", padx=(0, 32))
+        ).grid(column=0, row=0, sticky="w", padx=(0, 32))
         content = ttk.Frame(root_frame)
         content.grid(column=0, row=1, sticky="nsew")
         self.nav = NavBar(self, top, content)
@@ -4669,8 +4561,6 @@ class GUIManager:
         overview.rowconfigure(3, weight=1, minsize=170)
         twitch_bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
         twitch_bottom.grid(column=0, row=3, sticky="nsew", padx=(0, 7), pady=(12, 0))
-        self._overview = overview
-        self._twitch_bottom = twitch_bottom
         twitch_bottom.columnconfigure(0, weight=1)
         twitch_bottom.rowconfigure(1, weight=1)
         twitch_header = ttk.Frame(twitch_bottom, style="Panel.TFrame")
@@ -4687,21 +4577,6 @@ class GUIManager:
         self.channels = ChannelList(self, twitch_bottom, twitch_header)
         kick_bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
         kick_bottom.grid(column=1, row=3, sticky="nsew", padx=(7, 0), pady=(12, 0))
-        self._kick_bottom = kick_bottom
-        # narrow window: one team at a time below the scorebug, picked with this
-        self._team_var = StringVar(overview, "twitch")
-        self._team_bar = ttk.Frame(overview, style="SegmentBar.TFrame")
-        for column, platform in enumerate(("twitch", "kick")):
-            ttk.Radiobutton(
-                self._team_bar,
-                text=_("gui", "tabs", platform),
-                image=self.icons.get("disc", platform),  # type: ignore[arg-type]
-                compound="left",
-                value=platform,
-                variable=self._team_var,
-                command=self._layout_overview,
-                style="Segment.TRadiobutton",
-            ).grid(column=column, row=0)
         kick_bottom.columnconfigure(0, weight=1)
         kick_bottom.rowconfigure(1, weight=1)
         kick_header = ttk.Frame(kick_bottom, style="Panel.TFrame")
@@ -4746,35 +4621,18 @@ class GUIManager:
         # Settings: the app, Twitch and Kick, side by side
         for column in range(3):
             settings_page.columnconfigure(column, weight=1, uniform="settings")
-        settings_page.rowconfigure(1, weight=1)
+        settings_page.rowconfigure(0, weight=1)
         app_column = settings_column(settings_page, title=_("gui", "settings", "app"), plate="App")
-        app_column.grid(column=0, row=1, sticky="nsew", padx=(0, 7))
+        app_column.grid(column=0, row=0, sticky="nsew", padx=(0, 7))
         twitch_column = settings_column(
             settings_page, title=_("gui", "tabs", "twitch"), plate="Twitch"
         )
-        twitch_column.grid(column=1, row=1, sticky="nsew", padx=7)
+        twitch_column.grid(column=1, row=0, sticky="nsew", padx=7)
         kick_column = settings_column(settings_page, title=_("gui", "tabs", "kick"), plate="Kick")
-        kick_column.grid(column=2, row=1, sticky="nsew", padx=(7, 0))
-        self._settings_page = settings_page
-        self._settings_columns = (app_column, twitch_column, kick_column)
-        # narrow window: one settings column at a time, picked with this
-        self._settings_var = IntVar(settings_page, 0)
-        self._settings_bar = ttk.Frame(settings_page, style="SegmentBar.TFrame")
-        for column, name in enumerate((
-            _("gui", "settings", "app"), _("gui", "tabs", "twitch"), _("gui", "tabs", "kick")
-        )):
-            ttk.Radiobutton(
-                self._settings_bar,
-                text=name,
-                value=column,
-                variable=self._settings_var,
-                command=self._layout_settings,
-                style="Segment.TRadiobutton",
-            ).grid(column=column, row=0)
+        kick_column.grid(column=2, row=0, sticky="nsew", padx=(7, 0))
         # one reload for both platforms, under both of their columns
         reload_bar = ttk.Frame(settings_page, style="Panel.TFrame", padding=(18, 12))
-        reload_bar.grid(column=1, row=2, columnspan=2, sticky="ew", padx=(7, 0), pady=(12, 0))
-        self._reload_bar = reload_bar
+        reload_bar.grid(column=1, row=1, columnspan=2, sticky="ew", padx=(7, 0), pady=(12, 0))
         reload_bar.columnconfigure(0, weight=1)
         reload_label = ttk.Label(
             reload_bar,
@@ -4827,9 +4685,6 @@ class GUIManager:
         root.bind_all("<Control-ISO_Left_Tab>", lambda e: self.nav.step(-1))
         for index in range(4):
             root.bind_all(f"<Control-Key-{index + 1}>", partial(self._select_page, index))
-        # below a width, the pages switch to a narrow layout
-        self._narrow: bool = False
-        root.bind("<Configure>", self._on_resize, add="+")
 
         # register logging handler
         self._handler = _TKOutputHandler(self)
@@ -5051,85 +4906,8 @@ class GUIManager:
         self._twitch.change_state(State.INVENTORY_FETCH)
         self._twitch.kick.reload()
 
-    # the narrowest the window can be made. Below NARROW_BELOW the pages switch to a one-column
-    # layout, and back above WIDE_FROM - the gap keeps it from flipping on the edge; with
-    # MIN_WIDTH above NARROW_BELOW, the one-column layout isn't used
+    # the narrowest the window can be made (wider if the content needs it)
     MIN_WIDTH = 1250
-    NARROW_BELOW = 1000
-    WIDE_FROM = 1040
-
-    def _on_resize(self, event: tk.Event[tk.Misc]) -> None:
-        if event.widget is not self._root:
-            return
-        if self._narrow and event.width >= self.WIDE_FROM:
-            self._set_narrow(False)
-        elif not self._narrow and event.width < self.NARROW_BELOW:
-            self._set_narrow(True)
-
-    def _set_narrow(self, narrow: bool) -> None:
-        self._narrow = narrow
-        # the name next to the logo makes room for the tabs
-        self._brand.configure(
-            text='' if narrow else "VibeDropsMiner", compound="image" if narrow else "left"
-        )
-        self._brand.grid_configure(padx=(0, 16 if narrow else 32))
-        self.scorebug.set_stacked(narrow)
-        self.alerts.set_narrow(narrow)
-        self.twitch_card.set_compact(narrow)
-        self.kick_card.set_compact(narrow)
-        self._layout_overview()
-        self._layout_settings()
-        self.help.set_narrow(narrow)
-        self.inv.set_compact(narrow)
-        self.kick.set_compact(narrow)
-
-    def _layout_overview(self) -> None:
-        overview = self._overview
-        teams = {
-            "twitch": (self.twitch_card.frame, self._twitch_bottom),
-            "kick": (self.kick_card.frame, self._kick_bottom),
-        }
-        if not self._narrow:
-            self._team_bar.grid_remove()
-            for column, (card, bottom) in enumerate(teams.values()):
-                padx = (0, 7) if column == 0 else (7, 0)
-                card.grid(column=column, row=2, columnspan=1, sticky="nsew", padx=padx,
-                          pady=(12, 0))
-                bottom.grid(column=column, row=3, columnspan=1, sticky="nsew", padx=padx,
-                            pady=(12, 0))
-            overview.rowconfigure(3, weight=1, minsize=170)
-            overview.rowconfigure(4, weight=0, minsize=0)
-            return
-        # one team at a time; both clocks stay on the stacked scorebug above
-        self._team_bar.grid(column=0, row=2, columnspan=2, sticky="w", pady=(12, 0))
-        shown = self._team_var.get()
-        for platform, (card, bottom) in teams.items():
-            if platform == shown:
-                card.grid(column=0, row=3, columnspan=2, sticky="nsew", padx=0, pady=(10, 0))
-                bottom.grid(column=0, row=4, columnspan=2, sticky="nsew", padx=0, pady=(12, 0))
-            else:
-                card.grid_remove()
-                bottom.grid_remove()
-        overview.rowconfigure(3, weight=0, minsize=0)
-        overview.rowconfigure(4, weight=1, minsize=100)
-
-    def _layout_settings(self) -> None:
-        columns = self._settings_columns
-        if not self._narrow:
-            self._settings_bar.grid_remove()
-            for index, column in enumerate(columns):
-                padx = ((0, 7), 7, (7, 0))[index]
-                column.grid(column=index, row=1, columnspan=1, sticky="nsew", padx=padx)
-            self._reload_bar.grid(column=1, row=2, columnspan=2, sticky="ew", padx=(7, 0))
-            return
-        self._settings_bar.grid(column=0, row=0, columnspan=3, sticky="w", pady=(0, 12))
-        shown = self._settings_var.get()
-        for index, column in enumerate(columns):
-            if index == shown:
-                column.grid(column=0, row=1, columnspan=3, sticky="nsew", padx=0)
-            else:
-                column.grid_remove()
-        self._reload_bar.grid(column=0, row=2, columnspan=3, sticky="ew", padx=0)
 
     def check_suggestions(self) -> None:
         """
