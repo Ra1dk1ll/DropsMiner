@@ -321,7 +321,7 @@ A stack of full-width rows above the scorebug, problems first then notes, at mos
 `settings_column`: a panel headed by a full-width plate (`App.Plate.TLabel` on Broadcast Black, `Twitch.Plate.TLabel` purple, `Kick.Plate.TLabel` green; uppercase Plate type, 6px 18px 4px padding), body padded 16px 18px 18px.
 
 ### Tables, Log and Progress
-`Treeview` rows on the Well at linespace + 12px; headings in Small Bold muted on the panel. The watched channel row is tinted Twitch Tint; offline rows Faint, pending rows Muted. Double-clicking a channel switches to it. Each activity log is a Well text area with a tab stop aligning the message after a faint timestamp; claims are bold Loot Text. Progress bars: `Twitch/Kick.Thin.Horizontal.TProgressbar` (5px, team text colour), `Loot.Thin` (5px amber), default 8px amber, all on a Rule trough.
+`Treeview` rows on the Well at linespace + 12px; headings in Small Bold muted on the panel. The watched channel row is tinted Twitch Tint; offline rows Faint, pending rows Muted. Double-clicking a channel switches to it. Each activity log is a Well text area with a tab stop aligning the message after a faint timestamp; long messages wrap at word boundaries with a hanging indent under the message, so there's no horizontal scrollbar. Claims are bold Loot Text. Progress bars: `Twitch/Kick.Thin.Horizontal.TProgressbar` (5px, team text colour), `Loot.Thin` (5px amber), default 8px amber, all on a Rule trough.
 
 ## Do's and Don'ts
 

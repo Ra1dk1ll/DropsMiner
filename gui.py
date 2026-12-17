@@ -1867,13 +1867,13 @@ class ConsoleOutput:
         self.frame = frame = ttk.Frame(master, style="Panel.TFrame")
         frame.rowconfigure(0, weight=1)  # let the text expand
         frame.columnconfigure(0, weight=1)
-        xscroll = ttk.Scrollbar(frame, orient="horizontal")
         yscroll = ttk.Scrollbar(frame, orient="vertical")
+        # half the window wide: long messages wrap, indented under the message
         self._text = tk.Text(
             frame,
             width=40,
             height=6,
-            wrap="none",
+            wrap="word",
             state="disabled",
             relief="flat",
             borderwidth=0,
@@ -1883,13 +1883,10 @@ class ConsoleOutput:
             spacing3=2,
             highlightthickness=0,
             exportselection=False,
-            xscrollcommand=xscroll.set,
             yscrollcommand=yscroll.set,
         )
-        xscroll.config(command=self._text.xview)
         yscroll.config(command=self._text.yview)
         self._text.grid(column=0, row=0, sticky="nsew")
-        xscroll.grid(column=0, row=1, sticky="ew")
         yscroll.grid(column=1, row=0, sticky="ns")
         # message prefixes that get highlighted
         self._loot_markers: list[str] = [
@@ -1904,10 +1901,10 @@ class ConsoleOutput:
         text = self._text
         text.config(state="normal")
         for line in message.split('\n'):
-            text.insert("end", stamp, "stamp")
-            text.insert("end", "\t")
+            text.insert("end", stamp, ("stamp", "line"))
+            text.insert("end", "\t", "line")
             tags = ("loot",) if any(marker in line for marker in self._loot_markers) else ()
-            text.insert("end", f"{line}\n", tags)
+            text.insert("end", f"{line}\n", ("line", *tags))
         text.see("end")  # scroll to the newly added line
         text.config(state="disabled")
 
@@ -1922,8 +1919,11 @@ class ConsoleOutput:
         )
         self._text.tag_configure("stamp", foreground=palette.faint)
         self._text.tag_configure("loot", foreground=palette.loot_text, font=fonts["body_bold"])
-        # the messages line up after the timestamps
-        self._text.configure(tabs=(fonts["body"].measure("00:00:00 PM") + 12,))
+        # the messages line up after the timestamps, wrapped lines too
+        sample = datetime(2000, 1, 1, 22, 22, 22).strftime("%X")
+        indent = fonts["body"].measure(sample) + 16
+        self._text.configure(tabs=(indent,))
+        self._text.tag_configure("line", lmargin2=indent)
 
 
 class _Buttons(TypedDict):
