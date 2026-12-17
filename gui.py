@@ -4871,11 +4871,13 @@ class GUIManager:
         # clamp minimum window size - measured with the theme applied, as its fonts,
         # paddings and wrap widths decide how much room everything needs
         root.update_idletasks()
-        root.minsize(width=self.MIN_WIDTH, height=root.winfo_reqheight())
+        # at least MIN_WIDTH wide, or wider if the content needs it (translations, scaling)
+        min_width = max(root.winfo_reqwidth(), self.MIN_WIDTH)
+        root.minsize(width=min_width, height=root.winfo_reqheight())
         # Give the window a size of its own. Left alone, Tk resizes the window to whatever
         # its content asks for, every time that changes - text wrapping to the window's width
         # can then keep resizing it. A bit of extra height leaves room for the problem strip.
-        width = root.winfo_reqwidth()
+        width = min_width
         height = max(root.winfo_reqheight(), min(900, root.winfo_screenheight() - 80))
         root.geometry(f"{width}x{height}")
         # stay hidden in tray if needed, otherwise show the window when everything's ready
@@ -5049,9 +5051,10 @@ class GUIManager:
         self._twitch.change_state(State.INVENTORY_FETCH)
         self._twitch.kick.reload()
 
-    # the window can be made as narrow as MIN_WIDTH: below NARROW_BELOW the pages switch to a
-    # one-column layout, and back above WIDE_FROM - the gap keeps it from flipping on the edge
-    MIN_WIDTH = 600
+    # the narrowest the window can be made. Below NARROW_BELOW the pages switch to a one-column
+    # layout, and back above WIDE_FROM - the gap keeps it from flipping on the edge; with
+    # MIN_WIDTH above NARROW_BELOW, the one-column layout isn't used
+    MIN_WIDTH = 1250
     NARROW_BELOW = 1000
     WIDE_FROM = 1040
 
