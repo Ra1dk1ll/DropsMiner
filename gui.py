@@ -199,6 +199,27 @@ def unprefixed(text: str, prefix: str = "Kick ") -> str:
     return plain(text[len(prefix):] if text.startswith(prefix) else text)
 
 
+# spare pixels left when text wraps to its container's width: how wide a wrapped line
+# measures can differ by a pixel or two from the wrap width (display scaling on Windows),
+# and a label asking for more than its container has would make the layout grow forever
+WRAP_SLACK = 12
+
+
+def wrap_to(label: ttk.Label, width: int) -> None:
+    """
+    Set the label's wrap width, ignoring the tiny sizes a minimized or not yet shown window
+    reports, and changes too small to matter, so the layout settles instead of looping.
+    """
+    if width < 120:
+        return
+    try:
+        current = int(float(str(label.cget("wraplength") or 0)))
+    except ValueError:
+        current = 0
+    if abs(current - width) >= 4:
+        label.configure(wraplength=width)
+
+
 def plain(text: str) -> str:
     """
     Strip the trailing status glyphs and colons some translated strings carry,
@@ -1368,9 +1389,17 @@ class AlertStrip:
         note: bool = False,
     ) -> None:
         alert = (text, action, command, note)
-        if self._alerts.get(key) != alert:
-            self._alerts[key] = alert
+        previous = self._alerts.get(key)
+        self._alerts[key] = alert
+        # a new command alone (like a fresh link to open) doesn't need the strip rebuilt:
+        # the buttons look their command up when pressed
+        if previous is None or previous[:2] + previous[3:] != alert[:2] + alert[3:]:
             self._rebuild()
+
+    def _run(self, key: str) -> None:
+        alert = self._alerts.get(key)
+        if alert is not None and alert[2] is not None:
+            alert[2]()
 
     def hide(self, key: str) -> None:
         if self._alerts.pop(key, None) is not None:
@@ -1386,12 +1415,12 @@ class AlertStrip:
             return
         icons = self._manager.icons
         # problems first, then notes; only the first few, so the overview keeps its shape
-        alerts = sorted(self._alerts.values(), key=lambda alert: alert[3])
+        alerts = sorted(self._alerts.items(), key=lambda item: item[1][3])
         hidden = 0
         if not self._expanded and len(alerts) > self.MAX_ROWS:
             hidden = len(alerts) - self.MAX_ROWS
             alerts = alerts[:self.MAX_ROWS]
-        for row, (text, action, command, note) in enumerate(alerts):
+        for row, (key, (text, action, command, note)) in enumerate(alerts):
             kind = "Note" if note else "Alert"
             line = ttk.Frame(frame, style=f"{kind}.TFrame", padding=(14, 8))
             line.grid(column=0, row=row, sticky="ew", pady=(0 if row == 0 else 2, 0))
@@ -1404,11 +1433,11 @@ class AlertStrip:
             label.grid(column=1, row=0, sticky="w")
             line.bind(
                 "<Configure>",
-                lambda e, label=label: label.configure(wraplength=max(e.width - 260, 200)),
+                lambda e, label=label: wrap_to(label, e.width - 260 - WRAP_SLACK),
             )
             if action and command is not None:
                 ttk.Button(
-                    line, text=action, command=command,
+                    line, text=action, command=partial(self._run, key),
                     style="TButton" if note else "Accent.TButton",
                 ).grid(column=2, row=0, sticky="e", padx=(12, 0))
         if hidden:
@@ -1483,9 +1512,9 @@ class PlatformCard:
         self.clear()
 
     def _wrap(self, event: tk.Event[ttk.Frame]) -> None:
-        width = max(event.width - 36, 160)
+        width = event.width - 36 - WRAP_SLACK
         for label in (self._game_label, self._campaign_label, self._campaign_line):
-            label.configure(wraplength=width)
+            wrap_to(label, width)
 
     # chip and status
     def set_chip_map(self, mapping: dict[str, str]) -> None:
@@ -2682,7 +2711,7 @@ def follow_width(label: ttk.Label, container: ttk.Widget, *, margin: int = 0) ->
     Wrap the label's text at its container's width, instead of a fixed width.
     """
     def wrap(event: tk.Event[ttk.Widget]) -> None:
-        label.configure(wraplength=max(event.width - margin, 120))
+        wrap_to(label, event.width - margin - WRAP_SLACK)
 
     container.bind("<Configure>", wrap, add="+")
 
@@ -2877,12 +2906,6 @@ class SettingsPanel:
         warning_label.grid(column=0, row=(irow := irow + 1), sticky="w", pady=(4, 8))
         follow_width(warning_label, app, margin=60)
 
-        def wrap_checks(event: tk.Event[ttk.Widget]) -> None:
-            manager._style.configure(
-                "Wrap.Panel.TCheckbutton", wraplength=max(event.width - 72, 120)
-            )
-
-        app.bind("<Configure>", wrap_checks, add="+")
         for name in ("enable_badges_emotes", "available_drops_check"):
             ttk.Checkbutton(
                 app,
@@ -3254,6 +3277,7 @@ class KickTab:
         # Kick's campaign and reward images
         self._failed_images: dict[str, datetime] = {}
         self._photos: dict[tuple[str, tuple[int, int]], PhotoImage] = {}
+        self._shown: tuple[Any, ...] | None = None
         self._image_tasks: set[asyncio.Task[None]] = set()
         self._vars: _KickVars = {
             "enabled": IntVar(master, int(self._settings.kick_enabled)),
@@ -3583,8 +3607,29 @@ class KickTab:
             return (_("gui", "kick", "campaign_status", "upcoming"), "PanelMuted.TLabel")
         return (_("gui", "kick", "campaign_status", "active"), "PanelOk.TLabel")
 
+    @staticmethod
+    def _campaigns_shown(campaigns: list[KickCampaign]) -> tuple[Any, ...]:
+        # everything the campaign cards show, to tell whether they need rebuilding
+        return tuple(
+            (
+                campaign.id, campaign.name, campaign.game.name, campaign.game.image_url,
+                campaign.needs_link, campaign.finished, campaign.upcoming,
+                campaign.connect_url, campaign.ends_at, campaign.claimed_rewards,
+                tuple(
+                    (r.name, r.image_url, r.claimed, r.current_minutes, r.required_minutes)
+                    for r in campaign.rewards
+                ),
+            )
+            for campaign in campaigns
+        )
+
     def set_campaigns(self, campaigns: abc.Iterable[KickCampaign]) -> None:
         campaigns = list(campaigns)
+        shown = self._campaigns_shown(campaigns)
+        if shown == self._shown:
+            # nothing on the cards changed: leave them be, so nothing flickers
+            return
+        self._shown = shown
         inner = self._scroll.inner
         for child in inner.winfo_children():
             child.destroy()
@@ -4172,6 +4217,12 @@ class GUIManager:
         # clamp minimum window size (update geometry first)
         root.update_idletasks()
         root.minsize(width=root.winfo_reqwidth(), height=root.winfo_reqheight())
+        # Give the window a size of its own. Left alone, Tk resizes the window to whatever
+        # its content asks for, every time that changes - text wrapping to the window's width
+        # can then keep resizing it. A bit of extra height leaves room for the problem strip.
+        width = root.winfo_reqwidth()
+        height = max(root.winfo_reqheight(), min(860, root.winfo_screenheight() - 80))
+        root.geometry(f"{width}x{height}")
         # register logging handler
         self._handler = _TKOutputHandler(self)
         self._handler.setFormatter(OUTPUT_FORMATTER)
@@ -4607,7 +4658,9 @@ class GUIManager:
                 foreground=[("disabled", p.faint)],
             )
         s.configure("Strong.Panel.TCheckbutton", font=fonts["body_bold"])
-        s.configure("Wrap.Panel.TCheckbutton", wraplength=250)
+        # a fixed wrap width: changing a style re-lays out the whole window,
+        # so it must never follow the window's size
+        s.configure("Wrap.Panel.TCheckbutton", wraplength=fonts["body"].measure("0") * 36)
         # Radiobuttons used as the page tabs and as segmented switches
         s.configure(
             "Nav.TRadiobutton",
