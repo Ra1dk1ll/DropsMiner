@@ -1860,8 +1860,7 @@ class CampaignProgress:
 
 class ConsoleOutput:
     """
-    The activity log, for both platforms. Claimed drops are highlighted in amber,
-    Kick messages are marked in Kick's colour.
+    A platform's activity log, under its team panel. Claimed drops are highlighted in amber.
     """
     def __init__(self, manager: GUIManager, master: ttk.Widget):
         self._manager = manager
@@ -1900,17 +1899,12 @@ class ConsoleOutput:
             ) if marker
         ]
 
-    def print(self, message: str, *, kick: bool = False):
+    def print(self, message: str):
         stamp = datetime.now().strftime("%X")
         text = self._text
         text.config(state="normal")
         for line in message.split('\n'):
             text.insert("end", stamp, "stamp")
-            text.insert("end", "\t")
-            if kick:
-                text.insert("end", "KICK", "kick")
-            else:
-                text.insert("end", "TWITCH", "twitch")
             text.insert("end", "\t")
             tags = ("loot",) if any(marker in line for marker in self._loot_markers) else ()
             text.insert("end", f"{line}\n", tags)
@@ -1928,14 +1922,8 @@ class ConsoleOutput:
         )
         self._text.tag_configure("stamp", foreground=palette.faint)
         self._text.tag_configure("loot", foreground=palette.loot_text, font=fonts["body_bold"])
-        self._text.tag_configure("kick", foreground=palette.kick_text, font=fonts["small_bold"])
-        self._text.tag_configure(
-            "twitch", foreground=palette.twitch_text, font=fonts["small_bold"]
-        )
-        # the timestamps and the platform markers line up in columns
-        stamp_w = fonts["body"].measure("00:00:00 PM") + 12
-        marker_w = fonts["small_bold"].measure("TWITCH") + 14
-        self._text.configure(tabs=(stamp_w, stamp_w + marker_w))
+        # the messages line up after the timestamps
+        self._text.configure(tabs=(fonts["body"].measure("00:00:00 PM") + 12,))
 
 
 class _Buttons(TypedDict):
@@ -4254,27 +4242,51 @@ class GUIManager:
         self._twitch_turn_on.grid_remove()
         self.kick_card = PlatformCard(self, overview, platform="kick", title="Kick")
         self.kick_card.frame.grid(column=1, row=2, sticky="nsew", padx=(7, 0), pady=(12, 0))
-        bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
-        bottom.grid(column=0, row=3, columnspan=2, sticky="nsew", pady=(12, 0))
+        # under each team panel, its own activity log
         overview.rowconfigure(3, weight=1, minsize=170)
-        bottom.columnconfigure(0, weight=1)
-        bottom.rowconfigure(1, weight=1)
-        bottom.columnconfigure(1, weight=1)
-        # the activity log and the Twitch channels, side by side
-        ttk.Label(bottom, text=_("gui", "output"), style="PanelSection.TLabel").grid(
-            column=0, row=0, sticky="w", pady=(0, 6)
+        twitch_bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
+        twitch_bottom.grid(column=0, row=3, sticky="nsew", padx=(0, 7), pady=(12, 0))
+        twitch_bottom.columnconfigure(0, weight=1)
+        twitch_bottom.rowconfigure(1, weight=1)
+        twitch_header = ttk.Frame(twitch_bottom, style="Panel.TFrame")
+        twitch_header.grid(column=0, row=0, sticky="ew", pady=(0, 8))
+        twitch_header.columnconfigure(1, weight=1)
+        # both log headers are the same height, so the two logs line up
+        twitch_header.rowconfigure(0, minsize=34)
+        twitch_body = ttk.Frame(twitch_bottom, style="Panel.TFrame")
+        twitch_body.grid(column=0, row=1, sticky="nsew")
+        # the Twitch log shares its space with the Twitch channels table
+        self.twitch_bottom = NavBar(
+            self, twitch_header, twitch_body, style="Segment", marker=False
         )
-        channels_header = ttk.Frame(bottom, style="Panel.TFrame")
-        channels_header.grid(column=1, row=0, sticky="ew", padx=(14, 0), pady=(0, 6))
-        channels_header.columnconfigure(0, weight=1)
-        ttk.Label(
-            channels_header, text=_("gui", "channels", "name"), style="PanelSection.TLabel"
-        ).grid(column=0, row=0, sticky="w")
-        self.output = ConsoleOutput(self, bottom)
-        self.output.frame.grid(column=0, row=1, sticky="nsew")
-        self.channels = ChannelList(self, bottom, channels_header)
-        self.channels.frame.grid(column=1, row=1, sticky="nsew", padx=(14, 0))
-        self.channels._buttons["frame"].grid(column=1, row=0, sticky="e")
+        self.twitch_bottom.frame.grid(column=0, row=0, sticky="w")
+        self.output = ConsoleOutput(self, twitch_body)
+        self.channels = ChannelList(self, twitch_body, twitch_header)
+        self.twitch_bottom.add(self.output.frame, name=_("gui", "output"))
+        self.twitch_bottom.add(self.channels.frame, name=_("gui", "channels", "name"))
+        switch = self.channels._buttons["frame"]
+        switch.grid(column=2, row=0, sticky="e")
+
+        def twitch_bottom_changed() -> None:
+            if self.twitch_bottom.current_tab() == 1:
+                switch.grid()
+            else:
+                switch.grid_remove()
+
+        self.twitch_bottom.add_view_event(twitch_bottom_changed)
+        twitch_bottom_changed()
+        kick_bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
+        kick_bottom.grid(column=1, row=3, sticky="nsew", padx=(7, 0), pady=(12, 0))
+        kick_bottom.columnconfigure(0, weight=1)
+        kick_bottom.rowconfigure(1, weight=1)
+        kick_header = ttk.Frame(kick_bottom, style="Panel.TFrame")
+        kick_header.grid(column=0, row=0, sticky="ew", pady=(0, 8))
+        kick_header.rowconfigure(0, minsize=34)
+        ttk.Label(kick_header, text=_("gui", "output"), style="PanelSection.TLabel").grid(
+            column=0, row=0, sticky="w"
+        )
+        self.kick_output = ConsoleOutput(self, kick_bottom)
+        self.kick_output.frame.grid(column=0, row=1, sticky="nsew")
 
         # Campaigns: Twitch and Kick, one at a time
         campaigns.columnconfigure(0, weight=1)
@@ -4581,6 +4593,7 @@ class GUIManager:
 
     def show_activity(self) -> None:
         self.nav.select(self.OVERVIEW_TAB)
+        self.twitch_bottom.select(0)
 
     def show_help(self) -> None:
         self.nav.select(self.HELP_TAB)
@@ -4595,10 +4608,10 @@ class GUIManager:
         return bool(prefix) and message.startswith(prefix)
 
     def print(self, message: str):
-        # one activity log for both platforms, with the Kick messages marked
+        # Kick messages go to the log under the Kick panel, everything else under Twitch
         if message.startswith(KICK_PREFIX):
             message = message[len(KICK_PREFIX):].lstrip()
-            self.output.print(message, kick=True)
+            self.kick_output.print(message)
             if _("kick", "cloudflare") in message:
                 self.kick.blocked = True
             return
@@ -4935,6 +4948,7 @@ class GUIManager:
         # Pure Tk widgets
         self._root.configure(background=p.ground)
         self.output.configure_theme(p, fonts)
+        self.kick_output.configure_theme(p, fonts)
         self.channels.configure_theme(p, fonts)
         for listbox in self._listboxes:
             listbox.configure_theme(
