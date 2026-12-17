@@ -206,6 +206,7 @@ class GUISettingsGeneral(TypedDict):
     priority_mode: str
     proxy: str
     twitch_enabled: str
+    cross_priority: str
 
 
 class GUISettingsAdvanced(TypedDict):
@@ -350,6 +351,12 @@ class GUIAlerts(TypedDict):
     connect: str
     show_activity: str
     open_settings: str
+    kick_suggest: str
+    twitch_suggest: str
+    add_kick: str
+    add_twitch: str
+    suggest_title: str
+    games_more: str
 
 
 class GUIMessages(TypedDict):
@@ -520,6 +527,18 @@ default_translation: Translation = {
             "connect": "Connect account",
             "show_activity": "Show activity",
             "open_settings": "Open settings",
+            "kick_suggest": (
+                "Kick has drops for {games}, which you have on your Twitch priority list "
+                "but not on your Kick one."
+            ),
+            "twitch_suggest": (
+                "Twitch has drops for {games}, which you have on your Kick priority list "
+                "but not on your Twitch one."
+            ),
+            "add_kick": "Add to Kick list",
+            "add_twitch": "Add to Twitch list",
+            "suggest_title": "Drops on {platform} too",
+            "games_more": "{games} and {amount} more",
         },
         "status": {
             "name": "Status",
@@ -649,6 +668,7 @@ default_translation: Translation = {
                 "priority_mode": "Priority mode: ",
                 "proxy": "Proxy (requires restart):",
                 "twitch_enabled": "Twitch mining: ",
+                "cross_priority": "Tell me about drops for my priority games on the other platform",
             },
             "advanced": {
                 "name": "Advanced",

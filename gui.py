@@ -221,6 +221,21 @@ def wrap_to(label: ttk.Label, width: int) -> None:
         label.configure(wraplength=width)
 
 
+def rechecks_suggestions(method: abc.Callable[..., _T]) -> abc.Callable[..., _T]:
+    """
+    After the method changes a priority or exclude list, check the cross-platform
+    suggestions again.
+    """
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> _T:
+        result = method(self, *args, **kwargs)
+        self._manager.check_suggestions()
+        return result
+
+    wrapper.__name__ = method.__name__
+    wrapper.__doc__ = method.__doc__
+    return wrapper
+
+
 def plain(text: str) -> str:
     """
     Strip the trailing status glyphs and colons some translated strings carry,
@@ -1372,6 +1387,7 @@ class AlertStrip:
             str, tuple[str, str | None, abc.Callable[[], Any] | None, bool]
         ] = {}
         self._expanded: bool = False
+        self._dismiss: dict[str, abc.Callable[[], Any]] = {}
 
     MAX_ROWS = 2
 
@@ -1388,10 +1404,18 @@ class AlertStrip:
         command: abc.Callable[[], Any] | None = None,
         platform: str = '',
         note: bool = False,
+        dismiss: abc.Callable[[], Any] | None = None,
     ) -> None:
         alert = (text, action, command, note)
         previous = self._alerts.get(key)
         self._alerts[key] = alert
+        had_dismiss = key in self._dismiss
+        if dismiss is not None:
+            self._dismiss[key] = dismiss
+        else:
+            self._dismiss.pop(key, None)
+        if had_dismiss != (dismiss is not None):
+            previous = None
         # a new command alone (like a fresh link to open) doesn't need the strip rebuilt:
         # the buttons look their command up when pressed
         if previous is None or previous[:2] + previous[3:] != alert[:2] + alert[3:]:
@@ -1403,8 +1427,15 @@ class AlertStrip:
             alert[2]()
 
     def hide(self, key: str) -> None:
+        self._dismiss.pop(key, None)
         if self._alerts.pop(key, None) is not None:
             self._rebuild()
+
+    def _dismissed(self, key: str) -> None:
+        dismiss = self._dismiss.pop(key, None)
+        self.hide(key)
+        if dismiss is not None:
+            dismiss()
 
     def _rebuild(self) -> None:
         frame = self.frame
@@ -1441,8 +1472,20 @@ class AlertStrip:
                     line, text=action, command=partial(self._run, key),
                     style="TButton" if note else "Accent.TButton",
                 ).grid(column=2, row=0, sticky="e", padx=(12, 0))
+            if key in self._dismiss:
+                ttk.Button(
+                    line,
+                    image=icons.get("close"),  # type: ignore[arg-type]
+                    command=partial(self._dismissed, key),
+                    style="Icon.TButton",
+                ).grid(column=3, row=0, sticky="e", padx=(6, 0))
         if hidden:
-            more = ttk.Frame(frame, style="Alert.TFrame", padding=(40, 0, 14, 8))
+            # the "+N more" row takes the tint of the row above it
+            last_note = alerts[-1][1][3]
+            more = ttk.Frame(
+                frame, style="Note.TFrame" if last_note else "Alert.TFrame",
+                padding=(40, 0, 14, 8),
+            )
             more.grid(column=0, row=len(alerts), sticky="ew")
             ttk.Button(
                 more, text=_("gui", "card", "more").format(amount=hidden), command=self._expand
@@ -2584,6 +2627,15 @@ class InventoryOverview:
         frame.grid_remove()
         return False
 
+    def current_games(self) -> list[str]:
+        """
+        The games of the Twitch campaigns running now that still have drops to earn.
+        """
+        return [
+            campaign.game.name for campaign in self._campaigns
+            if campaign.active and not campaign.finished and campaign.required_minutes > 0
+        ]
+
     def _is_shown(self) -> bool:
         manager = self._manager
         return (
@@ -2801,9 +2853,11 @@ class InventoryOverview:
         if self._is_shown():
             self._update_visibility(campaign)
             self._canvas_update()
+        self._manager.check_suggestions()
 
     def clear(self) -> None:
         self._manager.alerts.hide("twitch_link")
+        self._manager.check_suggestions()
         self._tiles.clear()
         self._layouts.clear()
         self._min_width = 0
@@ -3061,6 +3115,19 @@ class SettingsPanel:
                 ),
                 style="Panel.TCheckbutton",
             ).grid(column=0, row=(crow := crow + 1), sticky="w", pady=3)
+        self._vars_cross = IntVar(master, int(self._settings.cross_priority))
+
+        def toggle_cross() -> None:
+            self._settings.cross_priority = bool(self._vars_cross.get())
+            manager.check_suggestions()
+
+        ttk.Checkbutton(
+            checks,
+            text=plain(_("gui", "settings", "general", "cross_priority")),
+            variable=self._vars_cross,
+            command=toggle_cross,
+            style="Wrap.Panel.TCheckbutton",
+        ).grid(column=0, row=(crow := crow + 1), sticky="w", pady=3)
         field_label(app, _("gui", "settings", "general", "priority_mode"), (irow := irow + 1))
         SelectCombobox(
             app,
@@ -3280,6 +3347,7 @@ class SettingsPanel:
         self.update_excluded_choices()
         self.update_priority_choices()
 
+    @rechecks_suggestions
     def priority_add(self) -> None:
         game_name: str = self._priority_entry.get()
         if not game_name:
@@ -3335,6 +3403,7 @@ class SettingsPanel:
         self._settings.priority.insert(insert_idx, item)
         self._settings.alter()
 
+    @rechecks_suggestions
     def priority_delete(self) -> None:
         idx: int | None = self._priority_idx()
         if idx is None:
@@ -3343,6 +3412,20 @@ class SettingsPanel:
         del self._settings.priority[idx]
         self._settings.alter()
         self.update_priority_choices()
+
+    @rechecks_suggestions
+    def add_priority_games(self, names: list[str]) -> None:
+        """
+        Add the games to the end of the Twitch priority list, then reload the Twitch inventory.
+        """
+        for name in names:
+            if name not in self._settings.priority:
+                self._settings.priority.append(name)
+                self._priority_list.insert("end", name)
+        self._settings.alter()
+        self.update_priority_choices()
+        self._manager._twitch.change_state(State.INVENTORY_FETCH)
+        self._manager.check_suggestions()
 
     def update_twitch_enabled(self) -> None:
         self._settings.twitch_enabled = bool(self._vars["twitch_enabled"].get())
@@ -3356,6 +3439,7 @@ class SettingsPanel:
                 self._settings.priority_mode = value
                 break
 
+    @rechecks_suggestions
     def exclude_add(self) -> None:
         game_name: str = self._exclude_entry.get()
         if not game_name:
@@ -3387,6 +3471,7 @@ class SettingsPanel:
             self._exclude_list.selection_set(existing_idx)
             self._exclude_list.see(existing_idx)
 
+    @rechecks_suggestions
     def exclude_delete(self) -> None:
         selection: tuple[int, ...] = self._exclude_list.curselection()
         if not selection:
@@ -3628,6 +3713,7 @@ class KickTab:
         self.set_login(None)
 
     # GUI callbacks
+    @rechecks_suggestions
     def _toggle_enabled(self) -> None:
         self._manager._twitch.kick.set_enabled(bool(self._vars["enabled"].get()))
         self._update_card_action()
@@ -3954,8 +4040,32 @@ class KickTab:
             for campaign in campaigns
         )
 
+    def current_games(self) -> list[str]:
+        """
+        The games of the Kick campaigns running now that still have drops to earn.
+        """
+        return [
+            campaign.game.name for campaign in self._all_campaigns
+            if campaign.active and not campaign.finished
+        ]
+
+    def add_priority_games(self, names: list[str]) -> None:
+        """
+        Add the games to the end of the Kick priority list, then reload the Kick campaigns.
+        """
+        priority: list[str] = self._settings.kick_priority
+        for name in names:
+            if name not in priority:
+                priority.append(name)
+                self._priority_list.insert("end", name)
+        self._settings.alter()
+        self.update_choices()
+        self._manager._twitch.kick.reload()
+        self._manager.check_suggestions()
+
     def set_campaigns(self, campaigns: abc.Iterable[KickCampaign]) -> None:
         campaigns = self._all_campaigns = list(campaigns)
+        self._manager.check_suggestions()
         # problems are about every campaign, not just the ones the filters show
         needs_link = next((campaign for campaign in campaigns if campaign.needs_link), None)
         self._update_link_alert(needs_link)
@@ -4092,6 +4202,7 @@ class KickTab:
             values=sorted(self._game_names.difference(self._settings.kick_exclude))
         )
 
+    @rechecks_suggestions
     def priority_add(self) -> None:
         game_name: str = self._priority_entry.get().strip()
         if not game_name:
@@ -4127,6 +4238,7 @@ class KickTab:
         priority.insert(new_idx, priority.pop(idx))
         self._settings.alter()
 
+    @rechecks_suggestions
     def priority_delete(self) -> None:
         selection: tuple[int, ...] = self._priority_list.curselection()
         if not selection:
@@ -4137,6 +4249,7 @@ class KickTab:
         self._settings.alter()
         self.update_choices()
 
+    @rechecks_suggestions
     def exclude_add(self) -> None:
         game_name: str = self._exclude_entry.get().strip()
         if not game_name:
@@ -4151,6 +4264,7 @@ class KickTab:
         self._exclude_list.insert("end", *sorted(exclude))
         self.update_choices()
 
+    @rechecks_suggestions
     def exclude_delete(self) -> None:
         selection: tuple[int, ...] = self._exclude_list.curselection()
         if not selection:
@@ -4378,6 +4492,10 @@ class GUIManager:
             ])
         # end of style changes
         self._listboxes: list[PaddedListbox] = []
+        # cross-platform suggestions: dismissed and already notified games, per platform
+        self._suggest_pending: str | None = None
+        self._suggest_dismissed: dict[str, set[str]] = {}
+        self._suggest_seen: dict[str, set[str]] = {}
 
         root_frame = ttk.Frame(root, padding=(20, 14, 20, 20))
         root_frame.grid(column=0, row=0, sticky="nsew")
@@ -4567,15 +4685,7 @@ class GUIManager:
         root.bind_all("<Control-ISO_Left_Tab>", lambda e: self.nav.step(-1))
         for index in range(4):
             root.bind_all(f"<Control-Key-{index + 1}>", partial(self._select_page, index))
-        # clamp minimum window size (update geometry first)
-        root.update_idletasks()
-        root.minsize(width=root.winfo_reqwidth(), height=root.winfo_reqheight())
-        # Give the window a size of its own. Left alone, Tk resizes the window to whatever
-        # its content asks for, every time that changes - text wrapping to the window's width
-        # can then keep resizing it. A bit of extra height leaves room for the problem strip.
-        width = root.winfo_reqwidth()
-        height = max(root.winfo_reqheight(), min(900, root.winfo_screenheight() - 80))
-        root.geometry(f"{width}x{height}")
+
         # register logging handler
         self._handler = _TKOutputHandler(self)
         self._handler.setFormatter(OUTPUT_FORMATTER)
@@ -4613,6 +4723,18 @@ class GUIManager:
         except Exception:
             self._orig_theme_name = ''
         self.apply_theme(self._twitch.settings.dark_mode)
+        # clamp minimum window size - measured with the theme applied, as its fonts,
+        # paddings and wrap widths decide how much room everything needs
+        root.update_idletasks()
+        # at least MIN_WIDTH wide, or wider if the content needs it (translations, scaling)
+        min_width = max(root.winfo_reqwidth(), self.MIN_WIDTH)
+        root.minsize(width=min_width, height=root.winfo_reqheight())
+        # Give the window a size of its own. Left alone, Tk resizes the window to whatever
+        # its content asks for, every time that changes - text wrapping to the window's width
+        # can then keep resizing it. A bit of extra height leaves room for the problem strip.
+        width = min_width
+        height = max(root.winfo_reqheight(), min(900, root.winfo_screenheight() - 80))
+        root.geometry(f"{width}x{height}")
         # stay hidden in tray if needed, otherwise show the window when everything's ready
         if self._twitch.settings.tray and sys.platform != "darwin":
             # NOTE: this starts the tray icon thread
@@ -4783,6 +4905,76 @@ class GUIManager:
         """
         self._twitch.change_state(State.INVENTORY_FETCH)
         self._twitch.kick.reload()
+
+    # the narrowest the window can be made (wider if the content needs it)
+    MIN_WIDTH = 1250
+
+    def check_suggestions(self) -> None:
+        """
+        Check, soon, for games with drops on one platform that are on the other platform's
+        priority list but not on this one's. Many changes come at once, so it's coalesced.
+        """
+        if getattr(self, "_suggest_pending", None) is None and hasattr(self, "kick"):
+            self._suggest_pending = self._root.after_idle(self._check_suggestions)
+
+    def _check_suggestions(self) -> None:
+        self._suggest_pending = None
+        settings = self._twitch.settings
+
+        def norm(name: str) -> str:
+            return ' '.join(name.split()).casefold()
+
+        for platform, other, enabled, games, own_priority, own_exclude, other_priority in (
+            (
+                "kick", "twitch", settings.kick_enabled, self.kick.current_games(),
+                settings.kick_priority, settings.kick_exclude, settings.priority,
+            ),
+            (
+                "twitch", "kick", settings.twitch_enabled, self.inv.current_games(),
+                settings.priority, settings.exclude, settings.kick_priority,
+            ),
+        ):
+            key = f"{platform}_suggest"
+            wanted = {norm(name) for name in other_priority}
+            have = {norm(name) for name in own_priority} | {norm(name) for name in own_exclude}
+            dismissed = self._suggest_dismissed.setdefault(platform, set())
+            suggested: dict[str, str] = {}
+            if settings.cross_priority and enabled:
+                for name in games:
+                    n = norm(name)
+                    if n in wanted and n not in have and n not in dismissed:
+                        suggested.setdefault(n, name)
+            if not suggested:
+                self.alerts.hide(key)
+                continue
+            names = list(suggested.values())
+            shown = ", ".join(names[:3])
+            if len(names) > 3:
+                shown = _("gui", "alerts", "games_more").format(
+                    games=shown, amount=len(names) - 3
+                )
+            text = _("gui", "alerts", key).format(games=shown)
+            target = self.kick if platform == "kick" else self.settings
+            self.alerts.show(
+                key,
+                text,
+                action=_("gui", "alerts", f"add_{platform}"),
+                command=partial(target.add_priority_games, names),
+                platform=platform,
+                note=True,
+                dismiss=partial(dismissed.update, suggested),
+            )
+            # a tray notification for games not suggested before
+            seen = self._suggest_seen.setdefault(platform, set())
+            new = set(suggested) - seen
+            seen.update(suggested)
+            if new:
+                self.tray.notify(
+                    text,
+                    _("gui", "alerts", "suggest_title").format(
+                        platform=_("gui", "tabs", platform)
+                    ),
+                )
 
     def show_activity(self) -> None:
         self.nav.select(self.OVERVIEW_TAB)
