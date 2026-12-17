@@ -27,18 +27,18 @@ VibeDropsMiner allows you to AFK mine timed **Twitch** and **Kick** drops, witho
 
 - Download and unzip a build of this application (or run it from source, see below) - it's recommended to keep it in the folder it comes in.
 - Run it and login/connect the miner to your Twitch account by using the in-app login form.
-- After a successful login, the app should fetch a list of all available campaigns and games you can mine drops for - you can then select and add games of choice to the Priority List available on the Settings tab, and then press on the `Reload` button to start processing. It will fetch a list of all applicable streams it can watch, and start mining right away. You can also manually switch to a different channel as needed.
+- After a successful login, the app should fetch a list of all available campaigns and games you can mine drops for - you can then select and add games of choice to the Priority List available on the Settings page (Twitch column), and then press on the `Reload` button (it reloads both Twitch and Kick) to start processing. It will fetch a list of all applicable streams it can watch, and start mining right away. You can also manually switch to a different channel as needed.
 - If you wish to keep the miner occupied with mining anything it can, beyond what you've selected via the Priority List, you can use the Priority Mode setting to specify the mining order for the rest of the games.
 - Make sure to link your Twitch account to game accounts on the [campaigns page](https://www.twitch.tv/drops/campaigns), to enable more games to be mined.
-- If you only want to mine Kick drops, untick `Twitch mining` on the Settings tab.
+- If you only want to mine Kick drops, untick `Twitch mining` on the Settings page.
 
 ### Kick Usage:
 
-- Open the `Kick` tab and tick `Enable Kick mining`.
+- Open the `Settings` page and tick `Enable Kick mining` in the Kick column (or press `Turn on` on the Overview's Kick panel).
 - Log in, either:
   - with `Login with browser` - a browser window opens on kick.com, log in there as usual; the window closes on its own once the login is detected, or
-  - by pasting your `session_token` cookie: log into [kick.com](https://kick.com) in your browser, open the developer tools (F12) → Application (Chrome) / Storage (Firefox) → Cookies → `https://kick.com`, copy the value of `session_token` and paste it into the Kick tab, then press `Use token`.
-- Add the Kick games you want to the `Kick Priority` list (the campaigns list fills the suggestions). The `Priority mode` from the Settings tab applies to Kick as well - with `Priority list only`, only the games on the Kick priority list are mined.
+  - by pasting your `session_token` cookie: log into [kick.com](https://kick.com) in your browser, open the developer tools (F12) → Application (Chrome) / Storage (Firefox) → Cookies → `https://kick.com`, copy the value of `session_token` and paste it into the Kick column of the Settings page, then press `Use token`.
+- Add the Kick games you want to the `Kick Priority` list (the campaigns list fills the suggestions). The `Priority mode` from the Settings page applies to Kick as well - with `Priority list only`, only the games on the Kick priority list are mined.
 - Some Kick campaigns require connecting your game account on Kick first (for example via the [Kick drops page](https://kick.com/drops)). If a reward can't be claimed because of that, the miner prints the link you need to visit and skips that campaign until the next reload.
 - Kick's site is protected by Cloudflare. The miner uses [`curl_cffi`](https://github.com/lexiforest/curl_cffi) to look like a regular Chrome browser; if Cloudflare still blocks it (for example on some VPNs or proxies), the miner keeps retrying with a growing delay.
 

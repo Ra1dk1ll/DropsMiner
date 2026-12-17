@@ -1,0 +1,939 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T01:36:08+00:00",
+  "title": "Design System: VibeDropsMiner",
+  "extensions": {
+    "platform": "Tk/ttk desktop, clam theme; tokens live in gui.py PALETTES (dark=True, light=False) and create_fonts().",
+    "colorMeta": {
+      "studio-navy": {
+        "role": "neutral",
+        "displayName": "Studio Navy",
+        "canonical": "#0E1220",
+        "tonalRamp": [
+          "#1D212F",
+          "#29355E",
+          "#3B4C86",
+          "#4D62AF",
+          "#7485C2",
+          "#9CA9D4",
+          "#C5CCE6",
+          "#EFF1F5"
+        ]
+      },
+      "studio-panel": {
+        "role": "neutral",
+        "displayName": "Studio Panel",
+        "canonical": "#161B2B",
+        "tonalRamp": [
+          "#1F222E",
+          "#2E3859",
+          "#415080",
+          "#5568A6",
+          "#7A8ABB",
+          "#A1ACCF",
+          "#C8CEE3",
+          "#F0F1F5"
+        ]
+      },
+      "studio-raised": {
+        "role": "neutral",
+        "displayName": "Studio Raised",
+        "canonical": "#222A3E",
+        "tonalRamp": [
+          "#20232D",
+          "#303B57",
+          "#44547D",
+          "#596EA2",
+          "#7E8EB8",
+          "#A3AFCD",
+          "#C9D0E1",
+          "#F0F1F4"
+        ]
+      },
+      "studio-well": {
+        "role": "neutral",
+        "displayName": "Studio Well",
+        "canonical": "#0B0E19",
+        "tonalRamp": [
+          "#1D212F",
+          "#29345E",
+          "#3B4B86",
+          "#4D62AF",
+          "#7485C2",
+          "#9CA8D4",
+          "#C5CCE5",
+          "#EFF1F5"
+        ]
+      },
+      "studio-rule": {
+        "role": "neutral",
+        "displayName": "Studio Rule",
+        "canonical": "#2A3350",
+        "tonalRamp": [
+          "#1F222D",
+          "#2E3858",
+          "#42517F",
+          "#5769A5",
+          "#7C8ABA",
+          "#A2ACCE",
+          "#C8CEE2",
+          "#F0F1F5"
+        ]
+      },
+      "studio-ink": {
+        "role": "neutral",
+        "displayName": "Studio Ink",
+        "canonical": "#EEF1F7",
+        "tonalRamp": [
+          "#1E232F",
+          "#2B3B5C",
+          "#3E5583",
+          "#506FAB",
+          "#778FBF",
+          "#9EAFD2",
+          "#C6D0E4",
+          "#EFF1F5"
+        ]
+      },
+      "studio-muted": {
+        "role": "neutral",
+        "displayName": "Studio Muted",
+        "canonical": "#A0A9BE",
+        "tonalRamp": [
+          "#22252B",
+          "#373E50",
+          "#4E5973",
+          "#667495",
+          "#8893AE",
+          "#ABB3C5",
+          "#CDD2DD",
+          "#F1F2F4"
+        ]
+      },
+      "studio-faint": {
+        "role": "neutral",
+        "displayName": "Studio Faint",
+        "canonical": "#828BA3",
+        "tonalRamp": [
+          "#23252A",
+          "#393F4E",
+          "#525A6F",
+          "#6B7591",
+          "#8C94AA",
+          "#ADB3C3",
+          "#CFD2DB",
+          "#F1F2F3"
+        ]
+      },
+      "studio-select": {
+        "role": "neutral",
+        "displayName": "Studio Select",
+        "canonical": "#2C3655",
+        "tonalRamp": [
+          "#1F232E",
+          "#2E3859",
+          "#42517F",
+          "#5669A6",
+          "#7B8BBB",
+          "#A1ACCF",
+          "#C8CEE2",
+          "#F0F1F5"
+        ]
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#ECEEF3",
+        "tonalRamp": [
+          "#21242B",
+          "#343D53",
+          "#4B5776",
+          "#61729A",
+          "#8491B1",
+          "#A8B1C8",
+          "#CCD1DF",
+          "#F1F2F4"
+        ]
+      },
+      "paper-panel": {
+        "role": "neutral",
+        "displayName": "Paper Panel",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7E7E7E",
+          "#9B9B9B",
+          "#B8B8B8",
+          "#D5D5D5",
+          "#F2F2F2"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Paper Raised",
+        "canonical": "#E2E6EE",
+        "tonalRamp": [
+          "#20242C",
+          "#323E55",
+          "#47587A",
+          "#5D739E",
+          "#8192B5",
+          "#A5B2CA",
+          "#CAD1E0",
+          "#F0F2F4"
+        ]
+      },
+      "paper-well": {
+        "role": "neutral",
+        "displayName": "Paper Well",
+        "canonical": "#F6F7FA",
+        "tonalRamp": [
+          "#20232D",
+          "#303A57",
+          "#45537C",
+          "#5A6CA2",
+          "#7E8DB7",
+          "#A4AECC",
+          "#C9CFE1",
+          "#F0F1F4"
+        ]
+      },
+      "paper-rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#D2D7E2",
+        "tonalRamp": [
+          "#21242B",
+          "#353E52",
+          "#4C5975",
+          "#637399",
+          "#8593B0",
+          "#A9B2C7",
+          "#CCD2DE",
+          "#F1F2F4"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "#121726",
+        "tonalRamp": [
+          "#1E222E",
+          "#2B375B",
+          "#3E4F83",
+          "#5167AB",
+          "#7789BF",
+          "#9FABD1",
+          "#C6CEE4",
+          "#F0F1F5"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted",
+        "canonical": "#525B72",
+        "tonalRamp": [
+          "#23252A",
+          "#383F4E",
+          "#515A70",
+          "#697592",
+          "#8A94AB",
+          "#ACB3C4",
+          "#CED2DC",
+          "#F1F2F3"
+        ]
+      },
+      "paper-faint": {
+        "role": "neutral",
+        "displayName": "Paper Faint",
+        "canonical": "#646D82",
+        "tonalRamp": [
+          "#232529",
+          "#3B404C",
+          "#545B6D",
+          "#6D778E",
+          "#8E96A8",
+          "#AFB4C1",
+          "#D0D3DB",
+          "#F1F2F3"
+        ]
+      },
+      "paper-select": {
+        "role": "neutral",
+        "displayName": "Paper Select",
+        "canonical": "#DAE0EE",
+        "tonalRamp": [
+          "#1E232F",
+          "#2A395C",
+          "#3D5284",
+          "#4F6BAC",
+          "#768CC0",
+          "#9EADD2",
+          "#C6CFE5",
+          "#EFF1F5"
+        ]
+      },
+      "broadcast-black": {
+        "role": "secondary",
+        "displayName": "Broadcast Black",
+        "canonical": "#05070D",
+        "tonalRamp": [
+          "#1C2130",
+          "#253461",
+          "#364B8B",
+          "#4662B6",
+          "#6E85C7",
+          "#98A8D8",
+          "#C2CCE8",
+          "#EFF1F6"
+        ]
+      },
+      "broadcast-black-light": {
+        "role": "secondary",
+        "displayName": "Broadcast Black Light",
+        "canonical": "#121726",
+        "tonalRamp": [
+          "#1E222E",
+          "#2B375B",
+          "#3E4F83",
+          "#5167AB",
+          "#7789BF",
+          "#9FABD1",
+          "#C6CEE4",
+          "#F0F1F5"
+        ]
+      },
+      "plate-ink": {
+        "role": "secondary",
+        "displayName": "Plate White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7E7E7E",
+          "#9B9B9B",
+          "#B8B8B8",
+          "#D5D5D5",
+          "#F2F2F2"
+        ]
+      },
+      "plate-muted": {
+        "role": "secondary",
+        "displayName": "Plate Muted",
+        "canonical": "#8E97AD",
+        "tonalRamp": [
+          "#23252A",
+          "#393F4E",
+          "#515A70",
+          "#6A7592",
+          "#8B94AB",
+          "#ADB3C3",
+          "#CED2DC",
+          "#F1F2F3"
+        ]
+      },
+      "plate-muted-light": {
+        "role": "secondary",
+        "displayName": "Plate Muted Light",
+        "canonical": "#9AA3B8",
+        "tonalRamp": [
+          "#22252A",
+          "#383F4F",
+          "#505A71",
+          "#687594",
+          "#8994AC",
+          "#ACB3C4",
+          "#CED2DC",
+          "#F1F2F4"
+        ]
+      },
+      "plate-rule": {
+        "role": "secondary",
+        "displayName": "Plate Rule",
+        "canonical": "#232A3D",
+        "tonalRamp": [
+          "#20232C",
+          "#313B56",
+          "#46547B",
+          "#5C6EA0",
+          "#808EB6",
+          "#A5AFCB",
+          "#CAD0E0",
+          "#F0F1F4"
+        ]
+      },
+      "plate-rule-light": {
+        "role": "secondary",
+        "displayName": "Plate Rule Light",
+        "canonical": "#2E3650",
+        "tonalRamp": [
+          "#20232C",
+          "#313A56",
+          "#46537B",
+          "#5C6CA0",
+          "#808DB6",
+          "#A5AECB",
+          "#CACFE0",
+          "#F0F1F4"
+        ]
+      },
+      "twitch-plate": {
+        "role": "primary",
+        "displayName": "Twitch Plate",
+        "canonical": "#772CE8",
+        "tonalRamp": [
+          "#231439",
+          "#380D7A",
+          "#5113AE",
+          "#6919E3",
+          "#8B4AEB",
+          "#AC7FF1",
+          "#CEB3F7",
+          "#F1ECF8"
+        ]
+      },
+      "twitch-on-plate": {
+        "role": "primary",
+        "displayName": "Twitch Lilac",
+        "canonical": "#B794FF",
+        "tonalRamp": [
+          "#1E0F3D",
+          "#2C0087",
+          "#3F00C1",
+          "#5200FB",
+          "#7837FF",
+          "#9F71FF",
+          "#C7ABFF",
+          "#F0EBFA"
+        ]
+      },
+      "twitch-text-light": {
+        "role": "primary",
+        "displayName": "Twitch Violet",
+        "canonical": "#6420CF",
+        "tonalRamp": [
+          "#231537",
+          "#381275",
+          "#511AA7",
+          "#6922DA",
+          "#8A51E4",
+          "#AC84EC",
+          "#CEB6F4",
+          "#F1EDF8"
+        ]
+      },
+      "twitch-tint": {
+        "role": "primary",
+        "displayName": "Twitch Tint",
+        "canonical": "#2C2452",
+        "tonalRamp": [
+          "#201D2F",
+          "#32295E",
+          "#483B86",
+          "#5E4DAF",
+          "#8174C2",
+          "#A69CD4",
+          "#CAC5E5",
+          "#F0EFF5"
+        ]
+      },
+      "twitch-tint-light": {
+        "role": "primary",
+        "displayName": "Twitch Tint Light",
+        "canonical": "#EDE5FD",
+        "tonalRamp": [
+          "#20133A",
+          "#300A7D",
+          "#450EB3",
+          "#5A12E9",
+          "#7E45F1",
+          "#A47BF5",
+          "#C9B1F9",
+          "#F0ECF9"
+        ]
+      },
+      "kick-plate": {
+        "role": "primary",
+        "displayName": "Kick Plate",
+        "canonical": "#53FC18",
+        "tonalRamp": [
+          "#1B3D10",
+          "#248502",
+          "#33BF02",
+          "#43F803",
+          "#6CFC39",
+          "#97FD73",
+          "#C1FEAC",
+          "#EFFAEB"
+        ]
+      },
+      "kick-ink": {
+        "role": "primary",
+        "displayName": "Kick Ink",
+        "canonical": "#06120A",
+        "tonalRamp": [
+          "#1B3222",
+          "#226538",
+          "#309150",
+          "#3FBD69",
+          "#69CD8A",
+          "#94DBAC",
+          "#C0EACE",
+          "#EEF6F1"
+        ]
+      },
+      "kick-on-plate": {
+        "role": "primary",
+        "displayName": "Kick Volt",
+        "canonical": "#6DFF3E",
+        "tonalRamp": [
+          "#1A3D0F",
+          "#218700",
+          "#2FC100",
+          "#3DFB00",
+          "#67FF37",
+          "#94FF71",
+          "#C0FFAB",
+          "#EEFAEB"
+        ]
+      },
+      "kick-text-light": {
+        "role": "primary",
+        "displayName": "Kick Turf",
+        "canonical": "#1D7406",
+        "tonalRamp": [
+          "#1A3B12",
+          "#208007",
+          "#2EB809",
+          "#3CEF0C",
+          "#66F540",
+          "#93F878",
+          "#BFFBAF",
+          "#EEF9EB"
+        ]
+      },
+      "loot-amber": {
+        "role": "secondary",
+        "displayName": "Loot Amber",
+        "canonical": "#FFB020",
+        "tonalRamp": [
+          "#3D2D0F",
+          "#875700",
+          "#C17D00",
+          "#FBA200",
+          "#FFB837",
+          "#FFCD71",
+          "#FFE1AB",
+          "#FAF4EB"
+        ]
+      },
+      "loot-text": {
+        "role": "secondary",
+        "displayName": "Loot Text",
+        "canonical": "#FFB838",
+        "tonalRamp": [
+          "#3D2D0F",
+          "#875700",
+          "#C17C00",
+          "#FBA200",
+          "#FFB837",
+          "#FFCC71",
+          "#FFE1AB",
+          "#FAF4EB"
+        ]
+      },
+      "loot-text-light": {
+        "role": "secondary",
+        "displayName": "Loot Text Light",
+        "canonical": "#9A5B00",
+        "tonalRamp": [
+          "#3D2A0F",
+          "#875000",
+          "#C17200",
+          "#FB9500",
+          "#FFAD37",
+          "#FFC571",
+          "#FFDDAB",
+          "#FAF4EB"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Ok",
+        "canonical": "#5ED6A0",
+        "tonalRamp": [
+          "#193428",
+          "#1B6B47",
+          "#279A66",
+          "#33C885",
+          "#5FD6A1",
+          "#8EE2BC",
+          "#BCEED8",
+          "#EEF7F3"
+        ]
+      },
+      "ok-light": {
+        "role": "tertiary",
+        "displayName": "Ok Light",
+        "canonical": "#12804F",
+        "tonalRamp": [
+          "#153828",
+          "#117649",
+          "#18A968",
+          "#1FDC88",
+          "#4FE6A3",
+          "#82EDBE",
+          "#B6F5D9",
+          "#ECF8F3"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warn",
+        "canonical": "#FF9A4D",
+        "tonalRamp": [
+          "#3D230F",
+          "#873A00",
+          "#C15400",
+          "#FB6D00",
+          "#FF8D37",
+          "#FFAE71",
+          "#FFCFAB",
+          "#FAF1EB"
+        ]
+      },
+      "warn-light": {
+        "role": "tertiary",
+        "displayName": "Warn Light",
+        "canonical": "#B85000",
+        "tonalRamp": [
+          "#3D230F",
+          "#873B00",
+          "#C15400",
+          "#FB6D00",
+          "#FF8E37",
+          "#FFAF71",
+          "#FFD0AB",
+          "#FAF1EB"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#FF5F5F",
+        "tonalRamp": [
+          "#3D0F0F",
+          "#870000",
+          "#C10000",
+          "#FB0000",
+          "#FF3737",
+          "#FF7171",
+          "#FFABAB",
+          "#FAEBEB"
+        ]
+      },
+      "danger-light": {
+        "role": "tertiary",
+        "displayName": "Danger Light",
+        "canonical": "#C9282D",
+        "tonalRamp": [
+          "#361718",
+          "#701619",
+          "#A12024",
+          "#D22A2F",
+          "#DE585C",
+          "#E7898B",
+          "#F1B9BB",
+          "#F7EDED"
+        ]
+      },
+      "danger-tint": {
+        "role": "tertiary",
+        "displayName": "Danger Tint",
+        "canonical": "#3B1622",
+        "tonalRamp": [
+          "#311C23",
+          "#622539",
+          "#8D3451",
+          "#B7446A",
+          "#C96D8B",
+          "#D898AD",
+          "#E8C2CE",
+          "#F6EFF1"
+        ]
+      },
+      "danger-tint-light": {
+        "role": "tertiary",
+        "displayName": "Danger Tint Light",
+        "canonical": "#FCE6E7",
+        "tonalRamp": [
+          "#381416",
+          "#780E13",
+          "#AC151C",
+          "#E01B24",
+          "#EA4C53",
+          "#F08085",
+          "#F6B4B7",
+          "#F8ECED"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Link",
+        "canonical": "#8DB6FF",
+        "tonalRamp": [
+          "#0F203D",
+          "#003087",
+          "#0045C1",
+          "#005AFB",
+          "#377FFF",
+          "#71A4FF",
+          "#ABC9FF",
+          "#EBF0FA"
+        ]
+      },
+      "link-light": {
+        "role": "tertiary",
+        "displayName": "Link Light",
+        "canonical": "#1D5CCB",
+        "tonalRamp": [
+          "#152237",
+          "#113576",
+          "#184DA9",
+          "#1F64DC",
+          "#5086E6",
+          "#83A9ED",
+          "#B6CCF5",
+          "#EDF1F8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "Time left on the drop, on the broadcast black; fixed digit cells."
+      },
+      "score": {
+        "displayName": "Score",
+        "purpose": "Claimed/total drops on the score plate, in Loot Amber."
+      },
+      "plate": {
+        "displayName": "Plate",
+        "purpose": "Uppercase platform names on scorebug and settings plates."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The app name beside the pickaxe in the top bar."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Game name in a team panel."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section titles inside panels; drop percentage on the plate."
+      },
+      "plate-small": {
+        "displayName": "Plate Small",
+        "purpose": "CLAIMED caption under the score."
+      },
+      "chip": {
+        "displayName": "Chip",
+        "purpose": "Uppercase state chip on the clock plate."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Page tabs."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text, buttons, inputs and lists."
+      },
+      "body-bold": {
+        "displayName": "Body Bold",
+        "purpose": "Accent buttons, segments, current drop names."
+      },
+      "small-bold": {
+        "displayName": "Small Bold",
+        "purpose": "Field labels, table headings, log team markers."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Technical readouts (MS.TLabel)."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "claim-flash",
+        "value": "12 steps x 50ms, linear blend broadcast-black -> loot-amber -> broadcast-black",
+        "purpose": "The one authored motion: the score plate lights when a drop is claimed (Scorebug._animate)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "scorebug-compact",
+        "value": "side < 470px",
+        "purpose": "Team plate 196->150px, score plate 104->84px."
+      },
+      {
+        "name": "scorebug-no-score",
+        "value": "side < 360px",
+        "purpose": "Score plate dropped."
+      }
+    ],
+    "shapes": {
+      "scorebugHeight": "96px",
+      "scorebugGap": "14px",
+      "slant": "16px",
+      "seam": "4px",
+      "iconSize": "16px",
+      "iconStroke": "1.75px",
+      "checkbox": "18px, 4px corners"
+    }
+  },
+  "components": [
+    {
+      "name": "Scorebug (Twitch side)",
+      "kind": "custom",
+      "refersTo": "scorebug",
+      "description": "Signature band: team plate, score plate, clock plate with chip and progress; Kick mirrors it on the right.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-bug\"><div class=\"ds-bug-team\"><b>TWITCH</b><small>Logged in</small></div><div class=\"ds-bug-score\"><b>2/7</b><small>CLAIMED</small></div><div class=\"ds-bug-clock\"><span class=\"ds-bug-time\">0:33:00</span><span class=\"ds-bug-chip\">MINING</span><span class=\"ds-bug-pct\">72%</span><i class=\"ds-bug-bar\"><i style=\"width:72%\"></i></i></div></div></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-bug{display:flex;gap:4px;height:96px;background:#0E1220} .ds-bug>div{position:relative;height:96px;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px 12px;box-sizing:border-box} .ds-bug-team{width:196px;background:#772CE8;color:#FFFFFF;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)} .ds-bug-team b{font:800 29px/1 'Saira Condensed',system-ui,sans-serif} .ds-bug-score{width:104px;background:#05070D;align-items:center;margin-left:-16px;padding-left:16px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)} .ds-bug-score b{font:700 37px/1 'Saira Condensed',system-ui,sans-serif;color:#FFB020} .ds-bug-score small,.ds-bug-team small{font:700 14px/1 'Saira Condensed',system-ui,sans-serif;color:#8E97AD} .ds-bug-team small{font:12px system-ui;color:#FFFFFF} .ds-bug-clock{flex:1;background:#05070D;margin-left:-16px;padding-left:28px;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%)} .ds-bug-time{font:700 50px/1 'Saira Condensed',system-ui,sans-serif;color:#FFFFFF;font-variant-numeric:tabular-nums} .ds-bug-chip{position:absolute;right:14px;top:14px;background:#B794FF;color:#05070D;font:700 14px/20px 'Saira Condensed',system-ui,sans-serif;padding:0 8px} .ds-bug-pct{position:absolute;right:14px;top:46px;font:600 18px 'Saira Condensed',system-ui,sans-serif;color:#B794FF} .ds-bug-bar{position:absolute;left:20px;right:14px;bottom:9px;height:4px;background:#232A3D;display:block} .ds-bug-bar i{display:block;height:4px;background:#B794FF}"
+    },
+    {
+      "name": "Alert Strip",
+      "kind": "custom",
+      "refersTo": "alert-strip",
+      "description": "A problem that needs the user, with its fix; shown only when something is wrong.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-alert\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\" fill=\"#FF5F5F\"/><path d=\"M8 4.5V9\" stroke=\"#3B1622\" stroke-width=\"2\"/><circle cx=\"8\" cy=\"11.5\" r=\"1.2\" fill=\"#3B1622\"/></svg><span>Link your game account on Twitch to earn its drops.</span><button class=\"ds-btn-accent\">Connect account</button></div></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-alert{display:flex;align-items:center;gap:10px;background:#3B1622;color:#EEF1F7;padding:8px 14px} .ds-alert span{flex:1} .ds-btn-accent{background:#EEF1F7;color:#161B2B;font:700 13px system-ui;border:1px solid #EEF1F7;border-radius:0;padding:5px 12px;cursor:pointer} .ds-btn-accent:hover{background:#A0A9BE;border-color:#A0A9BE} .ds-btn-accent:active{background:#A0A9BE} .ds-btn-accent:focus-visible{outline:none;border-color:#8DB6FF}"
+    },
+    {
+      "name": "Team Panel",
+      "kind": "card",
+      "refersTo": "team-panel",
+      "description": "One platform's game, campaign and drop list under its side of the scorebug.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-panel\"><div class=\"ds-h\">Rust</div><div class=\"ds-muted\">Rust x Kick Drops</div><div class=\"ds-well\"><div class=\"ds-row\"><span class=\"ds-ic\" style=\"color:#FFB838\">&#10003;</span><span>Kick Box</span><span class=\"ds-loot\">Claimed</span></div><div class=\"ds-row\"><span class=\"ds-ic\" style=\"color:#6DFF3E\">&#9654;</span><b>Kick Hoodie</b><span class=\"ds-team\">45 of 120 min</span></div><div class=\"ds-row\"><span class=\"ds-ic\" style=\"color:#828BA3\">&#9675;</span><span class=\"ds-muted\">Kick Cap</span><span class=\"ds-faint\">120 min</span></div></div><div class=\"ds-faint\" style=\"margin-top:6px\">Campaign: 1 of 3 drops claimed, 1:15:00 to finish</div><hr><div>Watching: hjune</div></div></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-panel{background:#161B2B;padding:14px 18px} .ds-h{font:600 23px/1.2 'Saira Condensed',system-ui,sans-serif} .ds-muted{color:#A0A9BE} .ds-faint{color:#828BA3} .ds-loot{color:#FFB838;font-weight:700} .ds-team{color:#6DFF3E;font-weight:700} .ds-well{background:#0B0E19;padding:6px 10px;margin-top:12px} .ds-row{display:grid;grid-template-columns:16px 1fr auto;gap:8px 8px;padding:4px 0;align-items:center} .ds-ic{font-size:11px} hr{border:0;border-top:1px solid #2A3350;margin:12px 0 10px}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Every ordinary action: raised, square, flat.",
+      "html": "<div class=\"ds-ground\"><button class=\"ds-btn\">Log out</button></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-btn{background:#222A3E;color:#EEF1F7;font:13px system-ui;border:1px solid #222A3E;border-radius:0;padding:5px 12px;cursor:pointer} .ds-btn:hover{background:#2C3655;border-color:#2C3655} .ds-btn:active{background:#2A3350} .ds-btn:focus-visible{outline:none;border-color:#8DB6FF} .ds-btn:disabled{background:#0B0E19;color:#828BA3}"
+    },
+    {
+      "name": "Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "The one action needed now: ink fill, panel text, bold.",
+      "html": "<div class=\"ds-ground\"><button class=\"ds-btn-accent\">Reload</button></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-btn-accent{background:#EEF1F7;color:#161B2B;font:700 13px system-ui;border:1px solid #EEF1F7;border-radius:0;padding:5px 12px;cursor:pointer} .ds-btn-accent:hover,.ds-btn-accent:active{background:#A0A9BE;border-color:#A0A9BE} .ds-btn-accent:focus-visible{outline:none;border-color:#8DB6FF}"
+    },
+    {
+      "name": "Page Navigation",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "One flat row of page tabs; ink bar under the selected tab.",
+      "html": "<div class=\"ds-ground\"><nav class=\"ds-nav\"><a class=\"on\">Overview</a><a>Campaigns</a><a>Settings</a><a>Help</a></nav></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-nav{display:flex;gap:4px} .ds-nav a{font:700 14px system-ui;color:#A0A9BE;padding:6px 10px 7px;border-bottom:3px solid transparent;cursor:pointer} .ds-nav a:hover{color:#EEF1F7} .ds-nav a.on{color:#EEF1F7;border-bottom-color:#EEF1F7} .ds-nav a:focus-visible{outline:1px solid #8DB6FF}"
+    },
+    {
+      "name": "Segment Switch",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Segmented switch on a raised bar (Activity / Twitch channels).",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-seg\"><button class=\"on\">Activity</button><button>Twitch channels</button></div></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-seg{display:inline-flex;background:#222A3E} .ds-seg button{background:#222A3E;color:#A0A9BE;font:700 13px system-ui;border:0;border-radius:0;padding:5px 14px;cursor:pointer} .ds-seg button:hover{background:#2C3655;color:#EEF1F7} .ds-seg button.on{background:#EEF1F7;color:#161B2B} .ds-seg button:focus-visible{outline:1px solid #8DB6FF}"
+    },
+    {
+      "name": "Field and Input",
+      "kind": "input",
+      "refersTo": "entry",
+      "description": "Field label above a sunken square entry; link-blue border on focus.",
+      "html": "<div class=\"ds-ground\" style=\"background:#161B2B\"><label class=\"ds-fl\">Proxy (requires restart)</label><input class=\"ds-in\" placeholder=\"http://username:password@address:port\"></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-fl{display:block;color:#A0A9BE;font:700 12px system-ui;margin-bottom:4px} .ds-in{width:100%;box-sizing:border-box;background:#0B0E19;color:#EEF1F7;border:1px solid #2A3350;border-radius:0;padding:5px 8px;font:13px system-ui} .ds-in::placeholder{color:#828BA3} .ds-in:hover{border-color:#2C3655} .ds-in:focus-visible,.ds-in:focus{outline:none;border-color:#8DB6FF}"
+    },
+    {
+      "name": "Settings Plate",
+      "kind": "custom",
+      "refersTo": "plate-twitch",
+      "description": "Full-width plate heading a settings column, like a side of the scorebug.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-col\"><div class=\"ds-plate\">TWITCH</div><div class=\"ds-body\">Twitch mining</div></div></div>",
+      "css": ":host{font-family:system-ui,sans-serif;font-size:13px;color:#EEF1F7} .ds-ground{background:#0E1220;padding:16px} .ds-col{background:#161B2B} .ds-plate{background:#772CE8;color:#FFFFFF;font:800 29px/1.2 'Saira Condensed',system-ui,sans-serif;padding:6px 18px 4px} .ds-body{padding:16px 18px 18px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Match Scorebug",
+    "overview": "The window is a broadcast score graphic. Twitch and Kick are the two teams; each owns a full-colour plate, a score (drops claimed in the campaign being mined) and a clock (time left on the current drop), and the two sides face each other across one band at the top of the Overview. Everything else in the window is the studio around that band: a navy ground, one step-up panel, hairline rules, and the platform's own UI font for everything people read or operate.\n\nThe system exists for a glance from across the desk, then back to the tray. Loudness is rationed: the plates are the only large colour fields, amber appears only where loot was earned, red appears only where the user must act, and a healthy miner shows no alert strip at all. Navigation is one flat row (Overview, Campaigns, Settings, Help); per-platform pages are gone, replaced by side-by-side team panels and plate-headed settings columns. The world rejects the grey launcher dashboard with nested platform tabs that it replaced (\"Ore & graphite\"), and it rejects platform colour used as glow: Twitch purple and Kick green are always flat, opaque fields or text, never halos.\n\nThis is a native Tk/ttk desktop app on the `clam` theme. Tokens are the hex values in `PALETTES` and the Tk font specs in `create_fonts()` (`gui.py`); components are named by their ttk style names. Dark (`PALETTES[True]`) is the default scene, a dim room lit by monitors; light (`PALETTES[False]`) swaps the studio for cool paper and keeps the plates.",
+    "keyCharacteristics": [
+      "One signature band: the canvas-drawn scorebug with slanted plate edges, full width, 96px tall.",
+      "Two equal teams, mirrored: Twitch on the left reads outward-in, Kick on the right is its mirror image.",
+      "Broadcast-black plates carry the clocks and scores in white and amber; the condensed display face lives only on plates, headings and numbers.",
+      "Square, flat, borderless surfaces separated by tone and 1px rules, not shadows.",
+      "Problems surface themselves in a red strip with the fix button; otherwise the window stays quiet."
+    ],
+    "rules": [
+      {
+        "name": "The Amber Is Loot Rule",
+        "body": "Loot Amber marks only what was earned: the score, claimed drops, claim lines in the log, the claimed-progress bar. It is never a generic highlight, warning or call to action.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is a Problem Rule",
+        "body": "Danger red appears only where the user must do something (logged out, blocked, unlinked, error). A healthy miner shows no red anywhere, and the alert strip is removed from the grid when empty.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Plate Rule",
+        "body": "Twitch purple and Kick green are opaque fields with their own ink (white on purple, #06120A on green), or plain text tints. No gradients, glows or translucent washes of team colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plates Speak Condensed Rule",
+        "body": "Saira Condensed is reserved for plates, scores, clocks, the brand and panel headings. Labels, buttons, inputs, lists and messages stay in the platform UI font, so 20 community translations render in a face that covers their script.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Cell Rule",
+        "body": "Any ticking number in the display face is drawn digit by digit in equal-width cells, never as one proportional string.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tone Not Shadow Rule",
+        "body": "Raise or sink a surface by moving one step on the ground, panel, well, raised ladder; never with a drop shadow, bevel or `relief` other than flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Slant Lives on the Band Rule",
+        "body": "Slanted edges are the scorebug's signature and appear nowhere else.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** keep both teams visible together on the Overview, Twitch left and Kick mirrored right, in equal `uniform` columns.",
+      "**Do** set plates, scores, clocks and panel headings in Saira Condensed (22pt plate, 28pt score, 38pt clock, 17pt heading) and everything else in `TkDefaultFont`.",
+      "**Do** draw ticking numbers in fixed-width digit cells.",
+      "**Do** use Loot Amber (#FFB020, text #FFB838 / #9A5B00) only for claimed loot and the score.",
+      "**Do** put every problem in the alert strip on Danger Tint (#3B1622 / #FCE6E7) with its fix as an `Accent.TButton`, and remove the strip when nothing is wrong.",
+      "**Do** separate surfaces by the ground / panel / well / raised tone ladder and 1px Rule (#2A3350 / #D2D7E2) dividers.",
+      "**Do** take every colour from `PALETTES` by role and every icon from `IconSet`, so both modes follow `apply_theme`.",
+      "**Do** route every string through `translate.py` and let labels wrap to their container."
+    ],
+    "donts": [
+      "**Don't** reintroduce per-platform page tabs or nested tab rows; navigation is one flat row of four.",
+      "**Don't** use Twitch purple or Kick green as glows, gradients or translucent washes; they are flat plates or text.",
+      "**Don't** use amber for warnings or calls to action, or red for anything the user can't act on.",
+      "**Don't** add drop shadows, bevels, rounded panels or rounded buttons; only the checkbox indicator has 4px corners.",
+      "**Don't** slant anything outside the scorebug band.",
+      "**Don't** set body text, buttons or inputs in the condensed display face, or uppercase anything outside plates, the scorebug's caption and chip, and the log's team markers.",
+      "**Don't** use emoji or text glyphs as icons; draw them in `IconSet` at 16px with 1.75px strokes."
+    ]
+  }
+}
