@@ -434,6 +434,8 @@ class KickMiner:
         self.channel_choices: list[KickChannel] = []
         # a channel the user picked: kept for as long as it can earn a wanted campaign
         self._preferred: str | None = None
+        # set by a reload: retry the campaigns that needed an account connected
+        self._retry_links: bool = False
         self._bad_channels: dict[str, datetime] = {}
 
     @property
@@ -468,6 +470,14 @@ class KickMiner:
         """
         self._preferred = slug
         self._bad_channels.pop(slug, None)
+        self.wake()
+
+    def reload(self) -> None:
+        """
+        The user pressed Reload: fetch the campaigns again, and retry claiming the ones that
+        needed a game account connected - the user may have connected it meanwhile.
+        """
+        self._retry_links = True
         self.wake()
 
     def wake(self) -> None:
@@ -1002,8 +1012,12 @@ class KickMiner:
     async def _refresh(self) -> None:
         self._gui.set_status(_("gui", "kick", "fetching"))
         campaigns = await self.fetch_campaigns()
-        # preserve the "needs link" state between refreshes
-        needs_link = {c.id for c in self.campaigns if c.needs_link}
+        # preserve the "needs link" state between refreshes, unless a reload asked to retry
+        if self._retry_links:
+            self._retry_links = False
+            needs_link: set[str] = set()
+        else:
+            needs_link = {c.id for c in self.campaigns if c.needs_link}
         for campaign in campaigns:
             campaign.needs_link = campaign.id in needs_link
         self.campaigns = campaigns

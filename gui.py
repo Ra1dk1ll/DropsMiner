@@ -4740,11 +4740,11 @@ class GUIManager:
 
     def reload(self) -> None:
         """
-        Reload both platforms: Twitch fetches its inventory again,
-        and the Kick miner wakes up to fetch its campaigns again.
+        Reload both platforms: Twitch fetches its inventory again, and the Kick miner
+        fetches its campaigns again, retrying the ones that needed an account connected.
         """
         self._twitch.change_state(State.INVENTORY_FETCH)
-        self._twitch.kick.wake()
+        self._twitch.kick.reload()
 
     def show_activity(self) -> None:
         self.nav.select(self.OVERVIEW_TAB)

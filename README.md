@@ -29,7 +29,7 @@ VibeDropsMiner allows you to AFK mine timed **Twitch** and **Kick** drops, witho
 - Run it and login/connect the miner to your Twitch account by using the in-app login form.
 - After a successful login, the app should fetch a list of all available campaigns and games you can mine drops for - you can then select and add games of choice to the Priority List available on the Settings page (Twitch column), and then press on the `Reload` button (it reloads both Twitch and Kick) to start processing. It will fetch a list of all applicable streams it can watch, and start mining right away. You can also switch to a different channel yourself: pick it in the channel list under the Twitch or Kick panel on the Overview (it shows each channel's game and viewers) and press `Switch`. A Kick channel you pick is kept for as long as it can progress one of your campaigns.
 - If you wish to keep the miner occupied with mining anything it can, beyond what you've selected via the Priority List, you can use the Priority Mode setting to specify the mining order for the rest of the games.
-- Make sure to link your Twitch account to game accounts on the [campaigns page](https://www.twitch.tv/drops/campaigns), to enable more games to be mined.
+- Make sure to link your Twitch account to game accounts on the [campaigns page](https://www.twitch.tv/drops/campaigns), to enable more games to be mined. After linking, press `Reload` so the miner sees it.
 - If you only want to mine Kick drops, untick `Twitch mining` on the Settings page.
 
 ### Kick Usage:
@@ -40,7 +40,7 @@ VibeDropsMiner allows you to AFK mine timed **Twitch** and **Kick** drops, witho
   - by pasting your `session_token` cookie: log into [kick.com](https://kick.com) in your browser, open the developer tools (F12) → Application (Chrome) / Storage (Firefox) → Cookies → `https://kick.com`, copy the value of `session_token` and paste it into the Kick column of the Settings page, then press `Use token`.
 - The Kick campaigns on the `Campaigns` page have the same filters as the Twitch ones (not linked, upcoming, expired, excluded, finished).
 - Add the Kick games you want to the `Kick Priority` list (the campaigns list fills the suggestions). The `Priority mode` from the Settings page applies to Kick as well - with `Priority list only`, only the games on the Kick priority list are mined.
-- Some Kick campaigns require connecting your game account on Kick first (for example via the [Kick drops page](https://kick.com/drops)). If a reward can't be claimed because of that, the miner prints the link you need to visit and skips that campaign until the next reload.
+- Some Kick campaigns require connecting your game account on Kick first (for example via the [Kick drops page](https://kick.com/drops)). If a reward can't be claimed because of that, the miner shows the link you need to visit and skips that campaign. Once you've connected the account, press `Reload` to have it tried again.
 - Kick's site is protected by Cloudflare. The miner uses [`curl_cffi`](https://github.com/lexiforest/curl_cffi) to look like a regular Chrome browser; if Cloudflare still blocks it (for example on some VPNs or proxies), the miner keeps retrying with a growing delay.
 
 > [!CAUTION]

@@ -453,7 +453,8 @@ default_translation: Translation = {
         "ws_failed": "The viewer websocket keeps failing",
         "claimed": "Claimed drop: {drop}",
         "needs_link": (
-            "A {game} reward can't be claimed until you connect your game account: {url}"
+            "A {game} reward can't be claimed until you connect your game account: {url} "
+            "- press Reload once it's connected."
         ),
         "error": "Error: {error}",
         "retrying": "Retrying in {seconds} seconds...",
@@ -495,7 +496,9 @@ default_translation: Translation = {
                 "Twitch can't be reached right now. The miner keeps retrying, "
                 "the details are in Activity."
             ),
-            "twitch_link": "Link your {game} account on Twitch to earn its drops.",
+            "twitch_link": (
+                "Link your {game} account on Twitch to earn its drops, then press Reload."
+            ),
             "twitch_idle": (
                 "Twitch has nothing to mine right now. Add games to the priority list, "
                 "or change the priority mode."
@@ -506,7 +509,9 @@ default_translation: Translation = {
                 "Kick's Cloudflare protection is blocking the miner. It keeps retrying; "
                 "a VPN or a proxy can cause this."
             ),
-            "kick_link": "Connect your {game} account on Kick to claim its rewards.",
+            "kick_link": (
+                "Connect your {game} account on Kick to claim its rewards, then press Reload."
+            ),
             "kick_idle": (
                 "Kick has nothing to mine right now. Add games to the Kick priority list, "
                 "or change the priority mode."
