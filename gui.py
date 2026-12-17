@@ -1449,10 +1449,16 @@ class AlertStrip:
         frame.grid()
 
 
-def channel_label(name: str, viewers: int | None) -> str:
-    if viewers is None:
-        return name
-    return f"{name}  ·  {_('gui', 'kick', 'viewers').format(viewers=f'{viewers:,}')}"
+def channel_label(name: str, game: Any, viewers: int | None) -> str:
+    """
+    How a channel reads in the channel picker: "name · game · N viewers".
+    """
+    parts = [name]
+    if game:
+        parts.append(str(game))
+    if viewers is not None:
+        parts.append(_("gui", "kick", "viewers").format(viewers=f"{viewers:,}"))
+    return "  ·  ".join(parts)
 
 
 class PlatformCard:
@@ -1519,9 +1525,13 @@ class PlatformCard:
         self._picker = ttk.Frame(status_row, style="Panel.TFrame")
         self._picker.grid(column=1, row=0, sticky="e", padx=(12, 0))
         self._picker_var = StringVar(body)
+        self._picker_style = f"{platform.capitalize()}Picker.TCombobox"
+        self._popdown_extra: int = 0
         self._picker_box = SelectCombobox(
             self._picker,
-            width=22,
+            width=26,
+            style=self._picker_style,
+            postcommand=self._widen_popdown,
             textvariable=self._picker_var,
             values=[],
             command=lambda event: self._picker_changed(),
@@ -1576,6 +1586,23 @@ class PlatformCard:
         self._picker_changed()
         self._picker.grid()
 
+    def _widen_popdown(self) -> None:
+        """
+        Open the list as wide as its longest entry, not just as wide as the box. ttk sizes
+        the list to the box, plus the style's postoffset: the extra width goes to the left,
+        as the box sits at the right of the panel. Changing a style re-lays out the window,
+        so it only happens here, when the list opens and needs a different width.
+        """
+        box = self._picker_box
+        font = self._manager._fonts["body"]
+        needed = max((font.measure(label) for label in self._picker_labels), default=0) + 36
+        extra = max(needed - box.winfo_width(), 0)
+        if extra != self._popdown_extra:
+            self._popdown_extra = extra
+            self._manager._style.configure(
+                self._picker_style, postoffset=(-extra, 0, extra, 0)
+            )
+
     def _picker_changed(self) -> None:
         picked = self._picker_var.get()
         other = (
@@ -1596,7 +1623,7 @@ class PlatformCard:
         for label in (self._game_label, self._campaign_label, self._campaign_line):
             wrap_to(label, width)
         # the status shares its row with the channel picker
-        wrap_to(self._status_label, width - 330)
+        wrap_to(self._status_label, width - 370)
 
     # chip and status
     def set_chip_map(self, mapping: dict[str, str]) -> None:
@@ -2077,7 +2104,9 @@ class ChannelList:
         ]
         channels.sort(key=lambda ch: (ch.iid != self._watching, -(ch.viewers or 0)))
         iids = [channel.iid for channel in channels]
-        labels = [channel_label(channel.name, channel.viewers) for channel in channels]
+        labels = [
+            channel_label(channel.name, channel.game, channel.viewers) for channel in channels
+        ]
         current = iids.index(self._watching) if self._watching in iids else None
         self._manager.twitch_card.set_channels(
             labels, current, lambda index: self.switch_to(iids[index])
@@ -3679,7 +3708,14 @@ class KickTab:
         channels = [ch for ch in self._choices if ch.slug != watching.slug]
         channels.sort(key=lambda ch: -(ch.viewers or 0))
         channels.insert(0, watching)
-        labels = [channel_label(channel.name, channel.viewers) for channel in channels]
+        labels = [
+            channel_label(
+                channel.name,
+                channel.category.name if channel.category is not None else None,
+                channel.viewers,
+            )
+            for channel in channels
+        ]
         slugs = [channel.slug for channel in channels]
         self._card.set_channels(
             labels,
