@@ -619,6 +619,26 @@ class KickMiner:
             return response.status_code, body
         raise KickException("Retry loop was broken")
 
+    async def fetch_image(self, url: str) -> bytes | None:
+        """
+        Download an image from Kick's CDN with the Kick session, which gets past Cloudflare
+        where a plain client may not. Returns None if it can't be had.
+        """
+        try:
+            session = self._get_session()
+            response = await session.get(
+                url,
+                headers={"Accept": "image/webp,image/png,image/jpeg,image/*;q=0.8"},
+                proxy=self._proxy,
+            )
+        except Exception:
+            kick_logger.debug(f"Kick image failed: {url}", exc_info=True)
+            return None
+        if response.status_code != 200:
+            kick_logger.debug(f"Kick image failed: {response.status_code} {url}")
+            return None
+        return response.content
+
     @staticmethod
     def _is_cloudflare(body: Any) -> bool:
         return isinstance(body, str) and (

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import abc
 from datetime import datetime, timedelta, timezone
 
 import io
@@ -92,7 +93,38 @@ class ImageCache:
         bits = ''.join('1' if px >= avg_pixel else '0' for px in pixel_data)
         return ImageHash(f"{int(bits, 2):x}.png")
 
+    async def _fetch(self, url: URLType) -> bytes | None:
+        async with self._twitch.request("GET", url) as response:
+            if response.status != 404:
+                return await response.read()
+        return None
+
     async def get(self, url: URLType, size: ImageSize | None = None) -> PhotoImage:
+        photo = await self._get(url, size, self._fetch, fallback=True)
+        assert photo is not None
+        return photo
+
+    async def get_with(
+        self,
+        url: URLType,
+        fetch: abc.Callable[[URLType], abc.Awaitable[bytes | None]],
+        size: ImageSize | None = None,
+    ) -> PhotoImage | None:
+        """
+        Like get, but downloads with the given function (for sites that need their own
+        client), and returns None instead of a blank placeholder when the image can't be had.
+        Failures aren't cached, so the image is tried again next time.
+        """
+        return await self._get(url, size, fetch, fallback=False)
+
+    async def _get(
+        self,
+        url: URLType,
+        size: ImageSize | None,
+        fetch: abc.Callable[[URLType], abc.Awaitable[bytes | None]],
+        *,
+        fallback: bool,
+    ) -> PhotoImage | None:
         async with self._lock:
             image: Image | None = None
             if url in self._hashes:
@@ -109,12 +141,15 @@ class ImageCache:
                         pass
             if image is None:
                 try:
-                    async with self._twitch.request("GET", url) as response:
-                        if response.status != 404:
-                            image = Image_module.open(io.BytesIO(await response.read()))
+                    data = await fetch(url)
+                    if data:
+                        image = Image_module.open(io.BytesIO(data))
+                        image.load()
                 except Exception:
-                    pass
+                    image = None
                 if image is None:
+                    if not fallback:
+                        return None
                     # use a blank white image as a fallback
                     image = Image_module.new("RGB", (10, 10), (255, 255, 255))
                 img_hash = self._hash(image)

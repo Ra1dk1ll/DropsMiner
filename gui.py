@@ -3251,6 +3251,10 @@ class KickTab:
         self._logged_in: bool = False
         # set when the last Kick error came from Cloudflare blocking the miner
         self.blocked: bool = False
+        # Kick's campaign and reward images
+        self._failed_images: dict[str, datetime] = {}
+        self._photos: dict[tuple[str, tuple[int, int]], PhotoImage] = {}
+        self._image_tasks: set[asyncio.Task[None]] = set()
         self._vars: _KickVars = {
             "enabled": IntVar(master, int(self._settings.kick_enabled)),
             "login": StringVar(master, _("gui", "kick", "logged_out")),
@@ -3522,6 +3526,54 @@ class KickTab:
             format_duration(campaign.remaining_minutes),
         )
 
+    ART_SIZE = (108, 144)
+    THUMB_SIZE = (40, 40)
+    RETRY_IMAGES = timedelta(minutes=10)
+
+    def _load_image(
+        self, label: ttk.Label, url: str, size: tuple[int, int], *, hide: bool
+    ) -> None:
+        """
+        Show Kick's image for url on the label, once it's downloaded. Kick's CDN needs the
+        Kick session to get past Cloudflare; if the image can't be had, the label is hidden
+        and the image isn't asked for again for a while.
+        """
+        photo = self._photos.get((url, size))
+        if photo is not None:
+            # already downloaded: show it right away, the cards are rebuilt often
+            label.configure(image=photo)  # type: ignore[arg-type]
+            return
+        failed = self._failed_images.get(url)
+        if failed is not None and datetime.now(timezone.utc) - failed < self.RETRY_IMAGES:
+            if hide:
+                label.grid_remove()
+            return
+        if hide:
+            # keep the space empty until the image arrives, so nothing jumps around
+            label.grid_remove()
+
+        async def load() -> None:
+            manager = self._manager
+            try:
+                photo = await manager._cache.get_with(
+                    url, manager._twitch.kick.fetch_image, size
+                )
+            except Exception:
+                logger.debug(f"Unable to load the Kick image: {url}", exc_info=True)
+                photo = None
+            if photo is None:
+                self._failed_images[url] = datetime.now(timezone.utc)
+                return
+            self._photos[(url, size)] = photo
+            with suppress(tk.TclError):
+                if label.winfo_exists():
+                    label.configure(image=photo)  # type: ignore[arg-type]
+                    label.grid()
+
+        task = asyncio.create_task(load())
+        self._image_tasks.add(task)
+        task.add_done_callback(self._image_tasks.discard)
+
     def _campaign_status(self, campaign: KickCampaign) -> tuple[str, str]:
         if campaign.needs_link:
             return (_("gui", "kick", "campaign_status", "needs_link"), "PanelDanger.TLabel")
@@ -3541,18 +3593,23 @@ class KickTab:
         for row, campaign in enumerate(campaigns):
             card = ttk.Frame(inner, style="Panel.TFrame", padding=(16, 14))
             card.grid(column=0, row=row, sticky="ew", pady=(0, 10))
-            card.columnconfigure(0, weight=1)
+            card.columnconfigure(1, weight=1)
+            # the game's art, like the Twitch box art, loaded in the background
+            if campaign.game.image_url:
+                art = ttk.Label(card, style="Well.TLabel")
+                art.grid(column=0, row=0, rowspan=3, sticky="nw", padx=(0, 16))
+                self._load_image(art, campaign.game.image_url, self.ART_SIZE, hide=True)
             ttk.Label(
                 card,
                 text=f"{campaign.game.name}: {campaign.name}",
                 style="PanelSection.TLabel",
-            ).grid(column=0, row=0, sticky="w")
+            ).grid(column=1, row=0, sticky="w")
             status_text, status_style = self._campaign_status(campaign)
             ttk.Label(card, text=plain(status_text), style=status_style).grid(
-                column=1, row=0, sticky="e", padx=(12, 0)
+                column=2, row=0, sticky="e", padx=(12, 0)
             )
             meta = ttk.Frame(card, style="Panel.TFrame")
-            meta.grid(column=0, row=1, columnspan=2, sticky="ew", pady=(4, 10))
+            meta.grid(column=1, row=1, columnspan=2, sticky="ew", pady=(4, 10))
             meta.columnconfigure(2, weight=1)
             ttk.Label(
                 meta,
@@ -3580,8 +3637,8 @@ class KickTab:
                     style="PanelDangerLink.TLabel",
                 ).grid(column=3, row=0, sticky="e")
             rewards = ttk.Frame(card, style="Well.TFrame", padding=(10, 6))
-            rewards.grid(column=0, row=2, columnspan=2, sticky="ew")
-            rewards.columnconfigure(1, weight=1)
+            rewards.grid(column=1, row=2, columnspan=2, sticky="new")
+            rewards.columnconfigure(2, weight=1)
             for rrow, reward in enumerate(
                 sorted(campaign.rewards, key=lambda r: r.required_minutes)
             ):
@@ -3594,8 +3651,13 @@ class KickTab:
                 ttk.Label(rewards, image=icon, style="Well.TLabel").grid(
                     column=0, row=rrow, sticky="w", padx=(0, 8), pady=4
                 )
+                # the reward's picture, when Kick has one
+                if reward.image_url:
+                    thumb = ttk.Label(rewards, style="Well.TLabel")
+                    thumb.grid(column=1, row=rrow, sticky="w", padx=(0, 10), pady=4)
+                    self._load_image(thumb, reward.image_url, self.THUMB_SIZE, hide=True)
                 ttk.Label(rewards, text=reward.name, style="Well.TLabel").grid(
-                    column=1, row=rrow, sticky="w", pady=4
+                    column=2, row=rrow, sticky="w", pady=4
                 )
                 ttk.Progressbar(
                     rewards,
@@ -3607,9 +3669,9 @@ class KickTab:
                         "Loot.Thin.Horizontal.TProgressbar" if reward.claimed
                         else "Kick.Thin.Horizontal.TProgressbar"
                     ),
-                ).grid(column=2, row=rrow, sticky="e", padx=(12, 12), pady=4)
+                ).grid(column=3, row=rrow, sticky="e", padx=(12, 12), pady=4)
                 ttk.Label(rewards, text=detail, style=detail_style).grid(
-                    column=3, row=rrow, sticky="e", pady=4
+                    column=4, row=rrow, sticky="e", pady=4
                 )
         if campaigns:
             self._empty.place_forget()
