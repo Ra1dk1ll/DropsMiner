@@ -1965,8 +1965,6 @@ class ChannelList:
         self._const_width: set[str] = set()
         table.bind("<Button-1>", self._disable_column_resize)
         table.bind("<<TreeviewSelect>>", self._selected)
-        # double-click a channel to switch to it
-        table.bind("<Double-1>", self._double_clicked)
         self._picker_pending: str | None = None
         self._add_column("#0", '', width=0)
         self._add_column(
@@ -2049,12 +2047,6 @@ class ChannelList:
         if self._table.identify_region(event.x, event.y) == "separator":
             return "break"
 
-    def _double_clicked(self, event):
-        iid = self._table.identify_row(event.y)
-        if iid:
-            self.switch_to(iid)
-        return "break"
-
     def switch_to(self, iid: str) -> None:
         """
         Switch to the channel: the Twitch miner switches to the selected channel,
@@ -2062,8 +2054,15 @@ class ChannelList:
         """
         if iid in self._channel_map:
             self._table.selection_set(iid)
-            self._table.see(iid)
             self._manager._twitch.change_state(State.CHANNEL_SWITCH)
+            # The table isn't shown, so the selection can't be seen or cleared by the user.
+            # Left in place, it would keep steering later automatic switches back to this
+            # channel - clear it once the switch has been handled.
+            self._table.after(5000, self._clear_switch, iid)
+
+    def _clear_switch(self, iid: str) -> None:
+        if self._table.selection() == (iid,):
+            self.clear_selection()
 
     def _update_picker(self) -> None:
         # coalesce: channels are often added and updated many at a time
@@ -2166,7 +2165,9 @@ class ChannelList:
         iid = channel.iid
         self._watching = iid
         self._table.item(iid, tags=self._tags(iid))
-        self._table.see(iid)
+        # the switch this selection asked for is done
+        if self._table.selection() == (iid,):
+            self.clear_selection()
         self._update_picker()
 
     def get_selection(self) -> Channel | None:
@@ -4250,31 +4251,16 @@ class GUIManager:
         twitch_bottom.rowconfigure(1, weight=1)
         twitch_header = ttk.Frame(twitch_bottom, style="Panel.TFrame")
         twitch_header.grid(column=0, row=0, sticky="ew", pady=(0, 8))
-        twitch_header.columnconfigure(1, weight=1)
         # both log headers are the same height, so the two logs line up
         twitch_header.rowconfigure(0, minsize=34)
-        twitch_body = ttk.Frame(twitch_bottom, style="Panel.TFrame")
-        twitch_body.grid(column=0, row=1, sticky="nsew")
-        # the Twitch log shares its space with the Twitch channels table
-        self.twitch_bottom = NavBar(
-            self, twitch_header, twitch_body, style="Segment", marker=False
+        ttk.Label(twitch_header, text=_("gui", "output"), style="PanelSection.TLabel").grid(
+            column=0, row=0, sticky="w"
         )
-        self.twitch_bottom.frame.grid(column=0, row=0, sticky="w")
-        self.output = ConsoleOutput(self, twitch_body)
-        self.channels = ChannelList(self, twitch_body, twitch_header)
-        self.twitch_bottom.add(self.output.frame, name=_("gui", "output"))
-        self.twitch_bottom.add(self.channels.frame, name=_("gui", "channels", "name"))
-        switch = self.channels._buttons["frame"]
-        switch.grid(column=2, row=0, sticky="e")
-
-        def twitch_bottom_changed() -> None:
-            if self.twitch_bottom.current_tab() == 1:
-                switch.grid()
-            else:
-                switch.grid_remove()
-
-        self.twitch_bottom.add_view_event(twitch_bottom_changed)
-        twitch_bottom_changed()
+        self.output = ConsoleOutput(self, twitch_bottom)
+        self.output.frame.grid(column=0, row=1, sticky="nsew")
+        # the Twitch miner keeps its channels here; they're shown through the channel picker
+        # on the Twitch panel, the table itself isn't shown
+        self.channels = ChannelList(self, twitch_bottom, twitch_header)
         kick_bottom = ttk.Frame(overview, style="Panel.TFrame", padding=(14, 10, 14, 14))
         kick_bottom.grid(column=1, row=3, sticky="nsew", padx=(7, 0), pady=(12, 0))
         kick_bottom.columnconfigure(0, weight=1)
@@ -4593,7 +4579,6 @@ class GUIManager:
 
     def show_activity(self) -> None:
         self.nav.select(self.OVERVIEW_TAB)
-        self.twitch_bottom.select(0)
 
     def show_help(self) -> None:
         self.nav.select(self.HELP_TAB)
