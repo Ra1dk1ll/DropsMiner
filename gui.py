@@ -3573,11 +3573,33 @@ class KickTab:
         )
         exclude.grid(column=0, row=3, sticky="nsew", pady=(16, 0))
 
-        # Campaigns: the Kick campaigns as cards, like the Twitch ones
+        # Campaigns: the Kick campaigns as cards, with the same filters as the Twitch ones
         campaigns.columnconfigure(0, weight=1)
-        campaigns.rowconfigure(0, weight=1)
+        campaigns.rowconfigure(1, weight=1)
+        self._filters = {
+            "not_linked": IntVar(
+                master, self._settings.priority_mode is PriorityMode.PRIORITY_ONLY
+            ),
+            "upcoming": IntVar(master, 1),
+            "expired": IntVar(master, 0),
+            "excluded": IntVar(master, 0),
+            "finished": IntVar(master, 0),
+        }
+        filter_frame = ttk.Frame(campaigns)
+        filter_frame.grid(column=0, row=0, sticky="ew", pady=(0, 12))
+        ttk.Label(
+            filter_frame, text=plain(_("gui", "inventory", "filter", "show")), style="Muted.TLabel"
+        ).grid(column=0, row=0, padx=(0, 14))
+        for icolumn, name in enumerate(self._filters, start=1):
+            ttk.Checkbutton(
+                filter_frame,
+                text=plain(_("gui", "inventory", "filter", name)),
+                variable=self._filters[name],
+                command=self.refilter,
+            ).grid(column=icolumn, row=0, padx=(0, 18))
+        self._all_campaigns: list[KickCampaign] = []
         self._scroll = ScrollFrame(campaigns)
-        self._scroll.frame.grid(column=0, row=0, sticky="nsew")
+        self._scroll.frame.grid(column=0, row=1, sticky="nsew")
         self._empty = ttk.Label(
             campaigns,
             text=_("gui", "kick", "empty"),
@@ -3838,6 +3860,46 @@ class KickTab:
             return (_("gui", "kick", "campaign_status", "upcoming"), "PanelMuted.TLabel")
         return (_("gui", "kick", "campaign_status", "active"), "PanelOk.TLabel")
 
+    def _visible(self, campaign: KickCampaign) -> bool:
+        """
+        Whether the campaign passes the filters - the same rules as the Twitch campaigns.
+        """
+        filters = {name: bool(var.get()) for name, var in self._filters.items()}
+        settings = self._settings
+        priority_only = settings.priority_mode is PriorityMode.PRIORITY_ONLY
+        name = campaign.game.name.casefold()
+        priority = {game.casefold() for game in settings.kick_priority}
+        exclude = {game.casefold() for game in settings.kick_exclude}
+        return (
+            (filters["not_linked"] or not campaign.needs_link)
+            and (
+                campaign.active
+                or filters["upcoming"] and campaign.upcoming
+                or filters["expired"] and campaign.expired
+            )
+            and (
+                filters["excluded"]
+                or (name not in exclude and not priority_only)
+                or name in priority
+            )
+            and (filters["finished"] or not campaign.finished)
+        )
+
+    def _filter_state(self) -> tuple[Any, ...]:
+        settings = self._settings
+        return (
+            tuple(var.get() for var in self._filters.values()),
+            settings.priority_mode,
+            tuple(settings.kick_priority),
+            tuple(sorted(settings.kick_exclude)),
+        )
+
+    def refilter(self) -> None:
+        """
+        Show the campaigns again with the current filters, priority and exclude lists.
+        """
+        self.set_campaigns(self._all_campaigns)
+
     @staticmethod
     def _campaigns_shown(campaigns: list[KickCampaign]) -> tuple[Any, ...]:
         # everything the campaign cards show, to tell whether they need rebuilding
@@ -3855,8 +3917,14 @@ class KickTab:
         )
 
     def set_campaigns(self, campaigns: abc.Iterable[KickCampaign]) -> None:
-        campaigns = list(campaigns)
-        shown = self._campaigns_shown(campaigns)
+        campaigns = self._all_campaigns = list(campaigns)
+        # problems are about every campaign, not just the ones the filters show
+        needs_link = next((campaign for campaign in campaigns if campaign.needs_link), None)
+        self._update_link_alert(needs_link)
+        self._game_names.update(campaign.game.name for campaign in campaigns)
+        self.update_choices()
+        visible = [campaign for campaign in campaigns if self._visible(campaign)]
+        shown = (self._filter_state(), self._campaigns_shown(visible))
         if shown == self._shown:
             # nothing on the cards changed: leave them be, so nothing flickers
             return
@@ -3865,8 +3933,7 @@ class KickTab:
         for child in inner.winfo_children():
             child.destroy()
         icons = self._manager.icons
-        needs_link: KickCampaign | None = None
-        for row, campaign in enumerate(campaigns):
+        for row, campaign in enumerate(visible):
             card = ttk.Frame(inner, style="Panel.TFrame", padding=(16, 14))
             card.grid(column=0, row=row, sticky="ew", pady=(0, 10))
             card.columnconfigure(1, weight=1)
@@ -3903,7 +3970,6 @@ class KickTab:
                 style="PanelLoot.TLabel",
             ).grid(column=1, row=0, sticky="w", padx=(16, 0))
             if campaign.needs_link:
-                needs_link = needs_link or campaign
                 LinkLabel(
                     meta,
                     link=campaign.connect_url or "https://kick.com/drops",
@@ -3949,10 +4015,16 @@ class KickTab:
                 ttk.Label(rewards, text=detail, style=detail_style).grid(
                     column=4, row=rrow, sticky="e", pady=4
                 )
-        if campaigns:
+        if visible:
             self._empty.place_forget()
         else:
+            self._empty.configure(
+                text=_("gui", "inventory", "empty", "filtered") if campaigns
+                else _("gui", "kick", "empty")
+            )
             self._empty.place(in_=self._scroll.canvas, relx=0.5, rely=0.4, anchor="center")
+
+    def _update_link_alert(self, needs_link: KickCampaign | None) -> None:
         alerts = self._manager.alerts
         if needs_link is not None:
             url = needs_link.connect_url or "https://kick.com/drops"
@@ -3965,8 +4037,6 @@ class KickTab:
             )
         else:
             alerts.hide("kick_link")
-        self._game_names.update(campaign.game.name for campaign in campaigns)
-        self.update_choices()
 
     def configure_theme(self, palette: Palette) -> None:
         self._scroll.configure_theme(palette)
@@ -4430,6 +4500,17 @@ class GUIManager:
         self.kick = KickTab(
             self, self.kick_card, kick_campaigns, kick_column.body  # type: ignore[attr-defined]
         )
+
+        def kick_campaigns_shown() -> None:
+            # the Kick priority and exclude lists, or the priority mode, may have changed
+            if (
+                self.nav.current_tab() == self.CAMPAIGNS_TAB
+                and self.campaign_tabs.current_tab() == self.KICK_CAMPAIGNS
+            ):
+                self.kick.refilter()
+
+        self.nav.add_view_event(kick_campaigns_shown)
+        self.campaign_tabs.add_view_event(kick_campaigns_shown)
 
         # Help
         self.help = HelpTab(self, help_page)
