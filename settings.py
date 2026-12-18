@@ -28,6 +28,7 @@ class SettingsFile(TypedDict):
     kick_priority: list[str]
     kick_exclude: set[str]
     cross_priority: bool
+    kick_skip_badges_emotes: bool
 
 
 default_settings: SettingsFile = {
@@ -47,6 +48,7 @@ default_settings: SettingsFile = {
     "kick_priority": [],
     "kick_exclude": set(),
     "cross_priority": True,
+    "kick_skip_badges_emotes": False,
 }
 
 
@@ -76,6 +78,7 @@ class Settings:
     kick_priority: list[str]
     kick_exclude: set[str]
     cross_priority: bool
+    kick_skip_badges_emotes: bool
 
     PASSTHROUGH = ("_settings", "_args", "_altered")
 
