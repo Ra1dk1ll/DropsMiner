@@ -279,6 +279,10 @@ class KickReward:
         self.id: str = str(_get(data, "id", "reward_id", "rewardId", default=''))
         self.name: str = _get(data, "name", "title", default="Reward")
         self.image_url: str = _absolute_image(_get(data, "image_url", "imageUrl", "image"))
+        # "emote" or "badge" for Kick's own rewards, "none" for in-game items
+        self.reward_type: str = str(
+            _get(data, "in_app_reward_type", "reward_type", "type", default='') or ''
+        ).lower()
         self.required_minutes: int = _as_int(
             _get(
                 data,
@@ -305,6 +309,10 @@ class KickReward:
     @property
     def remaining_minutes(self) -> int:
         return max(self.required_minutes - self.current_minutes, 0)
+
+    @property
+    def is_badge_or_emote(self) -> bool:
+        return self.reward_type in ("emote", "badge")
 
     @property
     def can_claim(self) -> bool:
@@ -373,6 +381,13 @@ class KickCampaign:
     @property
     def total_rewards(self) -> int:
         return len(self.rewards)
+
+    @property
+    def badges_emotes_only(self) -> bool:
+        """
+        Whether every reward of the campaign is a Kick emote or badge (no in-game item).
+        """
+        return bool(self.rewards) and all(r.is_badge_or_emote for r in self.rewards)
 
     @property
     def claimed_rewards(self) -> int:
@@ -1047,10 +1062,12 @@ class KickMiner:
             name = _norm(campaign.game.name)
             return priority_names.index(name) if name in priority_names else MAX_INT
 
+        skip_cosmetic: bool = self._settings.kick_skip_badges_emotes
         campaigns = [
             c for c in self.campaigns
             if (
                 c.can_earn()
+                and not (skip_cosmetic and c.badges_emotes_only)
                 and _norm(c.game.name) not in exclude_names
                 and (not priority_only or _norm(c.game.name) in priority_names)
             )

@@ -3658,6 +3658,14 @@ class KickTab:
             height=3,
         )
         exclude.grid(column=0, row=3, sticky="nsew", pady=(16, 0))
+        self._skip_cosmetic = IntVar(master, int(self._settings.kick_skip_badges_emotes))
+        ttk.Checkbutton(
+            settings,
+            text=_("gui", "kick", "skip_badges_emotes"),
+            variable=self._skip_cosmetic,
+            command=self._toggle_skip_cosmetic,
+            style="Panel.TCheckbutton",
+        ).grid(column=0, row=4, sticky="w", pady=(10, 0))
 
         # Campaigns: the Kick campaigns as cards, with the same filters as the Twitch ones
         campaigns.columnconfigure(0, weight=1)
@@ -3717,6 +3725,13 @@ class KickTab:
     def _toggle_enabled(self) -> None:
         self._manager._twitch.kick.set_enabled(bool(self._vars["enabled"].get()))
         self._update_card_action()
+
+    @rechecks_suggestions
+    def _toggle_skip_cosmetic(self) -> None:
+        self._settings.kick_skip_badges_emotes = bool(self._skip_cosmetic.get())
+        self.refilter()
+        # the miner picks its campaign again, without the skipped ones
+        self._manager._twitch.kick.reload()
 
     def _turn_on(self) -> None:
         self._vars["enabled"].set(1)
@@ -3994,6 +4009,9 @@ class KickTab:
         name = campaign.game.name.casefold()
         priority = {game.casefold() for game in settings.kick_priority}
         exclude = {game.casefold() for game in settings.kick_exclude}
+        if settings.kick_skip_badges_emotes and campaign.badges_emotes_only:
+            # skipped altogether: not mined, not shown
+            return False
         return (
             (filters["not_linked"] or not campaign.needs_link)
             and (
@@ -4016,6 +4034,7 @@ class KickTab:
             settings.priority_mode,
             tuple(settings.kick_priority),
             tuple(sorted(settings.kick_exclude)),
+            settings.kick_skip_badges_emotes,
         )
 
     def refilter(self) -> None:
@@ -4044,9 +4063,11 @@ class KickTab:
         """
         The games of the Kick campaigns running now that still have drops to earn.
         """
+        skip_cosmetic = self._settings.kick_skip_badges_emotes
         return [
             campaign.game.name for campaign in self._all_campaigns
             if campaign.active and not campaign.finished
+            and not (skip_cosmetic and campaign.badges_emotes_only)
         ]
 
     def add_priority_games(self, names: list[str]) -> None:

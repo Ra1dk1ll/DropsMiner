@@ -308,6 +308,7 @@ class GUIKick(TypedDict):
     app_settings_note: str
     app_settings_button: str
     empty: str
+    skip_badges_emotes: str
 
 
 class GUICard(TypedDict):
@@ -743,6 +744,7 @@ default_translation: Translation = {
             ),
             "app_settings_button": "Open app settings",
             "empty": "Your Kick drop campaigns show up here once Kick mining is on and you're logged in.",
+            "skip_badges_emotes": "Skip campaigns with only emotes or badges",
         },
         "help": {
             "links": {
